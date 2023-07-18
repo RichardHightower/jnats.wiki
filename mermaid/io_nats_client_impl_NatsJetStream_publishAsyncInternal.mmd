@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram - publishAsyncInternal
+
+    participant conn as conn: Connection
+    participant jso as jso: JetStreamOptions
+    participant CompletableFuture as future: CompletableFuture
+    participant resp as resp: Message
+    participant CompletableFuture as comFuture: CompletableFuture
+    participant processPublishResponse as process: ProcessPublishResponse
+
+    Note right of conn: Connection object
+    Note right of jso: JetStreamOptions object
+    Note right of CompletableFuture: Future object
+    Note right of resp: Message object
+
+    conn->>jso: isPublishNoAck()
+    jso-->>conn: PublishNoAck
+
+    alt PublishNoAck
+        conn->>subject: publishInternal()
+        conn->x- future: Null
+    else
+        conn->>subject: requestFutureInternal()
+        subject-->conn: PublishAck
+        conn-->>comFuture: Future with resp
+        comFuture->>resp: Completed Future
+        Note over resp: ResponseRequired()
+        resp-->>process: Processed Response
+        process->>comFuture: Completed Future
+    end

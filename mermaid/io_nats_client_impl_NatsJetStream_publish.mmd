@@ -1,0 +1,17 @@
+sequenceDiagram
+    title Sequence Diagram for publish() method in NatsJetStream
+
+    participant Client
+    participant NatsJetStream
+    participant PublishAck
+    participant IOException
+    participant JetStreamApiException
+
+    Note left of Client: Client Code
+    Note left of NatsJetStream: NatsJetStream Code
+
+    Client -> NatsJetStream: publish(subject, body)
+    NatsJetStream -> NatsJetStream: publishSyncInternal(subject, null, body, null)
+    NatsJetStream -> PublishAck: return PublishAck
+    NatsJetStream -> IOException: throw IOException
+    NatsJetStream -> JetStreamApiException: throw JetStreamApiException

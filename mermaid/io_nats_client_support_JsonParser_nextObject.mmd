@@ -1,0 +1,40 @@
+sequenceDiagram
+    title UML Sequence Diagram for nextObject Method
+
+    participant JsonParser as J
+    participant Map as M
+    participant JsonParseException as E
+
+    J->>M: create a new HashMap
+    J->>J: call nextToken method to get the next character
+    J->>E: throw a JsonParseException if the character is 0
+    J->>M: check if the character is '}'
+    alt
+        J->>M: return the map if the character is '}'
+    else
+        J->>M: check if the character is '{' or '['
+        alt
+            J->>E: throw a JsonParseException if previous character is '{'
+        else
+            J->>J: call nextString method to get the next key
+        end
+    end
+
+    J->>J: call nextToken method to get the next character
+    J->>E: throw a JsonParseException if the character is not ':'
+    J->>J: call nextValue method to get the next value
+    alt
+        J->>M: put the key-value pair in the map if value is not NULL or keepNulls is true
+    else
+        J->>E: throw a JsonParseException if the next token is not ',' or '}'
+    end
+
+    alt
+        J->>M: return the map if the next token is '}'
+    else
+        J->>E: throw a JsonParseException if the next token is not ',' or '}'
+    end
+    
+    loop
+        J->>J: call nextToken method to get the next character
+    end

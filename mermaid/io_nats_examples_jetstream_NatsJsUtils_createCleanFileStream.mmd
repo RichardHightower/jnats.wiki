@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram: createCleanFileStream
+    participant jsm as JetStreamManagement
+    participant NatsJsUtils as io.nats.examples.jetstream.NatsJsUtils
+    participant sc as StreamConfiguration
+    loop Loop example
+        jsm->>NatsJsUtils: deleteStream(stream)
+        alt Exception occurs
+            NatsJsUtils-->>jsm: handle Exception
+        else No exception
+            NatsJsUtils-->>jsm: continue
+        end
+        jsm->>sc: builder()
+        sc-->>NatsJsUtils: StreamConfiguration built
+        NatsJsUtils->>jsm: addStream(sc)
+    end

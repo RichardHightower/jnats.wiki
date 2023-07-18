@@ -1,0 +1,11 @@
+sequenceDiagram
+    title UML Sequence Diagram - checkValidPublicPrefixByte(io.nats.client.NKey)
+    participant NKey
+    Note over NKey: Class: io.nats.client.NKey
+    Note right of NKey: Method: checkValidPublicPrefixByte(prefix:int)
+    NKey->>NKey: create private static boolean checkValidPublicPrefixByte(int prefix)
+    alt prefix is equal to PREFIX_BYTE_SERVER, PREFIX_BYTE_CLUSTER, PREFIX_BYTE_OPERATOR, PREFIX_BYTE_ACCOUNT or PREFIX_BYTE_USER
+        NKey-->>NKey: return true
+    else
+        NKey-->>NKey: return false
+    end

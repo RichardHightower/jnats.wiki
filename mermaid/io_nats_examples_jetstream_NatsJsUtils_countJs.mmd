@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for countJs method
+
+    participant NatsJsUtils as "io.nats.examples.jetstream.NatsJsUtils"
+    participant messages as "List<Message>"
+    participant count as "int"
+    participant m as "Message"
+
+    Note right of NatsJsUtils: NatsJsUtils class\n(countJs method)
+    NatsJsUtils->>messages: messages (input parameter)
+    
+    Note over messages: List<Message> messages
+    
+    NatsJsUtils->>count: count = 0 (initialization)
+    
+    Note over count: int count = 0
+    
+    loop For each Message in messages
+        NatsJsUtils->>+m: Iterate through messages
+        count-->>NatsJsUtils: Increment count
+    end
+    
+    Note right of NatsJsUtils: Return count
+    
+    NatsJsUtils-->>count: return count (output)

@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant ClassNKey
+    participant DecodedSeed
+    participant Type
+    participant Exception
+    ClassNKey ->> DecodedSeed: decodeSeed(seed)
+    alt Condition: decoded.bytes.length == ED25519_PRIVATE_KEYSIZE
+        DecodedSeed ->> Type: Type.fromPrefix(decoded.prefix)
+        ClassNKey ->> ClassNKey: new NKey(Type, null, seed)
+    else
+        ClassNKey ->> DecodedSeed: decoded.prefix
+        DecodedSeed ->> Type: Type.fromPrefix(decoded.prefix)
+        DecodedSeed ->> DecodedSeed: decoded.bytes
+        ClassNKey ->> ClassNKey: createPair(Type, decoded.bytes)
+        opt Try
+            ClassNKey ->> Exception: new IllegalArgumentException("Bad seed value", e)
+        end
+    end

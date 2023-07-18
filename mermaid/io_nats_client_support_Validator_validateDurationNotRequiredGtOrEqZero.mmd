@@ -1,0 +1,12 @@
+sequenceDiagram
+    title Sequence Diagram for validateDurationNotRequiredGtOrEqZero Method
+
+    participant Validator as io.nats.client.support.Validator
+    participant IllegalArgumentException as IllegalArgumentException
+
+    Validator->>Validator: validateDurationNotRequiredGtOrEqZero(millis)
+    alt millis < 0
+        Validator->>IllegalArgumentException: throw IllegalArgumentException("Duration must be greater than or equal to 0.")
+    else
+        Validator->>Validator: return Duration.ofMillis(millis)
+    end

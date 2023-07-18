@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for _mergeNum method
+    participant Client as io.nats.client.impl.NatsJetStream
+    participant Headers
+    participant String
+    Note over Headers: Create Headers object \nif null
+    Client ->> Headers: h == null?
+    alt h is null
+        Headers ->> Headers: Create Headers()
+        Headers -->> Client: Return Headers
+    else h is not null
+        Headers -->> Client: Return h
+    end
+    Client ->> Headers: Call add() method
+    Client ->> String: key, value
+    Headers ->> Headers: Add key, value pair
+    Headers -->> Client: Return updated Headers

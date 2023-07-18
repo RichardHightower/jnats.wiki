@@ -1,0 +1,35 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsDispatcher.unsubscribe
+
+    participant Dispatcher
+    participant Subscription
+    participant NatsSubscription
+    participant Connection
+
+    Dispatcher->>Dispatcher: Check if running
+    alt Dispatcher is closed
+        Dispatcher->>Dispatcher: Throw exception
+    else Dispatcher not closed
+        Dispatcher->>Dispatcher: Check if draining
+        alt Dispatcher is draining
+            Dispatcher->>Dispatcher: No operation
+        else Dispatcher not draining
+            Dispatcher->>Dispatcher: Check if subscription managed by Dispatcher
+            alt Subscription is not managed by Dispatcher
+                Dispatcher->>Dispatcher: Throw exception
+            else Subscription managed by Dispatcher
+                Dispatcher->>Dispatcher: Check if Subscription is instance of NatsSubscription
+                alt Subscription is not instance of NatsSubscription
+                    Dispatcher->>Dispatcher: Throw exception
+                else Subscription instance of NatsSubscription
+                    Dispatcher->>NatsSubscription: Get SID
+                    NatsSubscription->>NatsSubscription: Verify correct manager's subscription
+                    Dispatcher->>Connection: Unsubscribe
+                end
+            end
+        end
+    end
+
+    Connection->>Dispatcher: Notify to remove from map
+
+    Dispatcher-->>Dispatcher: Return Dispatcher

@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - parseU() Method
+
+    participant io.nats.client.support.JsonParser 
+
+    io.nats.client.support.JsonParser ->> io.nats.client.support.JsonParser: parseU()
+
+    io.nats.client.support.JsonParser ->> io.nats.client.support.JsonParser: nextToken()
+
+    alt Next Token is not 0
+        io.nats.client.support.JsonParser -->> io.nats.client.support.JsonParseException: throw JsonParseException
+    else Next Token is 0
+        io.nats.client.support.JsonParser ->> Integer: parseInt()
+        Integer ->> char[]: char array to String
+        integer ->> int: parse hex value
+        int ->> Character: convert code to character
+        Character ->> char[]: return character array
+    end
+
+    io.nats.client.support.JsonParser -->> io.nats.client.support.JsonParseException: throw JsonParseException

@@ -1,0 +1,12 @@
+sequenceDiagram
+    title Flush Buffer - Sequence Diagram
+    participant NatsConnectionWriter as NCW
+    participant DataPort as DP
+    Note right of NCW: A note about flushBuffer()
+    NCW->>DP: Synchronous message (flush())
+    Note right of NCW: Note about running state
+    alt Running state is true
+        DP-->>NCW: Asynchronous message
+    else Running state is false
+        Note over DP, NCW: Exception handling
+    end

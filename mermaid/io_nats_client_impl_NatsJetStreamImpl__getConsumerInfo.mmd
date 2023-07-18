@@ -1,0 +1,25 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsJetStreamImpl - _getConsumerInfo
+    participant io.nats.client.impl.NatsJetStreamImpl
+    participant Message
+    participant ConsumerInfo
+    participant JetStreamApiException
+
+    io.nats.client.impl.NatsJetStreamImpl->>Message: makeRequestResponseRequired(subj, null, jso.getRequestTimeout())
+    Message-->>io.nats.client.impl.NatsJetStreamImpl: resp
+    io.nats.client.impl.NatsJetStreamImpl->>ConsumerInfo: new ConsumerInfo(resp)
+    ConsumerInfo->>ConsumerInfo: throwOnHasError()
+    ConsumerInfo-->>io.nats.client.impl.NatsJetStreamImpl: ConsumerInfo
+
+    Note right of io.nats.client.impl.NatsJetStreamImpl: Returns ConsumerInfo object
+
+    Note over io.nats.client.impl.NatsJetStreamImpl,JetStreamApiException: Exception handling
+
+    alt Has Error
+        ConsumerInfo--x JetStreamApiException: Throws JetStreamApiException
+        JetStreamApiException-->>io.nats.client.impl.NatsJetStreamImpl: JetStreamApiException
+    else No Error
+        ConsumerInfo-->>io.nats.client.impl.NatsJetStreamImpl: ConsumerInfo
+    end
+
+    io.nats.client.impl.NatsJetStreamImpl-->>ConsumerInfo: return

@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram - gatherProtocol
+    participant NatsConnectionReader
+    Note right of NatsConnectionReader: A note
+    NatsConnectionReader->>NatsConnectionReader: gatherProtocol(maxPos)
+    NatsConnectionReader->>NatsConnectionReader: while(bufferPosition < maxPos)
+    NatsConnectionReader->>NatsConnectionReader: b = buffer[bufferPosition]
+    NatsConnectionReader->>NatsConnectionReader: bufferPosition++
+    NatsConnectionReader->>NatsConnectionReader: if(gotCR)
+    NatsConnectionReader-->>NatsConnectionReader: gotCR = false
+    NatsConnectionReader-->>NatsConnectionReader: break
+    NatsConnectionReader-->>NatsConnectionReader: throw exception
+    NatsConnectionReader->>NatsConnectionReader: else if(b == CR)
+    NatsConnectionReader-->>NatsConnectionReader: gotCR = true
+    NatsConnectionReader->>NatsConnectionReader: else
+    NatsConnectionReader->>NatsConnectionReader: if(protocolBuffer.hasRemaining())
+    NatsConnectionReader-->>NatsConnectionReader: enlargeBuffer()
+    NatsConnectionReader->>NatsConnectionReader: protocolBuffer.put(b)
+    NatsConnectionReader->>NatsConnectionReader: protocolBuffer.flip()
+    NatsConnectionReader-->>NatsConnectionReader: mode = Mode.PARSE_PROTO
+    NatsConnectionReader->>NatsConnectionReader: catch exception
+    NatsConnectionReader-->>NatsConnectionReader: encounteredProtocolError(ex)

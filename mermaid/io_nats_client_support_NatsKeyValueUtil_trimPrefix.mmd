@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for trimPrefix method in class io.nats.client.support.NatsKeyValueUtil
+    participant main
+    participant NatsKeyValueUtil
+    participant String
+    Note over main: Invoke trimPrefix method
+    main->>NatsKeyValueUtil: trimPrefix(bucketName)
+    activate NatsKeyValueUtil
+    Note right of NatsKeyValueUtil: check if bucketName starts with KV_STREAM_PREFIX
+    NatsKeyValueUtil->>String: startsWith(KV_STREAM_PREFIX)
+    activate String
+    String-->>NatsKeyValueUtil: true
+    NatsKeyValueUtil->>String: substring(KV_STREAM_PREFIX.length())
+    String-->>NatsKeyValueUtil: result
+    deactivate String
+    NatsKeyValueUtil-->>main: result
+    deactivate NatsKeyValueUtil
+    Note right of main: return result

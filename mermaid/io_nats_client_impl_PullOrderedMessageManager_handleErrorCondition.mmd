@@ -1,0 +1,27 @@
+sequenceDiagram
+    title Handle Error Condition - io.nats.client.impl.PullOrderedMessageManager
+
+    participant PullOrderedMessageManager
+    participant ConsumerConfiguration
+    participant ConsumerUtils
+    participant js
+    participant IllegalStateException
+    
+    Note over PullOrderedMessageManager: handleErrorCondition()
+    PullOrderedMessageManager->PullOrderedMessageManager: targetSid.set(null)
+    PullOrderedMessageManager->PullOrderedMessageManager: expectedExternalConsumerSeq = 1
+    PullOrderedMessageManager->PullOrderedMessageManager: shutdown()
+    PullOrderedMessageManager->PullOrderedMessageManager: sub.reSubscribe(newDeliverSubject)
+    PullOrderedMessageManager->PullOrderedMessageManager: targetSid.set(sub.getSID())
+    PullOrderedMessageManager->ConsumerConfiguration: ConsumerConfiguration.builder(originalCc)...
+    ConsumerConfiguration->ConsumerUtils: ConsumerUtils.generateConsumerName()
+    ConsumerConfiguration->ConsumerUtils: DeliverPolicy.ByStartSequence
+    ConsumerConfiguration->ConsumerUtils: sub.connection.createInbox()
+    ConsumerConfiguration->ConsumerUtils: sub.reSubscribe(newDeliverSubject)
+    ConsumerConfiguration->ConsumerUtils: ConsumerUtils.generateConsumerName()
+    ConsumerConfiguration-->PullOrderedMessageManager: New sub
+    PullOrderedMessageManager->PullOrderedMessageManager: js._createConsumerUnsubscribeOnException(stream, userCC, sub)
+    PullOrderedMessageManager->IllegalStateException: IllegalStateException("Ordered subscription fatal error.", e)
+    PullOrderedMessageManager->IllegalStateException: js.conn.processException(ise)
+    PullOrderedMessageManager->IllegalStateException: if (syncMode)
+    IllegalStateException->IllegalStateException: throw ise

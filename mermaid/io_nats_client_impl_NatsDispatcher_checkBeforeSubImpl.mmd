@@ -1,0 +1,14 @@
+sequenceDiagram
+    title Sequence diagram for checkBeforeSubImpl method
+    
+    participant NatsDispatcher as "io.nats.client.impl.NatsDispatcher"
+    participant Caller
+    
+    Caller->>NatsDispatcher: checkBeforeSubImpl()
+    alt Dispatcher is closed
+        NatsDispatcher-->>Caller: IllegalStateException("Dispatcher is closed")
+    else Dispatcher is draining
+        NatsDispatcher-->>Caller: IllegalStateException("Dispatcher is draining")
+    else Neither closed nor draining
+        NatsDispatcher-->>Caller: No exception
+    end

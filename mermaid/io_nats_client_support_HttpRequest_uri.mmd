@@ -1,0 +1,9 @@
+sequenceDiagram
+    title UML Sequence Diagram for HttpRequest.uri(String uri)
+    participant HttpRequest
+    participant IllegalArgumentException
+    HttpRequest ->> IllegalArgumentException : throw IllegalArgumentException
+    Note right of HttpRequest: Checks if uri is null
+    HttpRequest ->> HttpRequest : set uri attribute
+    HttpRequest ->> HttpRequest : return this
+    HttpRequest -->> IllegalArgumentException : return exception

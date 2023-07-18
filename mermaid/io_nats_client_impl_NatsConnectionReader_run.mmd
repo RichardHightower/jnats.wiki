@@ -1,0 +1,50 @@
+sequenceDiagram
+    title UML Sequence Diagram for io.nats.client.impl.NatsConnectionReader.run()
+
+    participant ConnectionReader
+    participant DataPort
+    participant Connection
+    participant NatsStatistics
+    Note right of ConnectionReader: initialization
+    ConnectionReader->>DataPort: get data port future
+    DataPort-->>ConnectionReader: data port
+    ConnectionReader->>Connection: set mode to Mode.GATHER_OP
+    ConnectionReader->>Connection: set gotCR to false
+    ConnectionReader->>Connection: set opPos to 0
+    loop while running is true
+        ConnectionReader->>ConnectionReader: reset bufferPosition to 0
+        ConnectionReader->>DataPort: read data
+        DataPort-->>Connection: bytesRead
+        alt bytesRead > 0
+            loop while bufferPosition < bytesRead
+                alt mode is Mode.GATHER_OP
+                    ConnectionReader->>ConnectionReader: gather op
+                else mode is Mode.GATHER_MSG_HMSG_PROTO
+                    alt utf8Mode is true
+                        ConnectionReader->>ConnectionReader: gather protocol
+                    else
+                        ConnectionReader->>ConnectionReader: gather message protocol
+                    end
+                else mode is Mode.GATHER_PROTO
+                    ConnectionReader->>ConnectionReader: gather protocol
+                else mode is Mode.GATHER_HEADERS
+                    ConnectionReader->>ConnectionReader: gather headers
+                else
+                    ConnectionReader->>ConnectionReader: gather message data
+                end
+                alt mode is Mode.PARSE_PROTO
+                    ConnectionReader->>ConnectionReader: parse protocol message
+                    ConnectionReader->>ConnectionReader: clear protocol buffer
+                end
+            end
+        else bytesRead < 0
+            Note left of ConnectionReader: Read channel closed
+        else
+            ConnectionReader->>Connection: register 0 read
+        end
+    end
+    Note right of ConnectionReader: catch exceptions
+    ConnectionReader->>Connection: handle communication issue
+    Note left of ConnectionReader: Exit
+    ConnectionReader->>ConnectionReader: set running to false
+    ConnectionReader->>Connection: clear buffers

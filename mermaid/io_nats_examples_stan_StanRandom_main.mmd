@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram - main method
+
+    participant StanRandom as "io.nats.examples.stan.StanRandom"
+    participant Options
+    participant Connection
+    participant Future
+    participant Message
+    participant Nats
+
+    StanRandom->Options: create Options object
+    Options->Connection: create Connection object
+    Connection->Nats: connect to NATS
+    Nats-->Connection: connected
+    Connection->Future: make request
+    loop Wait for response
+        Future-->Message: get reply
+        alt Successful request
+            Message-->StanRandom: reply with random number
+            StanRandom->>System.out: print random number
+        else Failed request
+            Message-->StanRandom: reply with error
+            StanRandom->>System.err: print error message
+        end
+    end
+    Connection-->Nats: close connection
+    Nats-->Connection: disconnected

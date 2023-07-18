@@ -1,0 +1,10 @@
+sequenceDiagram
+    title UML Sequence Diagram - isAuthenticationError method
+
+    participant NatsConnection
+    Note right of NatsConnection: io.nats.client.impl.NatsConnection
+
+    NatsConnection -> NatsConnection: err = err.toLowerCase()
+    NatsConnection -> NatsConnection: return err.startsWith("user authentication") || err.contains("authorization violation")
+
+    Note right of NatsConnection: isAuthenticationError\nboolean

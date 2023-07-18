@@ -1,0 +1,24 @@
+sequenceDiagram
+    title Handle Trailing Arg Sequence Diagram
+
+    participant ExampleArgs as E
+    participant Trail as T
+
+    E->>E: handleTrailingArg(trail, arg)
+    alt subject is null
+        E->>E: subject = arg
+    else if trail is MESSAGE
+        alt message is null
+            E->>E: message = arg
+        else
+            E->>E: message = message + " " + arg
+        end
+    else if trail is QUEUE_AND_COUNT
+        alt queue is null
+            E->>E: queue = arg
+        else
+            E->>E: msgCount = parseInt(arg)
+        end
+    else
+        E->>E: msgCount = parseInt(arg)
+    end

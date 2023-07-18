@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML sequence diagram for gatherMessageData method
+    participant ConnectionReader as A
+    participant Buffer as B
+    participant IncomingMessage as C
+    participant Connection as D
+    participant Mode as E
+    Note left of A: initiate gatherMessageData
+    A->>B: gatherMessageData(int maxPos)
+    Note over A,B: while (bufferPosition < maxPos)
+    B->>A: int possible = maxPos - bufferPosition
+    B->>A: int want = msgData.length - msgDataPosition
+    Note over A,B: Grab all we can, until we get to the CR/LF
+    Note over A,B: if (want > 0 && want <= possible)
+    A->>B: System.arraycopy(buffer, bufferPosition, msgData, msgDataPosition, want)
+    Note over A,B: else if (want > 0)
+    A->>B: System.arraycopy(buffer, bufferPosition, msgData, msgDataPosition, possible)
+    B->>A: byte b = buffer[bufferPosition]
+    A->>B: bufferPosition++
+    Note over A,B: if (gotCR)
+    Note over A,B: if (b == LF)
+    A->>C: incoming.setData(msgData)
+    A->>D: connection.deliverMessage(incoming.getMessage())
+    A->>D: reset variables
+    A->>E: mode = Mode.GATHER_OP
+    Note over A,B: else if (b == CR)
+    A->>A: gotCR = true
+    Note over A,B: else (b != LF)
+    A->>A: throw IllegalStateException("Bad socket data, no LF after CR")
+    Note over A,B: else (b != CR)
+    A->>A: throw IllegalStateException("Bad socket data, no CRLF after data")
+    A-->>B: continue loop
+    Note over A,B: end loop
+    Note over A,B: catch exceptions
+    A->>A: encounteredProtocolError(ex)

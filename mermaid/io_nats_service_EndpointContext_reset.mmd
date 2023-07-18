@@ -1,0 +1,10 @@
+sequenceDiagram
+    title UML Sequence Diagram - reset() method of class io.nats.service.EndpointContext
+
+    participant EC as io.nats.service.EndpointContext
+
+    EC->>+numRequests: set(0)
+    EC->>+numErrors: set(0)
+    EC->>+processingTime: set(0)
+    EC->>+lastError: = null
+    EC->>+started: = DateTimeUtils.gmtNow()

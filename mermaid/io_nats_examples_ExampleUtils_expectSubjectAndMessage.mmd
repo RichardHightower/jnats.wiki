@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - expectSubjectAndMessage
+
+    participant ExampleUtils
+
+    autonumber
+
+    ExampleUtils->>ExampleArgs: args, usageString
+    Note right of ExampleArgs: Create ExampleArgs<br/>with args and usageString
+    ExampleArgs-->>ExampleUtils: ea
+
+    alt Invalid ExampleArgs
+        ExampleUtils-->>ExampleUtils: usage(usageString)
+    else Valid ExampleArgs
+        ExampleUtils-->>ExampleUtils: return ea
+    end

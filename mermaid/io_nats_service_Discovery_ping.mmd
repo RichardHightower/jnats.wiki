@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for ping method in class io.nats.service.Discovery
+
+    participant service as io.nats.service.Discovery
+    participant caller as caller
+    participant List as java.util.List
+    participant PingResponse as io.nats.service.PingResponse
+
+    caller->service: ping()
+    service->>service: ping(null)
+    service->>List: new ArrayList<PingResponse>()
+    service-->>caller: List<PingResponse>

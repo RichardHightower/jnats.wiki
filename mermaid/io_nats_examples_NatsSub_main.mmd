@@ -1,0 +1,37 @@
+sequenceDiagram
+    title UML Sequence Diagram for method main in class io.nats.examples.NatsSub
+
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant sub as Subscription
+    participant msg as Message
+
+    exArgs->>ExampleUtils: expectSubjectAndMsgCount(args, usageString)
+    exArgs-->>main: exArgs
+    loop Loop example
+        alt Connection success
+            nc->>Nats: connect(ExampleUtils.createExampleOptions(exArgs.server, true))
+            nc-->>main: nc
+            sub->>nc: subscribe(exArgs.subject)
+            nc->>nc: flush(Duration.ofSeconds(5))
+            loop Receive messages
+                loop i < exArgs.msgCount
+                    msg->>sub: nextMessage(Duration.ofHours(1))
+                    msg-->>main: msg
+                    main->>System.out: printf("Message Received [%d]\n", (i + 1))
+                    alt Message has headers
+                        msg->>System.out: println("Headers:")
+                        loop key in msg.headers.keySet()
+                            loop value in msg.headers.get(key)
+                                System.out->>System.out: printf("    %s: %s\n", key, value)
+                            end
+                        end
+                    else Message has no headers
+                    end
+                    System.out->>System.out: printf("Subject: %s\nData: %s\n", msg.getSubject(), new String(msg.getData(), StandardCharsets.UTF_8))
+                end
+            end
+        else Connection failure
+            main->>System.err: println(exp)
+        end
+    end

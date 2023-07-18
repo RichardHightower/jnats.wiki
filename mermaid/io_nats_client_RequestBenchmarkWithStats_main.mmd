@@ -1,0 +1,107 @@
+sequenceDiagram
+    title io.nats.client.RequestBenchmarkWithStats.main
+
+    participant main as io.nats.client.RequestBenchmarkWithStats
+    participant CountDownLatch
+    participant CompletableFuture
+    participant AtomicLong
+    participant System.out
+    
+    Note over main: Create variables
+    
+    main->>System.out: Print information message
+    
+    Note over main: Create message body
+    
+    main->>Options.Builder: Create options with default URL and advanced stats
+    
+    Note over main: Connect to Nats server
+    
+    main->>Nats.connect: Establish connection
+    
+    Note over main: Create dispatcher
+    
+    main->>Dispatcher: Create dispatcher with handleC connection
+    
+    Note over main: Subscribe to "req" topic
+    
+    main->>d: Subscribe to topic "req"
+    
+    Note over main: Create request connection
+    
+    main->>Nats.connect: Establish connection
+    
+    loop for each thread
+        Note over main: Start thread
+        
+        main->>CountDownLatch: Decrement latch
+        
+        loop for each message per thread
+            main->>CompletableFuture.get: Wait for starter signal
+            
+            Note over main: Create list of futures
+            
+            main->>ArrayList: Create ArrayList
+            
+            loop for each message
+                main->>nc: Send request message
+                
+                main->>ArrayList: Add future to list
+                
+                opt every 1000th message
+                    main->>ArrayList: Check futures for completion
+                    
+                    alt If completed successfully
+                        main->>Message.get: Get message data
+                    else If not completed within 100ms
+                        main->>futureExceptions.incrementAndGet: Increment future exceptions counter
+                    end
+                    
+                    main->>ArrayList: Clear the list
+                end
+            end
+            
+            Note over main: Flush connections
+            
+            main->>nc.flush: Flush request connection
+            
+            main->>handlerC.flush: Flush dispatcher connection
+            
+            loop for each message
+                main->>Message.get: Get message data
+            end
+            
+            Note over main: Clear list and count down latch
+            
+            main->>ArrayList: Clear the list
+            
+            main->>CountDownLatch: Count down
+        end
+    end
+    
+    Note over main: Calculate time and perform cleanup
+    
+    main->>long: Get start time
+    
+    main->>CompletableFuture.complete: Start threads
+    
+    main->>CountDownLatch.await: Wait for threads to finish
+    
+    main->>long: Get end time
+    
+    main->>nc.close: Close request connection
+    
+    main->>handlerC.close: Close dispatcher connection
+    
+    main->>System.out: Print benchmark results
+    
+    main->>System.out: Print connection stats for request connection
+    
+    main->>System.out: Print connection stats for dispatcher connection
+    
+    Exception handling:
+    Note over main: Handle exception
+    
+    main->>System.out: Print error message
+    
+    main->>Exception.printStackTrace: Print exception

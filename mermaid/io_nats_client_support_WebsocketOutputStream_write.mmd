@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant WebsocketOutputStream
+    participant header
+    participant buffer
+    participant wrap
+
+    WebsocketOutputStream->>header: withPayloadLength(length)
+    alt masked is true
+        WebsocketOutputStream->>header: withMask(random.nextInt())
+    end
+    WebsocketOutputStream->>header: read(headerBuffer, 0, headerBuffer.length)
+    WebsocketOutputStream->>header: filterPayload(headerBuffer, headerBufferOffset, consumed)
+    WebsocketOutputStream->>wrap: write(headerBuffer, 0, headerBufferOffset + consumed)
+    alt consumed is less than length
+        WebsocketOutputStream->>header: filterPayload(buffer, offset + consumed, length - consumed)
+        WebsocketOutputStream->>wrap: write(buffer, offset + consumed, length - consumed)
+    end

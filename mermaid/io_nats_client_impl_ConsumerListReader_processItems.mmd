@@ -1,0 +1,12 @@
+sequenceDiagram
+    title Process Items - io.nats.client.impl.ConsumerListReader
+
+    participant ConsumerListReader
+    participant List
+
+    ConsumerListReader->>List: processItems(items)
+    Note right of ConsumerListReader: Iterate over items
+    loop For each item in items
+        ConsumerListReader->>ConsumerInfo: new ConsumerInfo(v)
+        ConsumerInfo-->ConsumerListReader: Add to consumers
+    end

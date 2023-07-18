@@ -1,0 +1,30 @@
+sequenceDiagram
+    title io.nats.client.ReconnectCheck - main method
+
+    participant MainClass
+    participant Connection
+    participant Nats
+    participant Dispatcher
+    participant Message
+
+    MainClass->>Nats: connect(buildOptions("IN"))
+    Nats-->>MainClass: Connection natsIn
+    
+    MainClass->>Nats: connect(buildOptions("OUT"))
+    Nats-->>MainClass: Connection natsOut
+    
+    MainClass->>natsIn: createDispatcher(m -> ...)
+    natsIn-->>MainClass: Dispatcher natsDispatcher
+    
+    loop while true
+        loop repeat 100_000 times
+            MainClass->>natsOut: publish("foo", ("" + id++).getBytes())
+            natsOut-->>MainClass: void
+            alt if published % 1_000_000 == 0
+                MainClass->>System: println(...)
+            end
+        end
+
+        MainClass->>Thread: sleep(1)
+        Thread-->>MainClass: void
+    end

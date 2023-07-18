@@ -1,0 +1,38 @@
+sequenceDiagram
+    title deleteMessage Method for class io.nats.client.impl.NatsJetStreamManagement
+
+    participant Client
+    participant MessageDeleteRequest
+    participant Message
+    participant SuccessApiResponse
+
+    Client->>MessageDeleteRequest: Create MessageDeleteRequest object
+    Client->>Message: Make request with subject and serialized message
+    Message-->Client: Response message
+    Client->>SuccessApiResponse: Create SuccessApiResponse object with response message
+    SuccessApiResponse-->Client: Return SuccessApiResponse object
+    Client->>SuccessApiResponse: Throw error if necessary and get success status
+
+    Note over Client: validateNotNull(streamName, "Stream Name")
+    Client->>MessageDeleteRequest: Set streamName parameter
+
+    Note over Client: String subj = String.format(JSAPI_MSG_DELETE, streamName)
+    Client->>MessageDeleteRequest: Set subj parameter
+
+    Note over MessageDeleteRequest: seq parameter
+    Client->>MessageDeleteRequest: Set seq parameter
+
+    Note over MessageDeleteRequest: erase parameter
+    Client->>MessageDeleteRequest: Set erase parameter
+
+    Note over Client: mdr.serialize()
+    Client->>Message: Serialize MessageDeleteRequest object
+
+    Note over SuccessApiResponse: Check for error in response
+    Client->>SuccessApiResponse: Check and throw error if necessary
+
+    Note over SuccessApiResponse: getSuccess()
+    SuccessApiResponse-->Client: Return success status
+
+    Note over Client: Return success status
+    Client-->>Client: Return success status

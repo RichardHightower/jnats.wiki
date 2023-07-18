@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram for method toJson - class io.nats.client.api.External
+
+    participant External
+    participant StringBuilder
+    participant API
+    participant DELIVER
+
+    External->StringBuilder: beginJson()
+    StringBuilder-->>External: sb
+
+    External->>StringBuilder: addField(sb, API, api)
+    External->>StringBuilder: addField(sb, DELIVER, deliver)
+
+    StringBuilder-->>External: sb
+
+    External->StringBuilder: endJson(sb)
+    StringBuilder-->>External: sb
+
+    External->External: toString()
+
+    External-->>External: return the JSON string

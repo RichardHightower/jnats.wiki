@@ -1,0 +1,43 @@
+sequenceDiagram
+    participant main
+    participant ExampleArgs
+    participant Nats
+    participant Connection
+    participant JetStreamManagement
+    participant Utils
+    participant JetStream
+    participant AtomicInteger
+    participant List
+    participant Thread
+    participant ConsumerConfiguration
+    participant JsQueueSubscriber
+    participant JsPublisher
+    participant JetStreamSubscription
+
+    main->ExampleArgs: create ExampleArgs instance
+    main->Nats: connect to Nats server
+    main->Nats: get JetStreamManagement
+    main->Utils: create or replace stream
+    main->Nats: get JetStream
+    main->System.out: print empty line
+    main->main: setup subscribers and threads
+    main->System.out: print queue subscription status
+    loop for each id from 1 to exArgs.subCount
+        main->main: setup subscription
+        main->JsQueueSubscriber: create JsQueueSubscriber instance
+        main->Thread: create and start thread
+    end
+    main->Nats: flush outgoing communication
+    main->Thread: create and start JsPublisher thread
+    main->Thread: wait for pubThread to finish
+    loop for each subThread in subThreads
+        main->Thread: wait for subThread to finish
+    end
+    main->JsQueueSubscriber: report
+    main->System.out: print empty line
+    main->JetStreamManagement: delete stream
+    alt if exception occurs
+        main->Exception: print stack trace
+    end
+
+    Note right of main: main method\nfor class io.nats.examples.jetstream.NatsJsPushSubQueueDurable

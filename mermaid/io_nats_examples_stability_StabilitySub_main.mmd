@@ -1,0 +1,43 @@
+sequenceDiagram
+    Title: StabilitySub - main method
+
+    participant Main
+    participant Options
+    participant Connection
+    participant Nats
+    participant Subscription
+    participant Message
+    participant Utils
+
+    Main->>Options: Create options
+    Main->>Nats: Connect to Nats
+    Main->>Connection: Create connection with options
+    Main->>Connection: Subscribe to subject
+    Loop: Receive messages
+        Connection->>Subscription: Fetch next message
+        alt Message is null
+            Note right of Message: Increment nullCount
+        else Message has data
+            Message-->>Utils: Get data length
+            Utils->>Main: Increment payloadCount with data length
+        end
+        Main->>Main: Increment messageCount
+        alt Every 100,000 messages
+            Main->>Utils: Get time difference
+            Main-->>Main: Print running time
+            Main-->>Main: Print received messages count
+            Main-->>Main: Print received payload bytes
+            Main-->>Main: Print received null messages count
+            Main-->>Main: Print restarts count
+            Main-->>Utils: Get current memory usage
+            Note over Main: Print current memory usage
+        end
+    end
+    alt Connection exception
+        Main->>Main: Print exception message
+        Main->>Main: Print stack trace
+        Note right of Main: Reconnect
+    else General exception
+        Main->>Main: Print exception message
+        Main->>Main: Print stack trace
+    end

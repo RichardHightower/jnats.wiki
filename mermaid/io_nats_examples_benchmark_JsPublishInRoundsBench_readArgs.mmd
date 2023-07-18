@@ -1,0 +1,55 @@
+sequenceDiagram
+    participant A as Args
+    participant B as Arguments
+    participant C as System
+    
+    A->>B: Create Arguments instance
+    alt has args
+        A->>C: Check args length
+        C-->>A: Send args length
+        B-->>A: Receive args
+        loop iterate args
+            A->>C: Check current arg
+            C-->>A: Send current arg
+            alt case -m
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set totalMsgs attribute
+            else case -p
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set payloadSize attribute
+            else case -r
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set roundSize attribute
+            else case -c
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set replicas attribute
+            else case -o
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set file attribute
+            else case -t
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set stream attribute
+            else case -u
+                A->>C: Get next arg
+                C-->>A: Send next arg
+                A->>B: Set subject attribute
+            else case "help"
+                A->>C: Print usageString and defaultArgs
+                C-->>A: Send usageString and defaultArgs
+                A->>C: Exit system
+            else default
+                A->>C: Send current arg
+                A->>B: Set server attribute
+            end
+        end
+    else no args
+        A->>B: Skip loop
+    end
+    
+    B->>A: Return Arguments instance

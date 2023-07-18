@@ -1,0 +1,18 @@
+sequenceDiagram
+    title Sequence diagram for history method in class io.nats.client.impl.NatsKeyValue
+
+    participant A as io.nats.client.impl.NatsKeyValue
+    participant B as io.nats.client.impl.NatsKeyValue
+
+    Note right of A: A note
+
+    A->>A: validateNonWildcardKvKeyRequired(key)
+    Note right of A: Key validation
+
+    A->>B: visitSubject(readSubject(key), DeliverPolicy.All, false, true, m -> list.add(new KeyValueEntry(m)))
+    Note right of A: Calling visitSubject method
+
+    B-->>A: list.add(new KeyValueEntry(m))
+    Note left of B: Adding KeyValueEntry into the list
+
+    A->>A: return list

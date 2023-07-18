@@ -1,0 +1,49 @@
+sequenceDiagram
+    title UML Sequence Diagram for addLink method
+
+    participant "NatsObjectStore" as NatsObjectStore
+    participant "ObjectInfo" as ObjectInfo
+    participant "Validator" as Validator
+    participant "OsObjectIsDeleted" as OsObjectIsDeleted
+    participant "OsCantLinkToLink" as OsCantLinkToLink
+    participant "OsObjectAlreadyExists" as OsObjectAlreadyExists
+    participant "NUID" as NUID
+    participant "ObjectMeta" as ObjectMeta
+    participant "JetStreamApiException" as JetStreamApiException
+    participant "IOException" as IOException
+
+    Note right of NatsObjectStore: Method: addLink(objectName: String, toInfo: ObjectInfo) throws IOException, JetStreamApiException
+
+    NatsObjectStore->Validator: validateNotNull(objectName, "object name")
+    Validator->Validator: validateNotNull(objectName)
+    NatsObjectStore->Validator: validateNotNull(toInfo, "Link-To ObjectInfo")
+    Validator->Validator: validateNotNull(toInfo)
+    NatsObjectStore->Validator: validateNotNull(toInfo.getObjectName(), "Link-To ObjectMeta")
+    Validator->Validator: validateNotNull(toInfo.getObjectName())
+    NatsObjectStore->toInfo: isDeleted()
+    toInfo-->NatsObjectStore: boolean result
+    Note over NatsObjectStore: Check if toInfo is deleted
+    NatsObjectStore->OsObjectIsDeleted: instance()
+    OsObjectIsDeleted-->NatsObjectStore: OsObjectIsDeleted exception
+    NatsObjectStore->toInfo: isLink()
+    toInfo-->NatsObjectStore: boolean result
+    Note right of NatsObjectStore: Check if toInfo is a link
+    NatsObjectStore->OsCantLinkToLink: instance()
+    OsCantLinkToLink-->NatsObjectStore: OsCantLinkToLink exception
+    NatsObjectStore->NatsObjectStore: getInfo(objectName, false)
+    NatsObjectStore-->ObjectInfo: info
+    Note right of NatsObjectStore: Get info for objectName
+    ObjectInfo->ObjectInfo: isLink()
+    ObjectInfo-->NatsObjectStore: boolean result
+    Note right of NatsObjectStore: Check if info is not null and not a link
+    NatsObjectStore->OsObjectAlreadyExists: instance()
+    OsObjectAlreadyExists-->NatsObjectStore: OsObjectAlreadyExists exception
+    NatsObjectStore->NUID: nextGlobal()
+    NUID-->NatsObjectStore: generated NUID
+    NatsObjectStore->toInfo: getBucket()
+    toInfo-->NatsObjectStore: bucket
+    NatsObjectStore->toInfo: getObjectName()
+    toInfo-->NatsObjectStore: objectName
+    Note right of NatsObjectStore: Publish meta with new ObjectInfo
+    NatsObjectStore->ObjectInfo: builder(bucketName, objectName).nuid(NUID.nextGlobal()).objectLink(toInfo.getBucket(), toInfo.getObjectName()).build()
+    ObjectInfo-->NatsObjectStore: info

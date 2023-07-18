@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for base32Decode
+
+    participant Encoding
+    participant Input
+    participant Buffer
+    participant Output
+    participant Bytes
+
+    Encoding->>Input: base32Decode(input)
+    loop For each character in input
+        Encoding->>Buffer: lookup = input - '0'
+        alt If lookup is valid
+            Buffer-->>Bytes: bytes[next++] = (byte)(buffer >> (bitsLeft - 8))
+        end
+    end
+    Encoding-->>Output: return bytes

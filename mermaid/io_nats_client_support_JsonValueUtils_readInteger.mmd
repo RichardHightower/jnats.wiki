@@ -1,0 +1,33 @@
+sequenceDiagram
+    title UML Sequence Diagram - io.nats.client.support.JsonValueUtils.readInteger
+
+    participant JsonValueUtils
+    participant JsonValue
+    participant String
+    participant Integer
+
+    JsonValueUtils->JsonValueUtils: readInteger(jsonValue, key, dflt)
+    Note over JsonValueUtils: Start the readInteger method
+
+    JsonValueUtils->JsonValueUtils: read(jsonValue, key, v -> { ... })
+    Note over JsonValueUtils: Call read method with lambda expression
+
+    JsonValueUtils->JsonValue: getInteger(v)
+    Note over JsonValue: Get the integer value
+
+    JsonValue-->JsonValueUtils: Integer i
+    Note over JsonValueUtils: Return the integer value to JsonValueUtils
+
+    JsonValueUtils->JsonValueUtils: i != null
+    Note over JsonValueUtils: Check if the integer value is not null
+
+    alt Integer i is not null
+        JsonValueUtils->JsonValueUtils: return i
+        Note over JsonValueUtils: Return the integer value
+    else Integer i is null
+        JsonValueUtils->JsonValueUtils: return dflt
+        Note over JsonValueUtils: Return the default value
+    end
+
+    JsonValueUtils-->JsonValueUtils: Return the result of readInteger method
+    Note over JsonValueUtils: End the readInteger method

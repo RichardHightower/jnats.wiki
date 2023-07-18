@@ -1,0 +1,63 @@
+sequenceDiagram
+    title io.nats.examples.autobench.LatencyBenchmark - execute()
+
+    participant A as LatencyBenchmark
+    participant B as Nats
+    participant C as Connection
+    participant D as Subscription
+    participant E as Message
+
+    Note right of A: A note
+
+    A->>B: Nats.connect(connectOptions)
+    B->>C: getStatus()
+    Note right of B: Connected?
+    alt Not Connected
+        B-->>A: throw Exception
+    else Connected
+        C-->>A: Connection Object
+        C->>D: subscribe(subject)
+        C->>D: flush(Duration.ofSeconds(5))
+        A->>D: nextMessage(Duration.ofSeconds(5))
+        D-->>E: Message
+        alt Message Found
+            A->>D: add(System.nanoTime() - start.get())
+            A->>D: count++
+            A->>D: await(5000, TimeUnit.MILLISECONDS)
+        else Message Not Found
+            A-->>D: break loop
+            A->>B: subDone.complete(null)
+        end
+        Note left of D: Another note
+        alt Exception
+            D-->>C: close()
+        else No Exception
+            D-->>C: close()
+            B->>C: connect(connectOptions)
+            C-->>B: Connection Object
+            C->>B: publish(subject, payload)
+            C-->>B: flush(Duration.ofMillis(5000))
+            A->>C: set(System.nanoTime())
+            A->>C: lockStep.reset()
+            A->>C: await()
+        end
+        alt Loop condition met
+            A-->>B: Loop message
+        else Loop condition not met
+            A-->>B: break loop
+            A-->>B: pubDone.complete(null)
+        end
+        D-->>B: complete()
+    end
+
+    A-->>B: go.complete(null)
+    A->>B: getFutureSafely(subReady)
+    A->>B: getFutureSafely(pubReady)
+    alt Exception Found
+        A-->>B: go.complete(null)
+        A-->>B: return
+    else No Exception Found
+        A-->>B: go.complete(null)
+        A->>B: getFutureSafely(pubDone)
+        A->>B: getFutureSafely(subDone)
+    end

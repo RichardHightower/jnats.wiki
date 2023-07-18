@@ -1,0 +1,14 @@
+sequenceDiagram
+    title Sequence Diagram for cleanUpPongQueue method
+
+    participant NatsConnection as NatsConn
+    participant Future as Fut
+    participant pongQueue as PongQueue
+
+    NatsConn ->> pongQueue: poll()
+    alt Queue is not empty
+        PongItem --> Fut: b
+        Fut ->> Fut: cancel(true)
+        Fut ->> NatsConn: isDone()
+        NatsConn ->> Fut: processException(e)
+    end

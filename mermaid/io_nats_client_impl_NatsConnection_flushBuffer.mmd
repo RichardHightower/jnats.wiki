@@ -1,0 +1,21 @@
+sequenceDiagram 
+    title UML Sequence Diagram for flushBuffer() method
+
+    participant Connection
+    participant NatsConnection
+    participant IOException
+    participant IllegalStateException
+    participant writer
+
+    Connection->>NatsConnection: flushBuffer()
+    NatsConnection->>NatsConnection: isConnected()
+    alt Connection is active
+        NatsConnection-->>NatsConnection: IOException("Connection is not active.")
+    else Connection is not active
+        NatsConnection->>writer: flushBuffer()
+        alt Buffer flushed successfully
+            writer-->>NatsConnection: null
+        else Buffer flush failed
+            writer-->>NatsConnection: IOException("Buffer flush failed.")
+        end
+    end

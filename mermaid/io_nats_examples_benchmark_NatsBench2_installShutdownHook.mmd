@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for installShutdownHook method
+
+    participant Runtime
+    participant Thread
+    participant System
+    participant NatsBench2
+
+    Note over NatsBench2: Call installShutdownHook()
+    NatsBench2->Runtime: addShutdownHook(shutdownHook)
+    Runtime->Thread: new Thread(Runnable)
+    Thread-->System: new Runnable()
+    Note right of System: run() method
+    System-->NatsBench2: System.err.println()
+    NatsBench2-->NatsBench2: shutdown.set(true)
+    NatsBench2-->System: System.err.printf()

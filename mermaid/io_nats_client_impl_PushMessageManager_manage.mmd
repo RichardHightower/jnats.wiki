@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram for method manage in class io.nats.client.impl.PushMessageManager
+
+    participant PushMessageManager
+    participant Message
+
+    PushMessageManager->Message: msg.getStatus()
+    alt Status is null
+      PushMessageManager->>PushMessageManager: trackJsMessage(msg)
+      PushMessageManager-->>PushMessageManager: return MESSAGE
+    else
+      PushMessageManager->>PushMessageManager: manageStatus(msg)
+      PushMessageManager-->>PushMessageManager: return ManageResult
+    end

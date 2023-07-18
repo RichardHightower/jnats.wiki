@@ -1,0 +1,36 @@
+sequenceDiagram
+    title UML Sequence Diagram for notPrintableOrHasChars method in class io.nats.client.support.Validator
+
+    participant Validator
+    participant String
+    participant char[]
+    participant int
+    participant boolean
+
+    Validator->String: notPrintableOrHasChars(s, charsToNotHave)
+    loop Loop through the string
+        Validator->String: s.length()
+        loop Loop through each character in the string
+            Validator->String: s.charAt(x)
+            Validator->int: c = s.charAt(x)
+            alt Check if character is not printable or has chars to not have
+                Validator->int: c < 33
+                Validator->int: 33
+                Validator->boolean: true
+                alt
+                    Validator->int: c > 126
+                    Validator->int: 126
+                    Validator->boolean: true
+                end
+                loop Check if character matches any chars to not have
+                    Validator->char[]: charsToNotHave
+                    Validator->char: cx
+                    Validator->int: c == cx
+                    Validator->boolean: true
+                end
+                Validator->boolean: true
+            end
+        end
+        Validator->boolean: false
+    end
+    Validator->boolean: false

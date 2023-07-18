@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for Method beginJson
+
+    participant JsonUtils as JsonUtils
+
+    activate JsonUtils
+
+    JsonUtils->JsonUtils: beginJson()
+
+    JsonUtils-->JsonUtils: StringBuilder object created
+
+    deactivate JsonUtils

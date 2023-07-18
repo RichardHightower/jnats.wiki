@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateDurationRequired Method
+
+    participant Validator as io.nats.client.support.Validator
+    participant IllegalArgumentException as IllegalArgumentException
+
+    Validator->>IllegalArgumentException: validateDurationRequired(d: Duration)
+    alt d is null or d is zero or d is negative
+        IllegalArgumentException-->>Validator: "Duration required and must be greater than 0."
+    else
+        IllegalArgumentException-->>Validator: return d
+    end

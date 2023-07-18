@@ -1,0 +1,128 @@
+--- 
+title: Package io.nats.examples.jetstream 
+--- 
+classDiagram 
+    class NatsJsUtils{
+    }
+    class NatsJsPullSubExpiresIn{
+        -static final String usageString 
+    }
+    class NatsJsPushSubBasicSync{
+        -static final String usageString 
+    }
+    class NatsJsPullSubIterateUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPubAsync2{
+        -static final String usageString 
+    }
+    class Helper{
+        -Message msg
+        -CompletableFuture<PublishAck> future
+    }
+    class NatsJsPushSubFilterSubject{
+        -static final String usageString 
+    }
+    class NatsJsPullSubExpiresInUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPullSubNoWaitUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPullSubMultipleWorkers{
+        -static final String usageString 
+    }
+    class NatsJsPushSubFlowControl{
+        -static final String usageString 
+    }
+    class NatsJsManageStreams{
+        -static final String usageString 
+    }
+    class NatsJsPushSubQueueDurable{
+        -static final String usageString 
+    }
+    class NatsJsPushSubAsyncQueueDurable{
+        -static final String usageString 
+    }
+    class NatsJsMirrorSubUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPullSubBatchSizeUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPushSubBindDurable{
+        -static final String usageString 
+    }
+    class NatsJsPubAsync{
+        -static final String usageString 
+    }
+    class NatsJsPullSubBatchSize{
+        -static final String usageString 
+    }
+    class NatsJsPullSubFetch{
+        -static final String usageString 
+    }
+    class NatsKeyValueFull{
+        -static final String usageString 
+        -static final String BYTE_KEY 
+        -static final String STRING_KEY 
+        -static final String LONG_KEY 
+        -static final String NOT_FOUND 
+    }
+    class NatsJsManageConsumers{
+        -static final String usageString 
+    }
+    class NatsJsPullSubFetchUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPubWithOptionsUseCases{
+        -static final String usageString 
+    }
+    class NatsJsPushSubBasicAsync{
+        -static final String usageString 
+    }
+    class NatsJsPubVersusCorePub{
+        -static final String usageString 
+    }
+    class NatsJsPub{
+        -static final String usageString 
+    }
+    class NatsJsPushSubDeliverSubject{
+        -static final String usageString 
+    }
+    class NatsJsPullSubIterate{
+        -static final String usageString 
+    }
+    class NatsJsPrefix{
+        -static final String usageString 
+    }
+    
+NatsJsPushSubBasicSync --|> NatsJsUtils
+NatsJsPullSubIterateUseCases --|> NatsJsUtils
+NatsJsPubAsync2 --|> NatsJsUtils
+NatsJsPushSubFilterSubject --|> NatsJsUtils
+NatsJsPullSubExpiresInUseCases --|> NatsJsUtils
+NatsJsPullSubNoWaitUseCases --|> NatsJsUtils
+NatsJsPullSubMultipleWorkers --|> NatsJsUtils
+NatsJsPushSubFlowControl --|> NatsJsUtils
+NatsJsManageStreams --|> NatsJsUtils
+NatsJsPushSubQueueDurable --|> NatsJsUtils
+NatsJsPushSubAsyncQueueDurable --|> NatsJsUtils
+NatsJsMirrorSubUseCases --|> NatsJsUtils
+NatsJsPullSubBatchSizeUseCases --|> NatsJsUtils
+NatsJsPushSubBindDurable --|> NatsJsUtils
+NatsJsPubAsync --|> NatsJsUtils
+NatsJsPullSubBatchSize --|> NatsJsUtils
+NatsJsPullSubFetch --|> NatsJsUtils
+NatsKeyValueFull --|> NatsJsUtils
+NatsJsManageConsumers --|> NatsJsUtils
+NatsJsPullSubFetchUseCases --|> NatsJsUtils
+NatsJsPubWithOptionsUseCases --|> NatsJsUtils
+NatsJsPushSubBasicAsync --|> NatsJsUtils
+NatsJsPubVersusCorePub --|> NatsJsUtils
+NatsJsPub --|> NatsJsUtils
+NatsJsPushSubDeliverSubject --|> NatsJsUtils
+NatsJsPullSubIterate --|> NatsJsUtils
+NatsJsPrefix --|> NatsJsUtils
+Helper --> Message
+Helper --> CompletableFuture

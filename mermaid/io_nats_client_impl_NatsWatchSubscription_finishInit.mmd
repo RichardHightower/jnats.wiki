@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant fb as NatsFeatureBase
+    participant subscribeSubject as String
+    participant deliverPolicy as DeliverPolicy
+    participant headersOnly as boolean
+    participant handler as WatchMessageHandler<T>
+    participant pso as PushSubscribeOptions
+    participant js as NatsJetStream
+    participant conn as Connection
+    participant dispatcher as NatsDispatcher
+    participant sub as Subscription
+
+    alt deliverPolicy == DeliverPolicy.New || fb._getLast(subscribeSubject) == null
+        handler->>handler: sendEndOfData()
+    else
+        Note over fb, subscribeSubject, deliverPolicy, headersOnly, handler: Continue with normal flow
+
+    end
+
+    pso->>ConsumerConfiguration: builder
+    ConsumerConfiguration-->>pso: set ackPolicy(AckPolicy.None)
+    ConsumerConfiguration-->>pso: set deliverPolicy(deliverPolicy)
+    ConsumerConfiguration-->>pso: set headersOnly(headersOnly)
+    ConsumerConfiguration-->>pso: set filterSubject(subscribeSubject)
+    pso-->>PushSubscribeOptions: configuration
+
+    dispatcher-->>NatsJetStream: conn.createDispatcher()
+    js-->conn: createDispatcher()
+    sub-->>js: subscribe(subscribeSubject, dispatcher, handler, false, pso)
+
+    alt !handler.endOfDataSent
+        sub-->>sub: getConsumerInfo()
+        sub-->>ConsumerInfo: getCalculatedPending()
+        ConsumerInfo-->>sub: pending
+
+        alt pending == 0
+            handler->>handler: sendEndOfData()
+        end
+    end

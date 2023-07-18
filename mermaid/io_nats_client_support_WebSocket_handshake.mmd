@@ -1,0 +1,51 @@
+sequenceDiagram
+    title Handshake Sequence Diagram for class io.nats.client.support.WebSocket
+
+    participant Socket
+    participant WebSocket
+    participant InputStream
+    participant OutputStream
+    participant HttpRequest
+    participant SecureRandom
+    participant Base64
+    participant Consumer
+    participant Map
+    participant MessageDigest
+
+    Socket->>InputStream: Get input stream
+    Socket->>OutputStream: Get output stream
+    Socket->>SecureRandom: Generate 16-byte value
+    SecureRandom-->>WebSocket: Random 16-byte value
+    Base64->>SecureRandom: Encode 16-byte value
+    Base64-->>WebSocket: Encoded 16-byte value
+    WebSocket->>HttpRequest: Create HTTP request
+    WebSocket->>HttpRequest: Add headers
+    Map->>Consumer: Iterate over interceptors
+    Consumer-->>HttpRequest: Accept interceptor function
+    HttpRequest-->>OutputStream: Write request as bytes
+    InputStream-->>Socket: Read HTTP response line
+    Socket->>WebSocket: HTTP response line
+    WebSocket->>Map: Create headers map
+    Map-->>WebSocket: Headers map
+    Map-->>WebSocket: Headers map (remove loop ends)
+    WebSocket->>InputStream: Read HTTP header
+    InputStream-->>Socket: HTTP header
+    WebSocket->>Map: Add header to map
+    Map-->>WebSocket: Added header
+    WebSocket->>InputStream: Read empty line
+    InputStream-->>Socket: Empty line
+    WebSocket-->>Map: Break loop when empty line is read
+    WebSocket->>Map: Check for `Upgrade: websocket`
+    WebSocket-->>WebSocket: Has `Upgrade: websocket`
+    WebSocket->>Map: Check for `Connection: Upgrade`
+    WebSocket-->>WebSocket: Has `Connection: Upgrade`
+    WebSocket->>MessageDigest: Create SHA-1 instance
+    MessageDigest->>WebSocket: SHA-1 instance
+    WebSocket->>MessageDigest: Update with key
+    WebSocket->>MessageDigest: Update with "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+    MessageDigest-->>WebSocket: SHA-1 digest
+    Base64->>MessageDigest: Encode SHA-1 digest
+    Base64-->>WebSocket: Encoded SHA-1 digest
+    WebSocket->>Map: Get `Sec-WebSocket-Accept` from headers
+    WebSocket->>Map: Compare with encoded accept key
+    WebSocket-->>WebSocket: Accept key matches

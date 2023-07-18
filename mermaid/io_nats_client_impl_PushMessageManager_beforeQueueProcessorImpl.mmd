@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram for beforeQueueProcessorImpl
+
+    participant "PushMessageManager" as PMM
+    participant "NatsMessage" as NM
+    participant "Status" as S
+    participant "FC Subject" as FCS
+    participant "Boolean" as B
+
+    PMM->>NM: messageReceived()
+    PMM->>NM: getStatus()
+    Note over PMM, NM: Check if heartbeat expected
+
+    alt Heartbeat is expected
+        NM-->>S: getHeartbeatStatus()
+        Note right of S: Check if heartbeat
+        S->>B: isHeartbeat()
+        alt FC heartbeat
+            S-->>FCS: hasFcSubject()
+            Note right of FCS: Check if FC HB
+            FCS-->>B: hasFcSubject()
+            B-->>PMM: Return result
+        else
+            B-->>PMM: Return true
+        end
+    else Heartbeat is not expected
+        B-->>PMM: Return true
+    end
+
+    Note over PMM: End of method

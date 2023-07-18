@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant JwtUtils
+    participant NKey
+    participant Validator
+
+    JwtUtils->>JwtUtils: issueUserJWT(signingKey, publicUserKey, name, expiration, issuedAt, nats)
+    JwtUtils->>signingKey: getType()
+    signingKey-->>JwtUtils: NKey.Type.ACCOUNT
+    alt signingKey.getType() != NKey.Type.ACCOUNT
+        JwtUtils-->>JwtUtils: IllegalArgumentException("issueUserJWT requires an account key for the signingKey parameter, but got " + signingKey.getType())
+    end
+    JwtUtils->>nats: issuerAccount.toCharArray()
+    nats-->>NKey: fromPublicKey(string)
+    NKey->>NKey: getType()
+    NKey-->>JwtUtils: NKey.Type.ACCOUNT
+    alt accountKey.getType() != NKey.Type.ACCOUNT
+        JwtUtils-->>JwtUtils: IllegalArgumentException("issueUserJWT requires an account key for the accountId parameter, but got " + accountKey.getType())
+    end
+    JwtUtils->>publicUserKey: toCharArray()
+    publicUserKey-->>NKey: fromPublicKey(string)
+    NKey->>NKey: getType()
+    NKey-->>JwtUtils: NKey.Type.USER
+    alt userKey.getType() != NKey.Type.USER
+        JwtUtils-->>JwtUtils: IllegalArgumentException("issueUserJWT requires a user key for the publicUserKey, but got " + userKey.getType())
+    end
+    JwtUtils->>signingKey: getPublicKey()
+    signingKey-->>JwtUtils: publicKey
+    JwtUtils->>JwtUtils: issueJWT(signingKey, publicUserKey, claimName, expiration, issuedAt, accSigningKeyPub, nats)

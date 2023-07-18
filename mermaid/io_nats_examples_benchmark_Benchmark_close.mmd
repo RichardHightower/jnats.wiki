@@ -1,0 +1,53 @@
+sequenceDiagram
+    participant Benchmark
+
+    Note over Benchmark: close()
+
+    loop SubChannel loop
+        Note over Benchmark: subChannel.size() > 0
+        Benchmark->>subChannel: poll()
+        subChannel-->>Benchmark: sample
+        Benchmark->>subs: addSample()
+    end
+
+    loop PubChannel loop
+        Note over Benchmark: pubChannel.size() > 0
+        Benchmark->>pubChannel: poll()
+        pubChannel-->>Benchmark: sample
+        Benchmark->>pubs: addSample()
+    end
+
+    alt Check for Sub samples
+        Note over Benchmark: subs.hasSamples()
+        subs->>Benchmark: getStart()
+        subs-->>Benchmark: start
+        subs->>Benchmark: getEnd()
+        subs-->>Benchmark: end
+
+        alt Check for Pub samples
+            Note over Benchmark: pubs.hasSamples()
+            pubs->>Benchmark: getEnd()
+            pubs-->>Benchmark: end
+            Benchmark->>Math: min()
+            Math-->>Benchmark: result
+        else Pub samples only
+            pubs->>Benchmark: getStart()
+            pubs-->>Benchmark: start
+            pubs->>Benchmark: getEnd()
+            pubs-->>Benchmark: end
+        end
+    else Sub samples only
+        pubs->>Benchmark: getStart()
+        pubs-->>Benchmark: start
+        pubs->>Benchmark: getEnd()
+        pubs-->>Benchmark: end
+    end
+
+    Benchmark->>pubs: msgBytes
+    Benchmark->>subs: msgBytes
+    Benchmark->>pubs: ioBytes
+    Benchmark->>subs: ioBytes
+    Benchmark->>pubs: msgCnt
+    Benchmark->>subs: msgCnt
+    Benchmark->>pubs: jobMsgCnt
+    Benchmark->>subs: jobMsgCnt

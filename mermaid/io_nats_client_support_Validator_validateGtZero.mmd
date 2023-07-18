@@ -1,0 +1,12 @@
+sequenceDiagram
+    title Sequence Diagram for validateGtZero Method
+
+    participant Validator as io.nats.client.support.Validator
+
+    Note over Validator: Validation method
+
+    Validator->Validator: validateGtZero(i, label)
+    opt i < 1
+        Validator->>Validator: Throw IllegalArgumentException
+    end
+    Validator-->>Validator: Return i

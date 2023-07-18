@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for `copyTo` method
+
+    participant Client as io.nats.client.support.ByteArrayBuilder
+    participant DestinationArray as byte[]
+    participant System as System
+
+    Client->>DestinationArray: CopyTo(dest, destPos)
+    DestinationArray->>System: array()
+    System->>DestinationArray: hb
+    System->>System: arraycopy(hb, 0, dest, destPos, len)
+    DestinationArray-->>Client: len

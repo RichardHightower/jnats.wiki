@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - processFlowControl
+    io.nats.client.impl.PushMessageManager->>FlowControlSource: processFlowControl(fcSubject, source)
+    activate FlowControlSource
+    Note over FlowControlSource: Check if\nfcSubject is\nnot null
+    alt fcSubject is not null
+        FlowControlSource-->>io.nats.client.impl.PushMessageManager: post message to fcSubject
+        io.nats.client.impl.PushMessageManager->>Connection: publishInternal(fcSubject, null, null, null)
+        activate Connection
+        Connection-->>io.nats.client.impl.PushMessageManager: null
+        deactivate Connection
+        io.nats.client.impl.PushMessageManager->>Connection: executeCallback(callback)
+        activate Connection
+        Note left of Connection: Executing callback\nflowControlProcessed()
+        Connection-->>io.nats.client.impl.PushMessageManager: null
+        deactivate Connection
+    end
+    Note right of io.nats.client.impl.PushMessageManager: Set lastFcSubject to fcSubject
+    io.nats.client.impl.PushMessageManager-->>FlowControlSource: flowControlProcessed()
+    deactivate FlowControlSource

@@ -1,0 +1,31 @@
+sequenceDiagram
+    title UML Sequence Diagram for _nextUnmanagedWaitForever
+    participant "io.nats.client.impl.NatsJetStreamSubscription" as Subscription
+    participant "io.nats.client.Message" as Message
+    participant "io.nats.client.JetStreamManager" as Manager
+    participant "JetStreamStatusException" as Exception
+
+    activate Subscription
+    Subscription->>Subscription: while (true)
+    Subscription-->>Message: nextMessageInternal(Duration.ZERO)
+    activate Message
+    Subscription->>Manager: manage(msg)
+    activate Manager
+    Manager-->>Subscription: MESSAGE
+    Subscription-->>Subscription: return msg
+    deactivate Manager
+    deactivate Message
+
+    alt STATUS_ERROR
+        Subscription->>Message: getStatus()
+        activate Message
+        alt expectedPullSubject == null or expectedPullSubject equals msg.getSubject()
+            Subscription->>Exception: throw JetStreamStatusException
+            activate Exception
+            Exception->>Subscription: JetStreamStatusException
+            deactivate Exception
+        end
+    else STATUS_HANDLED or STATUS_TERMINUS
+    end
+
+    Subscription-->>Subscription: Check again

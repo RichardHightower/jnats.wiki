@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram - defaultFlush
+    
+    participant AutoBenchmark
+    participant Connection
+    participant Duration
+    participant Exception
+    
+    AutoBenchmark->Connection: flush(Duration)
+    Note over AutoBenchmark: Call to flush method
+    
+    Connection->Duration: ofSeconds(5)
+    Note right of Connection: Call to ofSeconds method
+    
+    Duration-->Connection: Duration object
+    
+    Connection->Connection: flush(Duration)
+    Note right of Connection: Call to flush method
+    
+    Connection->Exception: Exception
+    Note right of Connection: Catch block
+    
+    Exception-->>Connection: Exception object
+    Note right of Connection: Ignore exception

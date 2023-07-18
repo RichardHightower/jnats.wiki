@@ -1,0 +1,28 @@
+sequenceDiagram
+    title UML Sequence Diagram for stats method in class io.nats.service.Discovery
+
+    participant Discovery
+    participant StatsResponse
+    participant List
+
+    Discovery->>Discovery: stats()
+    activate Discovery
+
+    Discovery->>Discovery: stats(null)
+    activate Discovery
+
+    Discovery->>+List: statsResponseList
+    activate List
+
+    Discovery->>List: add(StatsResponse)
+    activate StatsResponse
+
+    List-->>Discovery: statsResponseList
+    deactivate StatsResponse
+    deactivate List
+
+    Discovery->>Discovery: return statsResponseList
+    deactivate Discovery
+
+    Discovery-->>Discovery: return statsResponseList
+    deactivate Discovery

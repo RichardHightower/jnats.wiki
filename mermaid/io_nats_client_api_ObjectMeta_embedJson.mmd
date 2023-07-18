@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram for method embedJson in class io.nats.client.api.ObjectMeta
+
+    participant Client as io.nats.client.api.ObjectMeta
+    participant JsonUtils
+    participant StringBuilder
+    participant objectMetaOptions
+
+    Client->JsonUtils: addField(sb, NAME, objectName)
+    Client->JsonUtils: addField(sb, DESCRIPTION, description)
+    Client->JsonUtils: addField(sb, HEADERS, headers)
+    alt objectMetaOptions has data
+        Client->JsonUtils: addField(sb, OPTIONS, objectMetaOptions)
+    end

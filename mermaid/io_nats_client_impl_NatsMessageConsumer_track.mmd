@@ -1,0 +1,15 @@
+sequenceDiagram
+    title Sequence Diagram for track method in NatsMessageConsumer
+
+    participant NatsMessageConsumer as Consumer
+    participant Subscription as Sub
+    participant PullPro as RePullPro
+    
+    Note over Consumer: Check if stopped and\nconditional check for pending messages\nand pending bytes
+    
+    alt Condition is true
+        Consumer->>Sub: Call _pull method with\nrePullPro and false
+        Sub-->>Consumer: Callback to Consumer
+    else Condition is false
+        Sub->>Consumer: No action taken
+    end

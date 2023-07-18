@@ -1,0 +1,150 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsKeyValue
+
+    participant A as Caller
+    participant B as NatsKeyValue
+    participant C as KeyValuePurgeOptions
+    participant D as ZonedDateTime
+    participant E as List<String>
+    participant F as KeyValueEntry
+    participant G as KeyValueOperation
+    participant H as BucketAndKey
+    participant I as JetStreamApiException
+    participant J as DeliverPolicy
+    participant K as Boolean
+    participant L as Message
+    participant M as PurgeOptions
+
+    Note right of A: A note
+
+    A->>B: purgeDeletes(options)
+    Note right of B: A note
+
+    B->>C: options
+    Note right of C: A note
+
+    C-->D: getDeleteMarkersThresholdMillis()
+    Note right of D: A note
+
+    D->D: dmThresh = options == null ? KeyValuePurgeOptions.DEFAULT_THRESHOLD_MILLIS : options.getDeleteMarkersThresholdMillis()
+    Note left of D: dmThresh < 0?
+    D-->>D: true
+    Note right of D: A note
+    D->>F: kve = new KeyValueEntry(m)
+    Note right of F: A note
+
+    F-->>F: kve.getOperation() != KeyValueOperation.PUT
+    Note left of F: kve.getCreated().isAfter(limit)?
+    F-->>F: true
+    Note right of F: A note
+    F-->>H: new BucketAndKey(m).key
+    Note right of H: A note
+
+    H->>E: keep1List.add(new BucketAndKey(m).key)
+    Note right of E: A note
+
+    F-->>I: new KeyValueEntry(m)
+  
+    D-->>E: keep0List.add(new BucketAndKey(m).key)
+    Note right of E: A note
+
+    E-->>B: keep0List, keep1List
+    Note left of B: Loop
+
+    B->>J: DeliverPolicy.LastPerSubject
+    B->>K: true
+    B->>K: false
+    B->>L: m
+    Note right of L: A note
+
+    L-->>F: new KeyValueEntry(m)
+    Note left of F: Loop
+
+    B->>F: new KeyValueEntry(m)
+    Note right of F: A note
+
+    F-->>G: kve.getOperation() != KeyValueOperation.PUT
+    
+    F-->>F: true
+    Note right of F: A note
+    F-->>H: new BucketAndKey(m).key
+    Note right of H: A note
+
+    H->>E: keep1List.add(new BucketAndKey(m).key)
+    Note right of E: A note
+
+    F-->>I: new KeyValueEntry(m)
+  
+    D-->>E: keep0List.add(new BucketAndKey(m).key)
+    Note right of E: A note
+
+    E-->>B: keep0List, keep1List
+    Note left of B: Loop
+
+    B->>J: DeliverPolicy.LastPerSubject
+    B->>K: true
+    B->>K: false
+    B->>L: m
+    Note right of L: A note
+
+    L-->>F: new KeyValueEntry(m)
+    Note left of F: Loop
+
+    B->>F: new KeyValueEntry(m)
+    Note right of F: A note
+
+    F-->>G: kve.getOperation() != KeyValueOperation.PUT
+    
+    F-->>F: true
+    Note right of F: A note
+    F-->>H: new BucketAndKey(m).key
+    Note right of H: A note
+
+    H->>E: keep1List.add(new BucketAndKey(m).key)
+    Note right of E: A note
+
+    F-->>I: new KeyValueEntry(m)
+  
+    D-->>E: keep0List.add(new BucketAndKey(m).key)
+    Note right of E: A note
+
+    E-->>B: keep0List, keep1List
+
+    B->>M: PurgeOptions.builder().subject(readSubject(key)).keep(1).build()
+    Note left of M: Loop
+
+    M-->>B: po
+    Note right of B: A note
+
+    B->>B: jsm.purgeStream(streamName, po)
+
+    E-->>B: keep0List, keep1List
+    Note left of B: Loop
+
+    B->>M: PurgeOptions.subject(readSubject(key))
+    Note right of M: A note
+
+    M-->>B: PurgeOptions.subject(readSubject(key))
+    Note left of B: Loop
+
+    B->>M: po
+    Note right of B: A note
+
+    B->>B: jsm.purgeStream(streamName, PurgeOptions.subject(readSubject(key)))
+    Note right of B: A note
+
+    E-->>B: keep0List, keep1List
+    Note left of B: Loop
+
+    B->>M: PurgeOptions.subject(readSubject(key))
+    Note right of M: A note
+
+    M-->>B: PurgeOptions.subject(readSubject(key))
+    Note left of B: Loop
+
+    B->>M: po
+    Note right of B: A note
+
+    B->>B: jsm.purgeStream(streamName, PurgeOptions.subject(readSubject(key)))
+
+    B-->>A: Result

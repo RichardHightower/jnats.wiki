@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - readInt Method
+ 
+    participant JsonUtils as "io.nats.client.support.JsonUtils"
+    participant Pattern
+    participant IntConsumer
+    
+    JsonUtils->Pattern: Create Matcher object
+    JsonUtils->Pattern: Call matcher() method passing 'json' parameter
+    Pattern->Matcher: matcher() method returns Matcher object
+    JsonUtils->Matcher: Call find() method
+    opt Match found
+        Matcher->Matcher: Find match in 'json' string
+        Matcher->IntConsumer: pass matched group(1) to IntConsumer
+        IntConsumer->IntConsumer: Perform action on matched integer
+    end

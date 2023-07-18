@@ -1,0 +1,147 @@
+sequenceDiagram
+    participant ExampleArgs
+    participant NatsJsPubWithOptionsUseCases
+    participant Connection
+    participant JetStreamManagement
+    participant NatsJsUtils
+    participant JetStream
+    participant PublishOptions
+    participant PublishAck
+    participant JetStreamApiException
+
+    ExampleArgs->>ExampleArgs: builder("Publish With Options Use Cases", args, usageString).defaultStream("pubopts-stream").defaultSubject("pubopts-subject").build()
+    ExampleArgs->>NatsJsPubWithOptionsUseCases: exArgs
+
+    Note over NatsJsPubWithOptionsUseCases: createExampleOptions(exArgs.server)
+
+    NatsJsPubWithOptionsUseCases->>Connection: Nats.connect()
+
+    Note over Connection: nc
+
+    Connection->>JetStreamManagement: nc.jetStreamManagement()
+
+    Note over JetStreamManagement: jsm
+
+    JetStreamManagement->>NatsJsUtils: NatsJsUtils.createStreamExitWhenExists(jsm, exArgs.stream, exArgs.subject)
+
+    JetStreamManagement->>JetStream: nc.jetStream()
+
+    Note over JetStream: js
+
+    JetStream->>PublishOptions: PublishOptions.builder().expectedStream(exArgs.stream).messageId("mid1")
+
+    Note over PublishOptions: pubOptsBuilder
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "message1".getBytes(), pubOptsBuilder.build())
+
+    Note over PublishAck: pa
+
+    JetStream-->>PublishAck: pa
+
+    Note right of PublishAck: Published message on subject %s, stream %s, seqno %d.", exArgs.subject, pa.getStream(), pa.getSeqno()
+
+    Note over PublishOptions: pubOptsBuilder.expectedLastMsgId("mid1").expectedLastSequence(PublishOptions.UNSET_LAST_SEQUENCE).messageId(null)
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "message2".getBytes(), pubOptsBuilder.build())
+
+    Note over PublishAck: pa
+
+    JetStream-->>PublishAck: pa
+
+    Note right of PublishAck: Published message on subject %s, stream %s, seqno %d.", exArgs.subject, pa.getStream(), pa.getSeqno()
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "message3".getBytes(), pubOptsBuilder.build())
+
+    Note over PublishAck: pa
+
+    JetStream-->>PublishAck: pa
+
+    Note right of PublishAck: Published message on subject %s, stream %s, seqno %d.", exArgs.subject, pa.getStream(), pa.getSeqno()
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "message4".getBytes(), pubOptsBuilder.build())
+
+    Note over PublishAck: pa
+
+    JetStream-->>PublishAck: pa
+
+    Note right of PublishAck: Published message on subject %s, stream %s, seqno %d.", exArgs.subject, pa.getStream(), pa.getSeqno()
+
+    Note over JetStreamApiException: e
+
+    Note over PublishOptions: PublishOptions.builder().expectedStream("wrongStream").build()
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "ex1".getBytes(), opts)
+
+    alt Option 1
+        JetStream-->>JetStreamApiException: Exception was: '%s'.", e
+    else Option 2
+        Note left of JetStreamApiException: break when the booking process fails
+
+        JetStreamApiException->>JetStream: js.publish(exArgs.subject, "ex2".getBytes(), opts)
+
+        JetStream-->>JetStreamApiException: Exception was: '%s'.", e
+    end
+
+    Note over PublishOptions: PublishOptions.builder().expectedLastMsgId("wrongId").build()
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "ex2".getBytes(), opts)
+
+    JetStream-->>JetStreamApiException: Exception was: '%s'.", e
+
+    Note over PublishOptions: PublishOptions.builder().expectedLastSequence(999).build()
+
+    PublishOptions->>JetStream: js.publish(exArgs.subject, "ex3".getBytes(), opts)
+
+    JetStream-->>JetStreamApiException: Exception was: '%s'.", e
+
+    JetStreamManagement->>JetStream: jsm.deleteStream(exArgs.stream)
+
+    Note over Exception: e
+
+    Note right of JetStreamManagement: deleteStream(exArgs.stream)
+
+    Note over NatsJsPubWithOptionsUseCases: try (Connection nc = Nats.connect(ExampleUtils.createExampleOptions(exArgs.server)))
+
+    Note right of NatsJsUtils: createStreamExitWhenExists(jsm, exArgs.stream, exArgs.subject)
+
+    Note right of JetStream: publish(exArgs.subject, "message1".getBytes(), pubOptsBuilder.build())
+
+    Note right of PublishOptions: expectedStream(exArgs.stream).messageId("mid1")
+
+    Note right of PublishAck: getStream().", pa.getSeqno()
+
+    Note right of JetStream: publish(exArgs.subject, "message2".getBytes(), pubOptsBuilder.build())
+
+    Note right of PublishOptions: expectedStream(exArgs.stream).messageId("mid1")
+
+    Note right of PublishAck: getStream().", pa.getSeqno()
+
+    Note right of JetStream: publish(exArgs.subject, "message3".getBytes(), pubOptsBuilder.build())
+
+    Note right of PublishOptions: expectedStream(exArgs.stream).messageId("mid1")
+
+    Note right of PublishAck: getStream().", pa.getSeqno()
+
+    Note right of JetStream: publish(exArgs.subject, "message4".getBytes(), pubOptsBuilder.build())
+
+    Note right of PublishOptions: expectedStream(exArgs.stream).messageId("mid1")
+
+    Note right of PublishAck: getStream().", pa.getSeqno()
+
+    Note over JetStreamApiException: Expected exception [10060]
+
+    Note right of JetStream: js.publish(exArgs.subject, "ex1".getBytes(), opts)
+
+    Note right of JetStreamApiException: Exception was: '%s'.", e
+
+    Note over JetStreamApiException: Expected exception [10070]
+
+    Note right of JetStream: js.publish(exArgs.subject, "ex2".getBytes(), opts)
+
+    Note right of JetStreamApiException: Exception was: '%s'.", e
+
+    Note over JetStreamApiException: Expected exception [10071]
+
+    Note right of JetStream: js.publish(exArgs.subject, "ex3".getBytes(), opts)
+
+    Note right of JetStreamApiException: Exception was: '%s'.", e

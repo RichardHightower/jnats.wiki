@@ -1,0 +1,72 @@
+sequenceDiagram
+    participant main
+    participant ExampleArgs
+    participant Connection
+    participant Nats
+    participant JetStreamManagement
+    participant createStreamExitWhenExists
+    participant JetStream
+    participant PushSubscribeOptions
+    participant AtomicInteger
+    participant JsQueueSubscriber
+    participant Dispatcher
+    participant JsPublisher
+    participant Thread
+    
+    main->ExampleArgs: createExampleOptions
+    ExampleArgs->ExampleUtils: createExampleOptions
+    Note right of ExampleArgs: exArgs.server, true
+    ExampleUtils-->ExampleArgs: ExampleOptions
+    Note right of main: exArgs.stream, exArgs.subject, exArgs.queue, exArgs.durable, exArgs.msgCount, exArgs.subCount
+    main->Connection: Nats.connect
+    Nats-->main: Connection
+    main->Connection: jetStreamManagement
+    Connection-->main: JetStreamManagement
+    main->Nats: createExampleOptions
+    Nats-->main: ExampleOptions
+    main->Nats: jetStream
+    Nats-->main: JetStream
+    main->System.out: println
+    main->PushSubscribeOptions: builder
+    Note right of PushSubscribeOptions: exArgs.durable
+    PushSubscribeOptions-->main: PushSubscribeOptions
+    main->AtomicInteger: AtomicInteger
+    AtomicInteger-->main: AtomicInteger
+    main->JsQueueSubscriber: JsQueueSubscriber
+    Note right of JsQueueSubscriber: id, allReceived
+    JsQueueSubscriber-->main: JsQueueSubscriber
+    main->Js: subscribe
+    Js-->main: Subscription
+    main->Dispatcher: nc.createDispatcher
+    Dispatcher-->main: Dispatcher
+    Note right of main: pubThread
+    main->Thread: Thread
+    Thread-->main: Thread
+    main->Thread: start
+    main->nc: flush
+    nc-->main: Flush
+    main->JsPublisher: JsPublisher
+    Note right of JsPublisher: js, exArgs
+    JsPublisher-->main: JsPublisher
+    main->pubThread: start
+    main->Thread: join
+    Thread-->main: Thread
+    main->Thread: join
+    main->Thread: sleep
+    main->JsQueueSubscriber: report
+    JsQueueSubscriber-->main: Report
+    main->JsQueueSubscriber: report
+    JsQueueSubscriber-->main: Report
+    main->JsQueueSubscriber: report
+    JsQueueSubscriber-->main: Report
+    main->JsQueueSubscriber: report
+    JsQueueSubscriber-->main: Report
+    main->JsQueueSubscriber: report
+    JsQueueSubscriber-->main: Report
+    main->JsQueueSubscriber: report
+    JsQueueSubscriber-->main: Report
+    Note right of main: jsm.deleteStream
+    main->JetStreamManagement: jsm.deleteStream
+    JetStreamManagement-->main: Delete
+    Note right of main: Exception (e.printStackTrace)
+    main->System.out: e.printStackTrace

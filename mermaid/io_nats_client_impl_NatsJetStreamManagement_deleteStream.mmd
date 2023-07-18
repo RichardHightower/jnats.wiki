@@ -1,0 +1,30 @@
+sequenceDiagram
+    title Sequence Diagram - deleteStream Method
+
+    participant NatsJetStreamManagement as Class
+    participant io.nats.client.impl.NatsJetStreamManagement
+
+    Note right of io.nats.client.impl.NatsJetStreamManagement: A note
+
+    Note over NatsJetStreamManagement, io.nats.client.impl.NatsJetStreamManagement: deleteStream(streamName)
+
+    NatsJetStreamManagement->>io.nats.client.impl.NatsJetStreamManagement: validateNotNull(streamName, "Stream Name")
+    io.nats.client.impl.NatsJetStreamManagement-->>NatsJetStreamManagement: Response
+
+    NatsJetStreamManagement->io.nats.client.impl.NatsJetStreamManagement: String.format(JSAPI_STREAM_DELETE, streamName)
+    io.nats.client.impl.NatsJetStreamManagement-->NatsJetStreamManagement: subj
+    
+    NatsJetStreamManagement->>io.nats.client.impl.NatsJetStreamManagement: makeRequestResponseRequired(subj, null, jso.getRequestTimeout())
+    io.nats.client.impl.NatsJetStreamManagement-->>NatsJetStreamManagement: resp
+    
+    NatsJetStreamManagement->io.nats.client.impl.NatsJetStreamManagement: new SuccessApiResponse(resp)
+    io.nats.client.impl.NatsJetStreamManagement-->NatsJetStreamManagement: ApiResponse
+    
+    NatsJetStreamManagement->>io.nats.client.impl.NatsJetStreamManagement: throwOnHasError()
+    io.nats.client.impl.NatsJetStreamManagement-->>NatsJetStreamManagement: Success/Failure
+    
+    NatsJetStreamManagement->io.nats.client.impl.NatsJetStreamManagement: getSuccess()
+    io.nats.client.impl.NatsJetStreamManagement-->NatsJetStreamManagement: Success Response
+
+    NatsJetStreamManagement->>io.nats.client.impl.NatsJetStreamManagement: return Success
+    io.nats.client.impl.NatsJetStreamManagement-->>NatsJetStreamManagement: Success Response

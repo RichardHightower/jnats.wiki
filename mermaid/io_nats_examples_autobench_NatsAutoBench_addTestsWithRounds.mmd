@@ -1,0 +1,42 @@
+sequenceDiagram
+    title UML Sequence Diagram: addTestsWithRounds method in class io.nats.examples.autobench.NatsAutoBench
+
+    participant NatsAutoBench
+    participant List
+    participant AutoBenchmark
+    participant AutoBenchmarkRoundSizeConstructor
+    participant int[]
+    participant long[]
+    
+    Note right of NatsAutoBench: A static class
+    
+    Note right of AutoBenchmark: A class
+    
+    NatsAutoBench->>+int[]: sizes.length
+    int[]-->>NatsAutoBench: returns sizes.length
+    NatsAutoBench->>long[]: msgsMultiple.length
+    long[]-->>NatsAutoBench: returns msgsMultiple.length
+    NatsAutoBench->>List: tests
+    loop For each size in sizes
+       int[]->>int: i
+       int-->>int[]: returns i
+       int-->>int: size
+       int-->>AutoBenchmark: size
+       int-->>long[]: i
+       long[]-->>int: returns i
+       long[]-->>long: msgMult
+       long-->>AutoBenchmark: msgMult
+       alt If size > maxSize
+            NatsAutoBench-->>int: break
+            int-->>NatsAutoBench: returns
+        else
+            loop For each rs in roundSize
+                int-->>int: rs
+                int-->>long[]: msgMult
+                long[]-->>int: returns msgMult
+                NatsAutoBench->>AutoBenchmarkRoundSizeConstructor: construct(size, msgMult * baseMsgs, rs)
+                AutoBenchmarkRoundSizeConstructor-->>AutoBenchmark: returns constructed object
+                AutoBenchmark-->>List: add constructed object
+            end
+        end
+    end

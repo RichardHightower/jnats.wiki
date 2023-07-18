@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram for makeSubscription method
+
+    participant SimplifiedSubscriptionMaker
+    participant MessageHandler
+    participant NatsJetStreamPullSubscription
+    participant js
+    participant pso
+    participant io
+    participant NatsJetStreamPullSubscription
+
+    Note over SimplifiedSubscriptionMaker: method makeSubscription
+
+    alt messageHandler is null
+        SimplifiedSubscriptionMaker -> js: subscribe(subscribeSubject, pso)
+        js -> NatsJetStreamPullSubscription: return NatsJetStreamPullSubscription
+    else
+        SimplifiedSubscriptionMaker -> js.conn: createDispatcher()
+        js -> NatsJetStreamPullSubscription: subscribe(subscribeSubject, dispatcher, messageHandler, pso)
+        NatsJetStreamPullSubscription -> MessageHandler: return NatsJetStreamPullSubscription
+    end

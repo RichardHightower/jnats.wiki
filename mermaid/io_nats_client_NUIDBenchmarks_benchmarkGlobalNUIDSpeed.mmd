@@ -1,0 +1,37 @@
+sequenceDiagram
+    title UML Sequence Diagram - benchmarkGlobalNUIDSpeed
+    participant io.nats.client.NUIDBenchmarks
+    participant NUID
+    participant System
+    
+    io.nats.client.NUIDBenchmarks->>System: Get current time
+    activate System
+    System-->>io.nats.client.NUIDBenchmarks: current time
+    deactivate System
+    
+    io.nats.client.NUIDBenchmarks->>System: Start time benchmark
+    activate System
+    System-->>io.nats.client.NUIDBenchmarks: start time
+    deactivate System
+    
+    loop i<count
+        io.nats.client.NUIDBenchmarks->>NUID: Generate NUID
+        activate NUID
+        NUID-->>io.nats.client.NUIDBenchmarks: NUID generated
+        deactivate NUID
+    end
+    
+    io.nats.client.NUIDBenchmarks->>System: End time benchmark
+    activate System
+    System-->>io.nats.client.NUIDBenchmarks: end time
+    deactivate System
+    
+    io.nats.client.NUIDBenchmarks->>System: Calculate time elapsed
+    activate System
+    System-->>io.nats.client.NUIDBenchmarks: elapsed time
+    deactivate System
+    
+    io.nats.client.NUIDBenchmarks->>System: Print average generation time
+    activate System
+    System-->>io.nats.client.NUIDBenchmarks: average generation time
+    deactivate System

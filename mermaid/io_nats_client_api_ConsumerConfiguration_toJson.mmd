@@ -1,0 +1,38 @@
+sequenceDiagram
+    title toJson Method Sequence Diagram for io.nats.client.api.ConsumerConfiguration
+
+    participant ConsumerConfiguration
+    participant StringBuilder
+    participant JsonUtils
+
+    ConsumerConfiguration->StringBuilder: beginJson()
+    ConsumerConfiguration->JsonUtils: addField(DESCRIPTION, description)
+    ConsumerConfiguration->JsonUtils: addField(DURABLE_NAME, durable)
+    ConsumerConfiguration->JsonUtils: addField(NAME, name)
+    ConsumerConfiguration->JsonUtils: addField(DELIVER_SUBJECT, deliverSubject)
+    ConsumerConfiguration->JsonUtils: addField(DELIVER_GROUP, deliverGroup)
+    ConsumerConfiguration->JsonUtils: addField(DELIVER_POLICY, deliverPolicy.toString())
+    ConsumerConfiguration->JsonUtils: addFieldWhenGtZero(OPT_START_SEQ, startSeq)
+    ConsumerConfiguration->JsonUtils: addField(OPT_START_TIME, startTime)
+    ConsumerConfiguration->JsonUtils: addField(ACK_POLICY, ackPolicy.toString())
+    ConsumerConfiguration->JsonUtils: addFieldAsNanos(ACK_WAIT, ackWait)
+    ConsumerConfiguration->JsonUtils: addFieldWhenGtZero(MAX_DELIVER, maxDeliver)
+    ConsumerConfiguration->JsonUtils: addField(MAX_ACK_PENDING, maxAckPending)
+    ConsumerConfiguration->JsonUtils: addField(FILTER_SUBJECT, filterSubject)
+    ConsumerConfiguration->JsonUtils: addField(REPLAY_POLICY, replayPolicy.toString())
+    ConsumerConfiguration->JsonUtils: addField(SAMPLE_FREQ, sampleFrequency)
+    ConsumerConfiguration->JsonUtils: addFieldWhenGtZero(RATE_LIMIT_BPS, rateLimit)
+    ConsumerConfiguration->JsonUtils: addFieldAsNanos(IDLE_HEARTBEAT, idleHeartbeat)
+    ConsumerConfiguration->JsonUtils: addFldWhenTrue(FLOW_CONTROL, flowControl)
+    ConsumerConfiguration->JsonUtils: addField(ApiConstants.MAX_WAITING, maxPullWaiting)
+    ConsumerConfiguration->JsonUtils: addFldWhenTrue(HEADERS_ONLY, headersOnly)
+    ConsumerConfiguration->JsonUtils: addField(MAX_BATCH, maxBatch)
+    ConsumerConfiguration->JsonUtils: addField(MAX_BYTES, maxBytes)
+    ConsumerConfiguration->JsonUtils: addFieldAsNanos(MAX_EXPIRES, maxExpires)
+    ConsumerConfiguration->JsonUtils: addFieldAsNanos(INACTIVE_THRESHOLD, inactiveThreshold)
+    ConsumerConfiguration->JsonUtils: addDurations(BACKOFF, backoff)
+    ConsumerConfiguration->JsonUtils: addField(NUM_REPLICAS, numReplicas)
+    ConsumerConfiguration->JsonUtils: addField(MEM_STORAGE, memStorage)
+    ConsumerConfiguration->JsonUtils: addField(METADATA, metadata)
+    ConsumerConfiguration->StringBuilder: endJson(sb)
+    StringBuilder-->ConsumerConfiguration: toString()

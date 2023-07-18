@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant JsPubBenchmark
+    participant Options
+    participant byte[]
+    participant String
+    participant String
+    participant Connection
+    participant StreamConfiguration
+    participant JetStreamManagement
+    participant JetStream
+    Note right of JsPubBenchmark: A note
+    JsPubBenchmark->>Options: Synchronous message
+    JsPubBenchmark->>byte[]: Synchronous message
+    JsPubBenchmark->>String: Synchronous message
+    JsPubBenchmark->>String: Synchronous message
+    JsPubBenchmark->>JsPubBenchmark: Synchronous message
+    JsPubBenchmark->>JsPubBenchmark: Synchronous message
+    Note left of JsPubBenchmark: Another note
+    loop Loop example
+        alt Alternative example
+            JsPubBenchmark->>JsPubBenchmark: Option 1
+        else Option 2
+            break when the booking process fails
+                JsPubBenchmark->>JsPubBenchmark: show failure
+            end
+        end
+        JsPubBenchmark->>JsPubBenchmark: Loop message
+    end
+    title UML sequence diagram example
+    JsPubBenchmark->JsPubBenchmark: A very long message that needs to be broken

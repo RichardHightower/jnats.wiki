@@ -1,0 +1,56 @@
+sequenceDiagram
+    title UML Sequence Diagram - parseArgs method
+
+    participant B as NatsBench
+    participant A as argList
+    participant C as it
+    participant D as arg
+    
+    B->A: parseArgs(args)
+    loop Iterate over argList
+        C-->A: hasNext()
+        A->>C: next()
+        C-->D: hasNext()
+        D-->C: next()
+        alt arg equals "-s"
+            D-->B: usage()
+            C->>D: remove()
+            D-->C: next()
+            C->>D: remove()
+        else arg equals "-tls"
+            C->>D: remove()
+            D-->B: secure = true
+        else arg equals "-np"
+            D-->B: usage()
+            C->>D: remove()
+            D-->C: next()
+            C->>D: remove()
+        else arg equals "-ns"
+            D-->B: usage()
+            C->>D: remove()
+            D-->C: next()
+            C->>D: remove()
+        else arg equals "-n"
+            D-->B: usage()
+            C->>D: remove()
+            D-->C: next()
+            C->>D: remove()
+        else arg equals "-ms"
+            D-->B: usage()
+            C->>D: remove()
+            D-->C: next()
+            C->>D: remove()
+        else arg equals "-csv"
+            C->>D: remove()
+            D-->B: csv = true
+        else arg equals "-stats"
+            C->>D: remove()
+            D-->B: stats = true
+        else arg equals "-conscrypt"
+            C->>D: remove()
+            D-->B: conscrypt = true
+        else
+            D-->B: System.err.println("Unexpected token: '" + arg + "'")
+            D-->B: usage()
+        end
+    end

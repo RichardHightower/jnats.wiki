@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Benchmark
+    participant StringBuilder
+    participant String
+    participant sb
+    
+    Benchmark->StringBuilder: Create StringBuilder object
+    Benchmark->String: Create header string
+    StringBuilder->StringBuilder: Append header string to StringBuilder
+    StringBuilder->StringBuilder: Append new line to StringBuilder
+    StringBuilder->Benchmark: Return StringBuilder as String
+    Benchmark->sb: Create StringBuilder object
+    Benchmark->String: Create name string
+    Benchmark->String: Create this string
+    Benchmark->String: Format string
+    sb->StringBuilder: Append formatted string to StringBuilder
+    sb->StringBuilder: Append header string to StringBuilder
+    sb->StringBuilder: Append new line to StringBuilder
+    sb->StringBuilder: Append csvLines(subs, "S") string to StringBuilder
+    sb->StringBuilder: Append csvLines(pubs, "P") string to StringBuilder
+    sb->StringBuilder: Return StringBuilder as String
+    sb->Benchmark: Return StringBuilder as String

@@ -1,0 +1,34 @@
+sequenceDiagram
+    title UML Sequence Diagram for delete method in class io.nats.client.impl.NatsObjectStore
+    participant Caller
+    participant NatsObjectStore
+    participant ObjectInfo
+    participant OsObjectNotFound
+    participant IOException
+    participant JetStreamApiException
+    participant jsm
+    participant PurgeOptions
+    participant PurgeOptions.subject
+
+    Caller->>NatsObjectStore: delete(objectName)
+    activate NatsObjectStore
+    NatsObjectStore->>NatsObjectStore: getInfo(objectName, true)
+    activate NatsObjectStore
+    alt info == null
+        NatsObjectStore-->>Caller: throw OsObjectNotFound.instance()
+        deactivate NatsObjectStore
+    else info != null
+        NatsObjectStore-->>Caller: return info
+        deactivate NatsObjectStore
+    end
+    NatsObjectStore->>NatsObjectStore: publishMeta(deleted)
+    activate NatsObjectStore
+    NatsObjectStore->>jsm: purgeStream(streamName, PurgeOptions.subject(rawChunkSubject(info.getNuid())))
+    activate jsm
+    jsm->>PurgeOptions: subject(rawChunkSubject(info.getNuid()))
+    activate PurgeOptions
+    deactivate PurgeOptions
+    jsm-->>NatsObjectStore: 
+    deactivate jsm
+    NatsObjectStore-->>Caller: return deleted
+    deactivate NatsObjectStore

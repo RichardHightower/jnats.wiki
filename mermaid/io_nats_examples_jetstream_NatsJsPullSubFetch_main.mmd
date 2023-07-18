@@ -1,0 +1,55 @@
+sequenceDiagram
+    title Sequence diagram for method main in class io.nats.examples.jetstream.NatsJsPullSubFetch
+  
+    participant Main
+    participant ExampleArgs
+    participant Connection
+    participant JetStreamManagement
+    participant JetStream
+    participant ConsumerConfiguration
+    participant PullSubscribeOptions
+    participant JetStreamSubscription
+    participant Message
+    
+    Main->ExampleArgs: Create ExampleArgs object using builder()
+    ExampleArgs->ExampleUtils: createExampleOptions(exArgs.server)
+    ExampleUtils->Connection: Connect to NATS server
+    Connection-->Main: Return Connection object
+    
+    Main->JetStreamManagement: Get JetStreamManagement object from Connection
+    JetStreamManagement-->Main: Return JetStreamManagement object
+    
+    Main->JetStreamManagement: Create stream ExitWhenExists
+    JetStreamManagement-->Main: Return created stream object
+    
+    Main->Connection: Get JetStream object from Connection
+    Connection-->Main: Return JetStream object
+    
+    Main->JetStream: Publish messages in background
+    JetStream-->Main: Messages published
+    
+    Main->PullSubscribeOptions: Create PullSubscribeOptions object
+    PullSubscribeOptions->ConsumerConfiguration: Create ConsumerConfiguration object
+    ConsumerConfiguration-->PullSubscribeOptions: Return ConsumerConfiguration object
+    
+    Main->JetStream: Subscribe to subject with PullSubscribeOptions
+    JetStream-->Main: Return JetStreamSubscription object
+    
+    loop Fetch messages
+        Main->JetStreamSubscription: Fetch messages
+        JetStreamSubscription-->Main: Return list of messages
+        alt Process message
+            Main->Message: Process message
+            Message-->Main: Message processed
+            Main->Message: Acknowledge message
+        end
+    end
+    
+    Main->JetStreamManagement: Delete stream
+    JetStreamManagement-->Main: Stream deleted
+    
+    Main->RuntimeException: Handle exception
+    RuntimeException-->Main: Exception handled
+    
+    Main->JetStreamApiException | IOException | TimeoutException | InterruptedException: Handle other exceptions
+    JetStreamApiException | IOException | TimeoutException | InterruptedException-->Main: Exception handled

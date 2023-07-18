@@ -1,0 +1,10 @@
+sequenceDiagram
+    title UML Sequence Diagram for RunProxy.run() method
+    participant RunProxy
+    participant IOException
+    participant UncheckedIOException
+
+    RunProxy->>RunProxy: run()
+    RunProxy->>RunProxy: runImpl()
+    RunProxy-->>RunProxy: catch(IOException)
+    RunProxy->>UncheckedIOException: throw new UncheckedIOException(ex)

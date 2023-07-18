@@ -1,0 +1,16 @@
+sequenceDiagram
+    title io.nats.examples.jetstream.NatsJsPrefix.readMessages
+    participant Connection as nc
+    participant JetStream as js
+    participant JetStreamSubscription as sub
+    participant Message as msg
+    participant System as sys
+
+    nc->js: subscribe(subject)
+    nc->nc: flush(Duration.ofSeconds(1))
+    js->sub: nextMessage(Duration.ofSeconds(1))
+    loop While msg is not null and msg is JetStream
+        sys->>sys: Print NatsMessage
+        sub->msg: ack()
+        sub->sub: nextMessage(Duration.ofSeconds(1))
+    end

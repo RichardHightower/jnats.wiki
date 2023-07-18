@@ -1,0 +1,44 @@
+sequenceDiagram
+    title UML Sequence Diagram for grabProtocol method
+    
+    participant Class.io.nats.client.impl.ParseTesting as ParseTesting
+    participant CharBuffer as buffer
+    
+    ParseTesting->>buffer: grabProtocol(buffer)
+    ParseTesting->>buffer: remaining = buffer.remaining()
+    activate ParseTesting
+    deactivate ParseTesting
+    
+    alt remaining == 0
+        ParseTesting-->>buffer: return null
+    else
+        ParseTesting-->>buffer: i = 0
+        activate ParseTesting
+        deactivate ParseTesting
+        
+        loop remaining > 0
+            ParseTesting->>buffer: c = buffer.get()
+            activate ParseTesting
+            deactivate ParseTesting
+            
+            alt c == ' '
+                ParseTesting->>buff: protocolFor(buff, i)
+                activate ParseTesting
+                deactivate ParseTesting
+                ParseTesting-->>buffer: return protocolFor(buff, i)
+            else
+                ParseTesting->>buff: buff[i] = c
+                activate ParseTesting
+                deactivate ParseTesting
+                ParseTesting->>buffer: i++
+                activate ParseTesting
+                deactivate ParseTesting
+            end
+            
+            ParseTesting->>buffer: remaining--
+            activate ParseTesting
+            deactivate ParseTesting
+        end
+        
+        ParseTesting-->>buffer: return protocolFor(buff, i)
+    end

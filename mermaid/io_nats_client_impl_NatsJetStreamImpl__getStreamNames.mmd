@@ -1,0 +1,35 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsJetStreamImpl
+    participant Caller
+    participant NatsJetStreamImpl
+    participant StreamNamesReader
+    participant Message
+    participant JetStreamApiException
+
+    Caller->>NatsJetStreamImpl: _getStreamNames(subjectFilter)
+    
+    alt StreamNamesReader has more names
+        StreamNamesReader->>StreamNamesReader: hasMore()
+        StreamNamesReader->>NatsJetStreamImpl: nextJson(subjectFilter)
+        NatsJetStreamImpl->>NatsJetStreamImpl: makeRequestResponseRequired(JSAPI_STREAM_NAMES, ..., getRequestTimeout())
+        NatsJetStreamImpl->>Message: resp = makeRequestResponseRequired(...)
+        StreamNamesReader->>StreamNamesReader: process(resp)
+        StreamNamesReader->>StreamNamesReader: hasMore()
+        StreamNamesReader->>NatsJetStreamImpl: nextJson(subjectFilter)
+        NatsJetStreamImpl->>NatsJetStreamImpl: makeRequestResponseRequired(JSAPI_STREAM_NAMES, ..., getRequestTimeout())
+        NatsJetStreamImpl->>Message: resp = makeRequestResponseRequired(...)
+        StreamNamesReader->>StreamNamesReader: process(resp)
+        StreamNamesReader->>StreamNamesReader: hasMore()
+        StreamNamesReader->>NatsJetStreamImpl: nextJson(subjectFilter)
+        NatsJetStreamImpl->>NatsJetStreamImpl: makeRequestResponseRequired(JSAPI_STREAM_NAMES, ..., getRequestTimeout())
+        NatsJetStreamImpl->>Message: resp = makeRequestResponseRequired(...)
+        StreamNamesReader->>StreamNamesReader: process(resp)
+        StreamNamesReader->>StreamNamesReader: hasMore()
+        StreamNamesReader->>NatsJetStreamImpl: nextJson(subjectFilter)
+        NatsJetStreamImpl->>NatsJetStreamImpl: makeRequestResponseRequired(JSAPI_STREAM_NAMES, ..., getRequestTimeout())
+        NatsJetStreamImpl->>Message: resp = makeRequestResponseRequired(...)
+        StreamNamesReader->>StreamNamesReader: process(resp)
+    else StreamNamesReader has no more names
+        StreamNamesReader->>StreamNamesReader: getStrings()
+        StreamNamesReader->>Caller: return Strings
+    end

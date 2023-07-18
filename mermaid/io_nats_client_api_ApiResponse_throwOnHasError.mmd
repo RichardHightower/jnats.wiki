@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram: throwOnHasError()
+
+    participant ApiResponse as "io.nats.client.api.ApiResponse"
+    participant JetStreamApiException as "JetStreamApiException"
+    participant T
+    participant this
+
+    ApiResponse->>this: throwOnHasError()
+
+    alt hasError() = true
+        Note right of this: A note
+
+        this-->>JetStreamApiException: throw JetStreamApiException 
+        JetStreamApiException-->>ApiResponse: 
+
+    else hasError() = false
+        Note right of this: No error
+
+        Note left of this: A note
+
+        this-->>T: type cast (T) this
+        T-->>ApiResponse: 
+
+    end
+
+    ApiResponse-->>T: return (T) this

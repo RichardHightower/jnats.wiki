@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for parse() method in class io.nats.client.support.JsonParser
+
+    participant JsonParser
+    participant JsonParseException
+    participant NULL
+    participant nextValue
+
+    JsonParser->>this: peekToken()
+    Note right of this: char c = peekToken()
+    this->>NULL: c == 0
+    NULL-->>this: return NULL
+    alt c != 0
+        this->>nextValue: nextValue()
+        nextValue-->>this: return JsonValue
+    end

@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for isConnectedOrConnecting method
+
+    participant NatsConnection as "io.nats.client.impl.NatsConnection"
+    participant Lock as "java.util.concurrent.locks.Lock"
+    participant Status as "io.nats.client.impl.Status"
+
+    NatsConnection->Lock: lock()
+    
+    Note right of NatsConnection: Check status and connecting
+    
+    NatsConnection-->Status: Get status
+    
+    alt Status is CONNECTED or connecting is true
+        NatsConnection-->>NatsConnection: Return true
+    else
+        NatsConnection-->>NatsConnection: Return false
+    end
+
+    NatsConnection->Lock: unlock()

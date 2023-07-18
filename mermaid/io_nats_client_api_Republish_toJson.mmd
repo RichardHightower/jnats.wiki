@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for toJson method in io.nats.client.api.Republish
+
+    participant Class
+    participant Method
+    participant StringBuilder
+    participant source
+    participant destination
+    participant headersOnly
+
+    Class->>Method: toJson()
+    Method->>StringBuilder: beginJson()
+    StringBuilder-->>Method: sb
+    Method->>Method: addField(sb, SRC, source)
+    Method->>Method: addField(sb, DEST, destination)
+    Method->>Method: addFldWhenTrue(sb, HEADERS_ONLY, headersOnly)
+    Method->>StringBuilder: endJson(sb)
+    StringBuilder-->>Method: sb
+    Method->>Method: toString()
+    Method-->>Class: json

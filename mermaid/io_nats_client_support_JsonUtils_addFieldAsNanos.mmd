@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - addFieldAsNanos method
+
+    participant JsonUtils
+
+    Note right of JsonUtils: Class: io.nats.client.support.JsonUtils
+
+    participant StringBuilder
+    participant Duration
+
+    JsonUtils->>Duration: Check if value is not null and not Duration.ZERO
+    durationEndFalse-->JsonUtils: Return if false
+
+    JsonUtils->>StringBuilder: Append quote
+    JsonUtils->>StringBuilder: Append fname (jsonEncode)
+    JsonUtils->>StringBuilder: Append quote colon value.toNanos() comma

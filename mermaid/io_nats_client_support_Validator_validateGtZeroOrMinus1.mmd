@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateGtZeroOrMinus1 method
+    
+    participant Validator as io.nats.client.support.Validator
+    participant IllegalArgumentException
+    
+    Validator->>zeroOrLtMinus1: Call zeroOrLtMinus1 method
+    zeroOrLtMinus1->>IllegalArgumentException: Exception thrown if condition is true
+    IllegalArgumentException-->>Validator: Exception returned
+    
+    alt Condition is true
+        Validator->>IllegalArgumentException: Throw IllegalArgumentException
+    else Condition is false
+        Validator->>IllegalArgumentException: Return from zeroOrLtMinus1 method
+        Validator->>return: Return l
+    end

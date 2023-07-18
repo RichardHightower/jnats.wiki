@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram for _get Method
+
+    participant Client as "io.nats.client.impl.NatsKeyValue"
+    participant MessageInfo
+    participant KeyValueEntry
+    participant IOException
+    participant JetStreamApiException
+
+    Note right of Client: A note
+
+    Client->>MessageInfo: _getBySeq(revision)
+
+    MessageInfo-->>Client: mi
+
+    alt mi is not null
+        Client->>KeyValueEntry: KeyValueEntry(mi)
+        KeyValueEntry->>Client: kve
+        alt key equals kve.getKey()
+            Client->>Client: return kve
+        end
+    end
+
+    Client->>Client: return null
+
+    IOException-->Client: IOException
+    JetStreamApiException-->Client: JetStreamApiException

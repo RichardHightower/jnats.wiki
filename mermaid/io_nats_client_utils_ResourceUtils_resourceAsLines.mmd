@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant Caller
+    participant ResourceUtils
+    participant ClassLoader
+    participant File
+    participant Files
+
+    Caller->>ResourceUtils: resourceAsLines(fileName)
+    ResourceUtils->ClassLoader: classLoader = ResourceUtils.class.getClassLoader()
+    ResourceUtils->File: file = new File(classLoader.getResource(fileName).getFile())
+    ResourceUtils->Files: Files.readAllLines(file.toPath())
+    alt File is found
+        Files-->ResourceUtils: List<String> lines
+        ResourceUtils-->Caller: return lines
+    else File is not found
+        Exception-->ResourceUtils: Exception e
+        ResourceUtils->Caller: throw new RuntimeException(e)
+    end
+
+    Note over ResourceUtils,ClassLoader: Get class loader
+    Note over ResourceUtils,File: Get file from class loader
+    Note over ResourceUtils,Files: Read all lines from file
+    Note over ResourceUtils: Return lines or throw exception
+    
+    title resourceAsLines for class io.nats.client.utils.ResourceUtils

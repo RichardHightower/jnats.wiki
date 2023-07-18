@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram - validatePrintableExceptWildGt
+    
+    participant Validator
+    participant String
+    participant boolean
+    participant IllegalArgumentException
+    
+    Validator->String: validatePrintableExceptWildGt(s, label, required)
+    Note over Validator: validatePrintableExceptWildGt method is called
+    alt Required is true
+        Validator->String: _validate(s, required, label, () -> { ... })
+        alt notPrintableOrHasWildGt(s) is true
+            Validator->IllegalArgumentException: throw new IllegalArgumentException(label + " must be in the printable ASCII range and cannot include `*` or `>` [" + s + "]")
+        else
+            Validator->String: return s
+        end
+    else Required is false
+        Validator->String: _validate(s, required, label, () -> { ... })
+        Validator->String: return s
+    end

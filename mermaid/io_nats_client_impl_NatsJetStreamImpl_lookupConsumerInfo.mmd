@@ -1,0 +1,22 @@
+sequenceDiagram
+    title Sequence Diagram for lookupConsumerInfo
+
+    participant NatsJetStreamImpl as NSI
+    participant MethodCaller as MC
+    participant JetStreamApiException as JSAE
+    participant ConsumerInfo as CI
+
+    Note over NSI, MC: Call lookupConsumerInfo()
+    MC->>NSI: Call _getConsumerInfo(streamName, consumerName)
+    NSI-->>MC: Return ConsumerInfo
+    alt ConsumerInfo is null
+        MC->>JSAE: Create JetStreamApiException
+        alt e.getApiErrorCode() == JS_CONSUMER_NOT_FOUND_ERR
+            JSAE-->>MC: Return null
+        else
+            MC->>JSAE: Throw JetStreamApiException
+        end
+        MC-->>NSI: Return null
+    else
+        MC-->>NSI: Return ConsumerInfo
+    end

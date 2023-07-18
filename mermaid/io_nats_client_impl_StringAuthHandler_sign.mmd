@@ -1,0 +1,32 @@
+sequenceDiagram
+    title StringAuthHandler.sign() Sequence Diagram
+
+    participant StringAuthHandler
+    participant NKey
+
+    Note over StringAuthHandler: Call the sign() method
+
+    StringAuthHandler->NKey: Call NKey.fromSeed(this.nkey)
+    activate NKey
+
+    NKey->NKey: Generate key from seed
+    NKey-->>StringAuthHandler: Return generated key
+
+    StringAuthHandler->NKey: Call nkey.sign(nonce)
+    NKey-->>StringAuthHandler: Return signature
+
+    StringAuthHandler->NKey: Call nkey.clear()
+    NKey-->>StringAuthHandler: Cleared key
+
+    StringAuthHandler->StringAuthHandler: Return signature
+
+    Note over StringAuthHandler: Return the signature
+
+    StringAuthHandler->>StringAuthHandler: Handle exception
+    StringAuthHandler->>StringAuthHandler: Throw exception
+    Note over StringAuthHandler: "problem signing nonce"
+
+    StringAuthHandler->>StringAuthHandler: Handle exception
+    StringAuthHandler-->>StringAuthHandler: Throw exception
+
+    Note over StringAuthHandler: End of sign() method

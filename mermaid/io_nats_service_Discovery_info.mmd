@@ -1,0 +1,7 @@
+sequenceDiagram
+    title Sequence diagram for io.nats.service.Discovery.info()
+    participant Consumer
+    participant Discovery
+    Note right of Discovery: A note
+    Consumer->>Discovery: info()
+    Discovery-->>Consumer: List<InfoResponse>

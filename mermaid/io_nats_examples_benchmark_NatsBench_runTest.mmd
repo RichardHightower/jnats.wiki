@@ -1,0 +1,75 @@
+sequenceDiagram
+    title UML Sequence Diagram for runTest method in class io.nats.examples.benchmark.NatsBench
+
+    participant A as "NatsBench"
+    participant B as "Thread sub-0"
+    participant C as "Thread sub-1"
+    participant D as "Thread sub-2"
+    participant E as "Thread pub-0"
+    participant F as "Thread pub-1"
+
+    A->>B: Register subReady
+    A->>B: Register finisher
+    B->>B: Start SyncSubWorker
+    A->>C: Register subReady
+    A->>C: Register finisher
+    C->>C: Start SyncSubWorker
+    A->>D: Register subReady
+    A->>D: Register finisher
+    D->>D: Start SyncSubWorker
+
+    A->>B: Wait for subReady
+    B->>B: Arrive and Await Advance
+
+    A->>C: Wait for subReady
+    C->>C: Arrive and Await Advance
+
+    A->>D: Wait for subReady
+    D->>D: Arrive and Await Advance
+
+    A->>E: Register finisher
+    A->>E: Start PubWorker
+    E->>E: Start PubWorker
+
+    A->>F: Register finisher
+    A->>F: Start PubWorker
+    F->>F: Start PubWorker
+
+    B->>B: Complete starter
+    C->>C: Complete starter
+    D->>D: Complete starter
+    E->>E: Complete starter
+    F->>F: Complete starter
+
+    B->>B: Wait for finisher
+    C->>C: Wait for finisher
+    D->>D: Wait for finisher
+    E->>E: Wait for finisher
+    F->>F: Wait for finisher
+
+    B->>B: Arrive and Await Advance
+    C->>C: Arrive and Await Advance
+    D->>D: Arrive and Await Advance
+    E->>E: Arrive and Await Advance
+    F->>F: Arrive and Await Advance
+
+    B->>B: Take error from errorQueue
+    B->>B: Print error message
+    B->>B: Print error stack trace
+    B->>B: Throw RuntimeException
+
+    A->>B: Wait for finisher
+    A->>B: Arrive and Await Advance
+
+    B->>B: Take error from errorQueue
+    B->>B: Print error message
+    B->>B: Print latest test sent
+    B->>B: Print latest test received
+    B->>B: Remove shutdownHook
+    B->>B: Throw RuntimeException
+
+    B->>B: Print "Error - sent and received are not equal"
+
+    A->>A: Close Benchmark
+
+    A->>A: Print benchmark result

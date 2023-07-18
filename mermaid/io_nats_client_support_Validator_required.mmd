@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for io.nats.client.support.Validator.required() Method
+    participant Client
+    participant Validator
+    participant IllegalArgumentException
+
+    Client->>Validator: Call required(T o, String label) method with input parameters
+    Validator->>o: Check if o is null
+    alt o is null
+        Validator->>IllegalArgumentException: Throw IllegalArgumentException
+    end
+    Validator->>Client: Return o if o is not null

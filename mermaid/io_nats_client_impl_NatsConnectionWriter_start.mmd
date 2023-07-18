@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram for start method in io.nats.client.impl.NatsConnectionWriter
+
+    participant "NatsConnectionWriter" as NCW
+    participant "DataPort" as DP
+    participant "Outgoing" as O
+    participant "ReconnectOutgoing" as RO
+    participant "Connection" as C
+    participant "Executor" as E
+    participant "Future<Boolean>" as FB
+
+    Note over NCW: Start method is called
+    
+    NCW->NCW: Lock startStopLock
+    NCW-->>DP: Save dataPortFuture
+    NCW->NCW: Set running flag
+    NCW->O: Resume outgoing
+    NCW->RO: Resume reconnectOutgoing
+    NCW->>+C: Get Executor
+    C->>+E: Submit NCW to Executor
+    E->>+NCW: Execute the method
+    NCW->NCW: Unlock startStopLock

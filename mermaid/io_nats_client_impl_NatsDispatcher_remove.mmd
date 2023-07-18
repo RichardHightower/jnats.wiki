@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Connection
+    participant NatsDispatcher
+    participant NatsSubscription
+    Note right of NatsDispatcher: Called by Connection\nwhen a subscription is removed
+    Connection->>NatsDispatcher: remove(sub)
+    alt Subscription found in subscriptionsWithHandlers
+        NatsDispatcher->>NatsSubscription: getSID()
+        NatsDispatcher->>this.subscriptionsWithHandlers: remove(sub.getSID())
+        Note left of NatsDispatcher: Removing from\nsubscriptionsWithHandlers
+        NatsDispatcher->>this.subscriptionHandlers: remove(sub.getSID())
+    else Subscription not found in subscriptionsWithHandlers
+        NatsDispatcher->>NatsSubscription: getSubject()
+        NatsDispatcher->>this.subscriptionsUsingDefaultHandler: get(sub.getSubject())
+        NatsDispatcher->>NatsSubscription: getSID()
+        NatsDispatcher->>sub: getSID()
+        alt SID matches
+            Note left of NatsDispatcher: Removing from\nsubscriptionsUsingDefaultHandler
+            NatsDispatcher->>this.subscriptionsUsingDefaultHandler: remove(sub.getSubject())
+        end
+    end

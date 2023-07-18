@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant main as io.nats.examples.jetstream.NatsJsPub
+    participant ExampleArgs
+    participant System
+    participant Connection
+    participant JetStream
+    participant NatsJsUtils
+    participant NatsMessage
+    participant Message
+    participant PublishAck
+    
+    main->ExampleArgs: build()
+    Note right of main: exArgs
+    main-->System: printf()
+    main->Connection: Nats.connect()
+    main->Connection: nc.jetStream()
+    main->NatsJsUtils: createStreamOrUpdateSubjects()
+    main->Message: NatsMessage.builder()
+    main->Message: data()
+    main->PublishAck: js.publish()
+    Note over main, PublishAck: System.out.printf()
+    
+    alt x < stop
+        main->Message: NatsMessage.builder()
+        main->Message: data()
+        main->PublishAck: js.publish()
+        Note over main, PublishAck: System.out.printf()
+    else x >= stop
+        main->System: e.printStackTrace()    
+    end

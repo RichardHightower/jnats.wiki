@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram - msgsPerClient
+
+    participant Utils as "io.nats.examples.benchmark.Utils"
+    participant List as "List<Integer>"
+    participant ArrayList as "ArrayList<Integer>"
+
+    Utils->List: msgsPerClient(numMsgs, numClients)
+    List-->Utils: counts
+    alt Error Handling
+        Utils->Utils: Check numClients and numMsgs
+        alt Handle Error
+            opt numClients == 0 || numMsgs == 0
+                Utils-->List: Return an empty list
+            end
+        else Handle Normal Flow
+            Utils->int: mc = numMsgs / numClients
+            loop Loop through numClients
+                Utils->ArrayList: counts.add(mc)
+            end
+            Utils->int: extra = numMsgs % numClients
+            loop Loop through extra
+                Utils->ArrayList: counts.set(i, counts.get(i) + 1)
+            end
+            Utils-->List: Return counts
+        end
+    end

@@ -1,0 +1,25 @@
+sequenceDiagram
+    title subscribe method call
+
+    participant Client
+    participant NatsConnection
+
+    Client->>NatsConnection: subscribe(subject, queueName)
+
+    alt Check if subject is null or empty
+        Note over NatsConnection: Subject is required
+        NatsConnection-->>Client: throw IllegalArgumentException
+    else Check if subject contains whitespace
+        Note over NatsConnection: Subject cannot contain whitespace
+        NatsConnection-->>Client: throw IllegalArgumentException
+    else Check if queueName is null or empty
+        Note over NatsConnection: QueueName is required
+        NatsConnection-->>Client: throw IllegalArgumentException
+    else Check if queueName contains whitespace
+        Note over NatsConnection: Queue names cannot contain whitespace
+        NatsConnection-->>Client: throw IllegalArgumentException
+    else
+        NatsConnection->>NatsConnection: createSubscription(subject, queueName, null, null)
+        Note over NatsConnection: Create subscription
+        NatsConnection-->>Client: return Subscription
+    end

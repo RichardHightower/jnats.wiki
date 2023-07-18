@@ -1,0 +1,26 @@
+sequenceDiagram
+    title ParseTesting.splitCharBuffer()
+
+    participant ParseTesting
+    participant CharBuffer
+    participant ArrayList
+    participant StringBuilder
+
+    ParseTesting->CharBuffer: buffer
+    loop While buffer has remaining
+        CharBuffer-->CharBuffer: get()
+        alt If c is space
+            CharBuffer->>ParseTesting: builder.toString()
+            ParseTesting->>ArrayList: add()
+            ArrayList-->ParseTesting: 
+            ParseTesting-->CharBuffer: 
+            CharBuffer-->CharBuffer: new StringBuilder()
+        else
+            CharBuffer-->>StringBuilder: append()
+        end
+    end
+    ParseTesting->>ArrayList: builder.toString()
+    ArrayList-->ParseTesting: 
+    ParseTesting->>ArrayList: toArray()
+    ArrayList-->ParseTesting: 
+    ParseTesting->ParseTesting: return

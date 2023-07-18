@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for initOrResetHeartbeatTimer method
+
+    participant MessageManager
+    participant Timer
+    participant TimerTask
+
+    MessageManager-->Timer: shutdownHeartbeatTimer()
+    MessageManager->Timer: new Timer()
+    MessageManager-->Timer: heartbeatTimer = new Timer()
+    MessageManager->TimerTask: new TimerTask()
+    MessageManager-->TimerTask: heartbeatTimerTask = new TimerTask()
+    Timer-->TimerTask: heartbeatTimer.schedule(heartbeatTimerTask, alarmPeriodSetting, alarmPeriodSetting)
+    TimerTask->MessageManager: run()
+    MessageManager->>TimerTask: handleHeartbeatError()

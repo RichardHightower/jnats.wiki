@@ -1,0 +1,43 @@
+sequenceDiagram
+    title Class: io.nats.examples.autobench.NatsAutoBench
+
+    participant A as Arguments
+    participant B as AutoBenchmark
+    participant C as PubBenchmark
+    participant D as PubWithHeadersBenchmark
+    participant E as PubSubBenchmark
+    participant F as PubDispatchBenchmark
+    participant G as JsSubBenchmark
+    participant H as JsPubBenchmark
+    participant I as JsPubAsyncRoundsBenchmark
+    participant J as ReqReplyBenchmark
+    participant K as LatencyBenchmark
+
+    A->>B: buildTestList(a)
+    alt a.allTests OR a.pubOnly
+        B->>C: addTests(a.baseMsgs, a.maxSize, tests, sizes, msgsMultiple, ...)
+    else a.PubOnlyWithHeaders
+        B->>D: addTests(a.baseMsgs, a.maxSize, tests, sizes, msgsMultiple, ...)
+    end
+    alt a.allTests OR a.pubSub
+        B->>E: addTests(a.baseMsgs, a.maxSize, tests, sizes, msgsMultiple, ...)
+    else a.pubDispatch
+        B->>F: addTests(a.baseMsgs, a.maxSize, tests, sizes, msgsMultiple, ...)
+    end
+    alt NOT a.allTests AND a.jsSub
+        B->>G: addTests(a.baseMsgs, a.maxSize, tests, sizes, msgsMultiple, ...)
+    else a.jsPubSync
+        B->>H: addTests(a.baseMsgs, a.maxSize, tests, sizes, msgsMultiple, ...)
+    end
+    alt a.jsPubAsync
+        B->>H: JsPubBenchmark("JsPubSync " + msize, mcnt, msize, a.jsFile, true, jsPubSyncSaveForJsSub.get())
+    else a.jsPubAsync
+        B->>H: JsPubBenchmark("JsPubAsync " + msize, mcnt, msize, a.jsFile, false, jsPubAsyncSaveForJsSub.get())
+    end
+    B->>G: JsSubBenchmark("JsSub " + msize, mcnt, msize)
+    B->>I: JsPubAsyncRoundsBenchmark("JsPubAsyncRounds " + msize + "," + rsize, mcnt, msize, a.jsFile, rsize)
+    alt a.reqReply
+        B->>J: addRequestReplyTests(a.baseMsgs, a.maxSize, tests, sizes, msgsDivider, ...)
+    else a.latency
+        B->>K: addLatencyTests(a.latencyMsgs, a.maxSize, tests, sizes, ...)
+    end

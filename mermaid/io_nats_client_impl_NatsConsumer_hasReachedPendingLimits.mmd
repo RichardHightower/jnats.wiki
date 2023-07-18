@@ -1,0 +1,40 @@
+sequenceDiagram
+    title Sequence Diagram: hasReachedPendingLimits Method
+
+    participant Consumer as Consumer
+    participant NatsClient as NatsClient
+    participant MessageCount as MessageCount
+    participant ByteCount as ByteCount
+
+    Note right of Consumer: Check pending limits
+    
+    Consumer->>MessageCount: getPendingMessageCount()
+    MessageCount-->>Consumer: Return pending message count
+    
+    Consumer->>ByteCount: getPendingByteCount()
+    ByteCount-->>Consumer: Return pending byte count
+
+    alt Check max messages
+        Consumer->>NatsClient: maxMessages.get()
+        NatsClient-->>Consumer: Return max messages
+        
+        alt Reached max messages
+            Consumer->>MessageCount: >= max messages
+            MessageCount-->>Consumer: Return true
+            Note over Consumer: Has reached\npending message\nlimit
+        else Continue checking max bytes
+            Consumer->>ByteCount: maxBytes.get()
+            ByteCount-->>Consumer: Return max bytes
+        end
+    else Continue checking max bytes
+        Consumer->>ByteCount: maxBytes.get()
+        ByteCount-->>Consumer: Return max bytes
+    end
+    
+    alt Reached max bytes
+        Consumer->>ByteCount: >= max bytes
+        ByteCount-->>Consumer: Return true
+        Note over Consumer: Has reached\npending byte\nlimit
+    else
+        Consumer-->>ByteCount: Return false
+    end

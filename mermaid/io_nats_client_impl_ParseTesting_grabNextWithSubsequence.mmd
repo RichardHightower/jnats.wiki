@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram for grabNextWithSubsequence method
+
+    participant ParseTesting as P
+
+    Note right of P: Start method
+
+    P->>P: buffer.hasRemaining()
+    alt buffer has remaining
+        P->>P: buffer.get()
+        alt c equals to ' '
+            P->>P: buffer.position(start)
+            P->>P: buffer.subSequence()
+            Note right of P: Return substring
+        else c is not ' '
+            P->>P: continue loop
+        end
+    else buffer does not have remaining
+        P->>P: buffer.position(start)
+        P->>P: buffer.toString()
+        P->>P: buffer.position(buffer.limit())
+        Note right of P: Return full string
+    end

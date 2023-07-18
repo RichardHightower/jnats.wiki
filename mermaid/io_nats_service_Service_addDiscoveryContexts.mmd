@@ -1,0 +1,36 @@
+sequenceDiagram
+    title UML Sequence Diagram for addDiscoveryContexts method
+
+    participant Service
+    participant Dispatcher
+    participant ServiceMessageHandler
+    participant Endpoint
+    participant EndpointContext
+    participant ServiceEndpoint
+    
+    Service->>Service: addDiscoveryContexts(discoveryName, dUser, dInternal, handler)
+    Service->>Endpoint: internalEndpoint(discoveryName, null, null)
+    Endpoint->>Service: Endpoint object
+    Note right of Service: Create internal <br> endpoint without <br> ping response name <br> and id
+    Service->>EndpointContext: new EndpointContext(conn, dInternal, false, new ServiceEndpoint(endpoint, handler, dUser))
+    Note right of ServiceContext: Create new endpoint <br> context with conn, dInternal, <br> false parameters <br> and new ServiceEndpoint object
+    EndpointContext-->>Service: EndpointContext object
+    
+    Service->>Endpoint: internalEndpoint(discoveryName, pingResponse.getName(), null)
+    Endpoint->>Service: Endpoint object
+    Note right of Service: Create internal <br> endpoint with ping <br> response name and <br> without id
+    Service->>EndpointContext: new EndpointContext(conn, dInternal, false, new ServiceEndpoint(endpoint, handler, dUser))
+    Note right of ServiceContext: Create new endpoint <br> context with conn, dInternal, <br> false parameters <br> and new ServiceEndpoint object
+    EndpointContext-->>Service: EndpointContext object
+    
+    Service->>Endpoint: internalEndpoint(discoveryName, pingResponse.getName(), pingResponse.getId())
+    Endpoint->>Service: Endpoint object
+    Note right of Service: Create internal <br> endpoint with ping <br> response name and id
+    Service->>EndpointContext: new EndpointContext(conn, dInternal, false, new ServiceEndpoint(endpoint, handler, dUser))
+    Note right of ServiceContext: Create new endpoint <br> context with conn, dInternal, <br> false parameters <br> and new ServiceEndpoint object
+    EndpointContext-->>Service: EndpointContext object
+    
+    Service-->Service: discoveryContexts.add(...)
+    Note right of Service: Add each endpoint <br> context to discovery <br> contexts list
+    
+    Service-->>Service: Return

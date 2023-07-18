@@ -1,0 +1,70 @@
+sequenceDiagram
+    title UML Sequence Diagram - NatsDispatcher.run()
+    participant NatsDispatcher
+    participant incoming
+    participant msg
+    participant sub
+    participant subscriptionHandlers
+    participant defaultHandler
+    participant handler
+    participant connection
+
+    NatsDispatcher->>incoming: pop(this.waitForMessage)
+    Note right of NatsDispatcher: Get message from incoming queue
+
+    alt (msg is not null)
+        incoming-->>msg: Get popped message
+    
+        msg->>sub: getNatsSubscription()
+        Note right of msg: Get subscription from message
+    
+        alt (sub is active)
+            sub->>subscriptionHandlers: get(sub.getSID())
+            Note right of sub: Get subscription handler
+    
+            alt (handler is null)
+                subscriptionHandlers-->>defaultHandler: Get defaultHandler
+    
+                defaultHandler->>msg: onMessage(msg)
+                Note right of defaultHandler: Handle message
+    
+                alt (sub reached unsub limit)
+                    connection->>sub: invalidate(sub)
+                    Note right of connection: Invalidate subscription
+                end
+            else (handler is not null)
+                handler->>msg: onMessage(msg)
+                Note right of handler: Handle message
+    
+                alt (sub reached unsub limit)
+                    connection->>sub: invalidate(sub)
+                    Note right of connection: Invalidate subscription
+                end
+            end
+        else (sub is not active)
+            Note right of sub: Skip message
+        end
+    else (msg is null)
+        Note right of incoming: No message found
+    end
+
+    NatsDispatcher->>this: breakRunLoop()
+    Note right of NatsDispatcher: Check if runLoop should break
+
+    NatsDispatcher-->>this: return
+    Note right of NatsDispatcher: Break the runLoop
+
+    Note left of NatsDispatcher: Handle InterruptedException
+
+    alt (running is true)
+        this-->>connection: processException(exp)
+        Note left of this: Process exception
+    else (running is false)
+        Note left of this: Ignore exception
+    end
+
+    this-->>running: set(false)
+    Note left of this: Set running to false
+
+    this-->>thread: null
+    Note left of this: Remove thread reference

@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Main
+    participant Subject
+    participant JsonValue
+    participant ArrayList
+    
+    Main->>Subject: listOf(vSubjects)
+    alt vSubjects != null && vSubjects.map != null
+        Note over Main, Subject: vSubjects is not null and has map property
+        loop For each subject in vSubjects.map
+            Main->>vSubjects.map: get(subject)
+            alt count != null
+                Note over Main, Subject: count is not null
+                Main->>ArrayList: list.add(new Subject(subject, count))
+            end
+        end
+    else
+        Note over Main, Subject: vSubjects is null or has no map property
+    end
+    Main->>ArrayList: return list

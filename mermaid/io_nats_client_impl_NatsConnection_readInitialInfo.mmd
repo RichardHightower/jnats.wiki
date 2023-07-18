@@ -1,0 +1,31 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsConnection.readInitialInfo()
+    participant A as io.nats.client.impl.NatsConnection
+    participant B as this.dataPort
+    participant C as readBuffer
+    participant D as protocolBuffer
+    participant E as op
+    participant F as infoJson
+    
+    A->>B: read(readBuffer, 0, readBuffer.length)
+    B->>A: read
+    Note over A: {!gotCR}\nreadBuffer[i++]\n{gotCR}
+    alt b == CR
+        A->>D: protocolBuffer.put(b)
+    else b != CR
+        A->>D: protocolBuffer.put(b)
+    end
+    opt i < read
+        A->>D: enlargeBuffer(protocolBuffer, 0)
+    end
+    A-->>B: protocolBuffer.flip()
+    A->>D: UTF_8.decode(protocolBuffer)
+    D->>F: .toString()
+    F->>F: .trim()
+    F->>F: .split("\\s")
+    F->>E: msg[0].toUpperCase()
+    alt OP_INFO equals op
+        A->>A: handleInfo(infoJson)
+    else OP_INFO does not equal op
+        A->x F: throw new IOException("Received non-info initial message.")
+    end

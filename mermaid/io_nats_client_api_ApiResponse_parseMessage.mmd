@@ -1,0 +1,23 @@
+sequenceDiagram
+    title io.nats.client.api.ApiResponse.parseMessage()
+    participant ApiResponse
+    participant Message
+    participant JsonParser
+    participant JsonParseException
+    participant JsonValueUtils
+    ApiResponse->>Message: parseMessage(msg)
+    alt Check if msg is null
+        Message->>ApiResponse: null
+    else
+        Message->>JsonParser: getData()
+        JsonParser-->>Message: parsedData
+        alt Error while parsing data
+            JsonParseException->>JsonParseException: getMessage()
+            JsonParseException->>Error: new Error(500, "Error parsing: " + e.getMessage())
+            Error-->>JsonParseException: error
+            Error->>JsonValueUtils: mapBuilder().put(ERROR, error).put(TYPE, PARSE_ERROR_TYPE).toJsonValue()
+            JsonValueUtils-->>ApiResponse: toJsonValue()
+        else
+            JsonValueUtils->>ApiResponse: parsedData
+        end
+    end

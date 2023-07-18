@@ -1,0 +1,33 @@
+sequenceDiagram
+    title io.nats.examples.NatsPubMany.main
+
+    participant "ExampleArgs"
+    participant "Connection"
+    participant "NatsMessage"
+    participant "System"
+    participant "ThreadLocalRandom"
+    participant "Exception"
+
+    Note over "ExampleArgs": Create exArgs
+    "ExampleArgs"->>System: Print message
+
+    Note over "Connection": Create nc
+    "Connection"->>Nats: Connect to server
+    "Nats"->>"ExampleUtils": Create example options
+
+    loop For each message
+        "System"->>ThreadLocalRandom: Simulate timing
+        ThreadLocalRandom->>ThreadLocalRandom: Generate random time
+        "Connection"->>NatsMessage: Build NatsMessage
+        "NatsMessage"->>"NatsMessage.Builder": Set subject, headers, and data
+        "NatsMessage.Builder"->>"NatsMessage.Builder": Build NatsMessage
+        "Connection"->>Nats: Publish message
+        "Nats"->>Nats: Flush messages
+    end
+
+    alt If there is an exception
+        "Nats"->>"Exception": Handle exception
+        "Exception"->>System: Print stack trace
+    else
+        "System"->>System: Sleep 
+    end

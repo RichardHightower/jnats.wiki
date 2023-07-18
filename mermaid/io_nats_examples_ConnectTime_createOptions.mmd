@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant ConnectTime
+    participant Options
+    participant Builder
+    participant Duration
+    participant System
+    participant ErrorListener
+    participant AuthHandler
+    participant Nats
+    
+    ConnectTime->Options: createOptions(String server)
+    Options-->Builder: Builder builder = new Options.Builder()...
+    Options->Duration: connectionTimeout(Duration.ofSeconds(5))
+    Options->Duration: pingInterval(Duration.ofSeconds(10))
+    Options->Duration: reconnectWait(Duration.ofSeconds(1))
+    Options-->>System: maxReconnects(-1)
+    Options->>Options: traceConnection()
+    Options->Builder: connectionListener(conn, type)
+    Options-->>Builder: errorListener(ErrorListener)
+    Options->System: getenv("NATS_NKEY")
+    alt "NATS_NKEY is not null and not empty"
+        Options->AuthHandler: ExampleAuthHandler(System.getenv("NATS_NKEY"))
+    else "NATS_NKEY is null or empty"
+        Options->System: getenv("NATS_CREDS")
+        alt "NATS_CREDS is not null and not empty"
+            Options->Nats: credentials(System.getenv("NATS_CREDS"))
+        else "NATS_CREDS is null or empty"
+            Options-->>Builder: authHandler(null)
+        end
+    end
+    Options-->ConnectTime: return builder.build()

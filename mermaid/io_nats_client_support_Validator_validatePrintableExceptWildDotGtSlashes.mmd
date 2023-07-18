@@ -1,0 +1,15 @@
+sequenceDiagram
+    title Sequence Diagram for validatePrintableExceptWildDotGtSlashes()
+
+    participant Validator
+    participant IllegalArgumentException
+    participant _validate
+
+    Validator->>_validate: Call _validate() method
+    _validate-->Validator: Return result
+
+    alt notPrintableOrHasWildGtDotSlashes(s) is true
+        Validator->>IllegalArgumentException: Throw IllegalArgumentException
+    else
+        Validator->>_validate: Return result
+    end

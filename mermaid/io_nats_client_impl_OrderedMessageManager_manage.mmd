@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram: manage for class io.nats.client.impl.OrderedMessageManager
+
+    participant MessageManager
+    participant Message
+    participant targetSid
+    participant msg
+
+    alt msg.getSID() equals targetSid.get()
+        MessageManager->>msg: Check SID
+        alt msg is JetStream
+            MessageManager->>msg: Get receivedConsumerSeq
+            alt expectedExternalConsumerSeq equals receivedConsumerSeq
+                MessageManager-->>Message: Handle Error Condition
+                MessageManager->>Message: Track JS Message
+                MessageManager->>expectedExternalConsumerSeq: Increment Sequence
+                MessageManager-->>Message: Return MESSAGE
+            else
+                MessageManager-->>Message: Handle Error Condition
+                MessageManager-->>Message: Return STATUS_HANDLED
+            end
+        else
+            MessageManager-->>Message: Return STATUS_HANDLED
+        end
+    else
+        MessageManager-->>Message: Return STATUS_HANDLED
+    end

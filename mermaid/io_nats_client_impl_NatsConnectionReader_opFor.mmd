@@ -1,0 +1,56 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsConnectionReader - opFor(char[], int)
+    participant NatsConnectionReader
+    participant caller
+    participant String
+  
+    caller->>NatsConnectionReader: opFor(char[], int)
+    NatsConnectionReader->>caller: String
+    
+    alt length=3
+        caller->>String: length == 3
+        alt chars[0] == 'M' or chars[0] == 'm'
+            caller->>String: chars[1] == 'S' or chars[1] == 's'
+            alt chars[2] == 'G' or chars[2] == 'g'
+                caller->>String: return OP_MSG
+            else
+                caller->>String: return UNKNOWN_OP
+            end
+        else chars[0] == '+' and chars[1] == 'O' or chars[1] == 'o'
+            caller->>String: chars[2] == 'K' or chars[2] == 'k'
+            caller->>String: return OP_OK
+        else
+            caller->>String: return UNKNOWN_OP
+        end
+    else length=4
+        caller->>String: length == 4
+        alt chars[1] == 'I' or chars[1] == 'i'
+            caller->>String: chars[0] == 'P' or chars[0] == 'p'
+            caller->>String: chars[2] == 'N' or chars[2] == 'n'
+            caller->>String: chars[3] == 'G' or chars[3] == 'g'
+            caller->>String: return OP_PING
+        else chars[1] == 'O' or chars[1] == 'o'
+            caller->>String: chars[0] == 'P' or chars[0] == 'p'
+            caller->>String: chars[2] == 'N' or chars[2] == 'n'
+            caller->>String: chars[3] == 'G' or chars[3] == 'g'
+            caller->>String: return OP_PONG
+        else chars[0] == '-' and chars[1] == 'E' or chars[1] == 'e'
+            caller->>String: chars[2] == 'R' or chars[2] == 'r'
+            caller->>String: chars[3] == 'R' or chars[3] == 'r'
+            caller->>String: return OP_ERR
+        else chars[0] == 'I' or chars[0] == 'i'
+            caller->>String: chars[1] == 'N' or chars[1] == 'n'
+            caller->>String: chars[2] == 'F' or chars[2] == 'f'
+            caller->>String: chars[3] == 'O' or chars[3] == 'o'
+            caller->>String: return OP_INFO
+        else chars[0] == 'H' or chars[0] == 'h'
+            caller->>String: chars[1] == 'M' or chars[1] == 'm'
+            caller->>String: chars[2] == 'S' or chars[2] == 's'
+            caller->>String: chars[3] == 'G' or chars[3] == 'g'
+            caller->>String: return OP_HMSG
+        else
+            caller->>String: return UNKNOWN_OP
+        end
+    else
+        caller->>String: return UNKNOWN_OP
+    end

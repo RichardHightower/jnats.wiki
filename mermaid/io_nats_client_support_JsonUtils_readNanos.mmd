@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for readNanos method
+
+    participant JsonUtils
+    participant Matcher
+    participant Consumer
+    participant Duration
+    
+    JsonUtils->Matcher: call readNanos
+    Matcher->Matcher: find pattern in json
+    alt Pattern found
+        Matcher->Consumer: call accept
+        Consumer->Duration: create Duration with nanos
+    else Pattern not found
+        Note over Matcher: Do nothing
+    end

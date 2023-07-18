@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML Sequence Diagram - io.nats.client.support.WebsocketFrameHeader.size()
+
+    participant WebsocketFrameHeader
+    participant buffer
+    participant offset
+
+    WebsocketFrameHeader->>buffer: Access buffer
+    WebsocketFrameHeader->>offset: Access offset
+
+    Note right of WebsocketFrameHeader: Initialize size to 2
+
+    opt Check if mask is present
+        WebsocketFrameHeader->>buffer: Access buffer[offset + 1]
+        WebsocketFrameHeader->>WebsocketFrameHeader: Perform bitwise AND operation with 0x80
+        WebsocketFrameHeader->>0: Compare result with 0
+
+        alt Mask is present
+            WebsocketFrameHeader->>WebsocketFrameHeader: Add 4 to size
+        end
+    end
+
+    WebsocketFrameHeader->>buffer: Access buffer[offset + 1]
+    WebsocketFrameHeader->>WebsocketFrameHeader: Perform bitwise AND operation with 0x7F
+
+    opt Check frame size
+        WebsocketFrameHeader->>0: Compare result with 126
+        alt Frame size is 126
+            WebsocketFrameHeader->>WebsocketFrameHeader: Add 2 to size
+        else Frame size is 127
+            WebsocketFrameHeader->>WebsocketFrameHeader: Add 8 to size
+        end
+    end
+
+    WebsocketFrameHeader->>WebsocketFrameHeader: Return size

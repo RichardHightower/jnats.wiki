@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - _subscribeImplHandlerProvided()
+    autonumber
+    
+    participant ClientClass as io.nats.client.impl.NatsDispatcher
+    participant ConnectionClass as NatsConnection
+    participant SubscriptionClass as NatsSubscription
+    participant HandlerClass as MessageHandler
+    participant FactoryClass as NatsSubscriptionFactory
+    
+    ClientClass->ConnectionClass: createSubscription(subject, queueName, ClientClass, FactoryClass)
+    ConnectionClass->SubscriptionClass: createSubscription(subject, queueName, ClientClass, FactoryClass)
+    SubscriptionClass-->ClientClass: sub
+    ClientClass->ClientClass: add subscription to subscriptionsWithHandlers
+    ClientClass->ClientClass: add handler to subscriptionHandlers
+    ClientClass-->SubscriptionClass: return sub

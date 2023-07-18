@@ -1,0 +1,19 @@
+sequenceDiagram
+    title toJson Sequence Diagram for io.nats.client.api.Placement
+
+    participant toJsonMethod as toJson()
+    participant StringBuilder as sb
+    participant HelperMethods as hm
+    
+    toJsonMethod->sb: beginJson()
+    toJsonMethod->hm: addField(sb, CLUSTER, cluster)
+    toJsonMethod->hm: addStrings(sb, TAGS, tags)
+    toJsonMethod->sb: return endJson(sb).toString()
+
+    Note over toJsonMethod, sb: Method toJson()
+
+    Note over toJsonMethod, hm: Helper Methods
+
+    Note over toJsonMethod: StringBuilder object sb
+
+    Note over toJsonMethod: String fields: CLUSTER, TAGS

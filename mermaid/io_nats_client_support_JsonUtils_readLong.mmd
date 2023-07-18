@@ -1,0 +1,29 @@
+sequenceDiagram
+    title Class: io.nats.client.support.JsonUtils
+
+    participant JsonUtils
+    participant LongConsumer
+    participant Pattern
+    participant Matcher
+
+    Note right of JsonUtils: @Deprecated\nreadLong(json, pattern, c)
+
+    JsonUtils->>Pattern: matcher(json)
+    Pattern-->>JsonUtils: matcher
+
+    JsonUtils->>Matcher: find()
+    Matcher-->>JsonUtils: true/false
+
+    alt m.find() is true
+        JsonUtils-->>Matcher: group(1)
+        Matcher-->>JsonUtils: m.group(1)
+
+        JsonUtils->>JsonUtils: safeParseLong(group(1))
+        JsonUtils-->>JsonUtils: l
+
+        alt l is not null
+            JsonUtils->>LongConsumer: accept(l)
+            LongConsumer-->>JsonUtils: 
+
+        end
+    end

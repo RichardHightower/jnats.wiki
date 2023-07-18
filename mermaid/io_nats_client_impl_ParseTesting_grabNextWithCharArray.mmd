@@ -1,0 +1,25 @@
+sequenceDiagram
+    title Sequence Diagram - grabNextWithCharArray
+    participant ParseTesting
+    participant CharBuffer
+    participant buff
+    participant String
+
+    ParseTesting->>CharBuffer: grabNextWithCharArray(buffer)
+    CharBuffer->>CharBuffer: remaining = buffer.remaining()
+    alt remaining == 0
+        CharBuffer-->>ParseTesting: null
+    else
+        CharBuffer->>CharBuffer: i = 0
+        loop remaining > 0
+            CharBuffer->>buffer: c = buffer.get()
+            alt c == ' '
+                CharBuffer-->>ParseTesting: new String(buff, 0, i)
+            else
+                CharBuffer->>buff: buff[i] = c
+                CharBuffer->>CharBuffer: i++
+            end
+            CharBuffer->>CharBuffer: remaining--
+        end
+        CharBuffer-->>ParseTesting: new String(buff, 0, i)
+    end

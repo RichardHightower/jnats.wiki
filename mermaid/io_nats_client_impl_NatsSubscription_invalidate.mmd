@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for invalidate() method
+
+    participant NatsSubscription as NatsSub
+    participant IncomingMessageStream as IncMsgStream
+    participant Dispatcher as Disp
+
+    NatsSub->IncMsgStream: this.incoming != null?
+    IncMsgStream-->>NatsSub: true
+
+    NatsSub->IncMsgStream: this.incoming.pause()
+    Note right of IncMsgStream: Pausing incoming stream
+
+    NatsSub->Disp: this.dispatcher = null
+    NatsSub->IncMsgStream: this.incoming = null

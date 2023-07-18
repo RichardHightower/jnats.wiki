@@ -1,0 +1,38 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsConnection - processConnectionEvent
+
+    participant NatsConnection
+    participant ConnectionListener
+    participant CallbackRunner
+    participant ExecutorService
+
+    Note right of NatsConnection: Event type: type
+
+    NatsConnection->>CallbackRunner: execute()
+
+    loop for each ConnectionListener
+        CallbackRunner->>ConnectionListener: connectionEvent(NatsConnection, type)
+        alt Exception occurred
+            ConnectionListener-->>NatsConnection: throw Exception
+            NatsConnection->>NatsConnection: incrementExceptionCount()
+        end
+    end
+    
+    Note over CallbackRunner, ExecutorService: RejectedExecutionException
+
+    Note over NatsConnection: Handling RejectedExecutionException
+
+    CallbackRunner->>ExecutorService: execute()
+
+    Note over ExecutorService: Shutdown in progress
+
+    Note over NatsConnection: Continue with execution
+
+    NatsConnection-->>CallbackRunner: continue execution
+
+    NatsConnection->>CallbackRunner: isShutdown()?
+
+    alt Execution not shutdown
+        CallbackRunner-->NatsConnection: false
+        NatsConnection->>ConnectionListener: callbackRunner.execute()
+    end

@@ -1,0 +1,29 @@
+sequenceDiagram
+    title UML Sequence Diagram - processError Method
+
+    participant NatsConnection
+    participant callbackRunner
+    participant options
+    participant currentServer
+    participant ErrorListener
+    participant statistics
+    participant lastError
+
+    NatsConnection->>statistics: incrementErrCount()
+    NatsConnection->>lastError: set(errorText)
+
+    alt Check Connection and Authentication Error
+        NatsConnection->>NatsConnection: isConnected()
+        NatsConnection->>NatsConnection: isAuthenticationError(errorText)
+        NatsConnection->>currentServer: get currentServer
+        NatsConnection->>serverAuthErrors: put(currentServer, errorText)
+    end
+
+    alt Execute ErrorListener
+        NatsConnection->>callbackRunner: execute()
+        callbackRunner->>options: getErrorListener().errorOccurred(NatsConnection, errorText)
+        opt Exception Handling
+            options->>NatsConnection: getCurrentSession()
+            NatsConnection->>NatsConnection: incrementExceptionCount()
+        end
+    end

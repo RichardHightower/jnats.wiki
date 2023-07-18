@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram for nextMessage method
+    participant Client as io.nats.client.impl.NatsJetStreamSubscription
+    participant Message
+    
+    Note right of Client: A note
+    Client->>Client: Check timeout
+    alt Timeout is zero or negative
+        Client->>Client: Call _nextUnmanagedWaitForever
+        Client->>Message: Return message
+    else Timeout is positive
+        Client->>Client: Call _nextUnmanaged with timeout
+        Client->>Message: Return message
+    end

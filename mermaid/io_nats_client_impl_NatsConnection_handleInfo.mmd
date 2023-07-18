@@ -1,0 +1,24 @@
+sequenceDiagram
+    title handleInfo method for class io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant ServerInfo
+    
+    NatsConnection->>ServerInfo: handleInfo(infoJson)
+    ServerInfo-->>NatsConnection: serverInfo
+    
+    Note right of NatsConnection: Parse infoJson\nCreate ServerInfo object
+    Note over NatsConnection,ServerInfo: Retrieve serverInfo.get().getConnectURLs()
+    
+    alt urls is not null and urls.size() > 0
+        ServerInfo->>NatsConnection: getConnectURLs()
+        NatsConnection-->>ServerInfo: urls
+        
+        alt acceptDiscoveredUrls(urls) is true
+            NatsConnection->>NatsConnection: processConnectionEvent(DISCOVERED_SERVERS)
+        end
+    end
+    
+    alt serverInfo.isLameDuckMode() is true
+        NatsConnection->>NatsConnection: processConnectionEvent(LAME_DUCK)
+    end

@@ -1,0 +1,32 @@
+sequenceDiagram
+    title Class: io.nats.examples.benchmark.NatsBench2
+
+    participant main
+    participant properties
+    participant NatsBench2
+    participant args
+    participant System
+    participant Exception
+
+    main->>properties: Load properties
+    alt Property file provided
+        properties-->>main: Loaded properties
+        main->>NatsBench2: Create NatsBench2 instance with properties
+        NatsBench2-->>main: NatsBench2 instance created
+    else Property file not provided
+        main->>args: Pass command line arguments to NatsBench2 constructor
+        args-->>main: Command line arguments received
+        main->>NatsBench2: Create NatsBench2 instance with command line arguments
+        NatsBench2-->>main: NatsBench2 instance created
+    end
+    main->>NatsBench2: Start NatsBench2
+
+    alt Exception occurred
+        Exception-->>main: Exception thrown
+        main->>System: Print error message
+        Exception-->>System: Exception details
+        System-->>main: Error message printed
+        main->>System: Exit with error code -1
+    else No exception
+        main->>System: Exit with success code 0
+    end

@@ -1,0 +1,163 @@
+sequenceDiagram
+    title UML Sequence Diagram for main method of class io.nats.examples.jetstream.NatsJsPrefix
+    
+    participant A as main
+    participant B as ExampleUtils
+    participant C as Nats
+    participant D as JetStreamOptions
+    participant E as JetStreamManagement
+    participant F as Connection
+    participant G as JetStream
+    participant H as StreamConfiguration
+    participant I as JetStreamOptions
+    participant J as StreamInfo
+    participant K as JetStream
+    participant L as ByteMessage
+    participant M as Exception
+    
+    A->B: createExampleOptions(serverSrc)
+    B->C: Nats.connect(options)
+    activate C
+    
+    A->B: createExampleOptions(serverTar)
+    B->C: Nats.connect(options)
+    
+    deactivate C
+    
+    A->C: try
+    
+    A->C: ncSrc.jetStreamManagement(jsoSrc)
+    activate E
+    E->F: ncSrc.jetStreamManagement()
+    activate F
+    
+    F->C: Nats.connect(jsoSrc)
+    activate C
+    deactivate C
+    
+    F-->E: return JetStreamManagement
+    
+    deactivate F
+    deactivate E
+    
+    A->C: ncTar.jetStreamManagement(jsoTar)
+    activate E
+    E->F: ncTar.jetStreamManagement()
+    activate F
+    
+    F->C: Nats.connect(jsoTar)
+    activate C
+    deactivate C
+    
+    F-->E: return JetStreamManagement
+    
+    deactivate F
+    deactivate E
+    
+    A->A: printStreamInfo(jsmSrc.addStream(scSrc))
+    activate A
+    
+    A->A: printStreamInfo(jsmTar.addStream(scTar))
+    
+    deactivate A
+    
+    A->A: ncSrc.jetStream(jsoSrc)
+    activate A
+    A->C: Nats.connect(jsoSrc)
+    activate C
+    deactivate C
+    
+    A-->A: return JetStream
+    
+    A->A: ncTar.jetStream(jsoTar)
+    activate C
+    C->F: Nats.connect(jsoTar)
+    activate F
+    deactivate C
+    deactivate F
+    
+    A-->A: return JetStream
+    
+    A->G: jsSrc.publish(subjectMadeBySrc, "src-to-src".getBytes())
+    activate G
+    
+    G-->A: success
+    
+    deactivate G
+    
+    A->G: jsSrc.publish(subjectMadeByTar, "src-to-tar".getBytes())
+    activate G
+    
+    G-->A: success
+    
+    deactivate G
+    
+    A->G: jsTar.publish(subjectMadeBySrc, "tar-to-src".getBytes())
+    activate G
+    
+    G-->A: success
+    
+    deactivate G
+    
+    A->G: jsTar.publish(subjectMadeByTar, "tar-to-tar".getBytes())
+    activate G
+    
+    G-->A: success
+    
+    deactivate G
+    
+    A->A: readMessages(ncSrc, jsSrc, subjectMadeBySrc)
+    activate A
+    
+    A->G: jsSrc.pull(subjectMadeBySrc)
+    activate G
+    
+    G-->A: messages
+    
+    deactivate G
+    
+    deactivate A
+    
+    A->A: readMessages(ncSrc, jsSrc, subjectMadeByTar)
+    activate A
+    
+    A->G: jsSrc.pull(subjectMadeByTar)
+    activate G
+    
+    G-->A: messages
+    
+    deactivate G
+    
+    deactivate A
+    
+    A->A: readMessages(ncTar, jsTar, subjectMadeBySrc)
+    activate A
+    
+    A->G: jsTar.pull(subjectMadeBySrc)
+    activate G
+    
+    G-->A: messages
+    
+    deactivate G
+    
+    deactivate A
+    
+    A->A: readMessages(ncTar, jsTar, subjectMadeByTar)
+    activate A
+    
+    A->G: jsTar.pull(subjectMadeByTar)
+    activate G
+    
+    G-->A: messages
+    
+    deactivate G
+    
+    deactivate A
+    
+    A->M: e.printStackTrace()
+    activate M
+    
+    A->A: catch (Exception e)
+    
+    deactivate M
+    deactivate A

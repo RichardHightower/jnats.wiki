@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for NatsConnectionWriter.stop() method
+    participant NatsConnectionWriter as NCW
+    participant Future as F
+    participant AtomicBoolean as AB
+    participant Lock as L
+    participant NatsConnectionWriterOutgoing as Outgoing
+    participant NatsConnectionWriterReconnectOutgoing as ReconnectOutgoing
+    participant Message as Msg
+    participant ProtocolBytes as PB
+    participant FutureBoolean as FB
+
+    Note right of NCW: A note
+
+    NCW->>AB: set running to false
+    NCW->>L: lock startStopLock
+    L->>Outgoing: pause
+    L->>ReconnectOutgoing: pause
+    Outgoing-->>Msg: filter (protocol)
+    Msg-->>PB: isProtocol()
+    PB-->>AB: equals(OP_PING_BYTES)
+    PB-->>AB: equals(OP_PONG_BYTES)
+    L-->>NCW: unlock startStopLock
+    NCW->>F: return stopped

@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram for parseMessage Method in io.nats.service.ServiceResponse
+
+    participant ServiceResponse
+
+    Note right of ServiceResponse: METHOD BODY
+    
+    ServiceResponse->>JsonParser: parse(bytes)
+    alt Exception caught
+        ServiceResponse->>JsonValue: EMPTY_MAP
+    else JsonParseException not caught
+        ServiceResponse->>JsonValue: return parsedResults
+    end
+
+    ServiceResponse->>JsonParser: parse(bytes)
+    JsonParser->>JsonParseException: handleException(e)
+    JsonParseException->>JsonValue: EMPTY_MAP
+
+    Note over ServiceResponse, JsonParser: Returns parsedResults (or EMPTY_MAP) based on exception handling

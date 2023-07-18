@@ -1,0 +1,36 @@
+sequenceDiagram
+    title UML Sequence Diagram for close method in class io.nats.client.impl.NatsConnection
+
+    participant Client
+    participant Connection
+    participant Dispatcher
+    participant Subscriber
+
+    Client->>Connection: close(checkDrainStatus)
+    alt checkDrainStatus is true and isDraining is true
+        Connection-->>Client: waitForDisconnectOrClose(getConnectionTimeout())
+    else checkDrainStatus is false or isDraining is false
+        alt isDisconnectingOrClosed is true
+            Connection-->>Client: waitForDisconnectOrClose(getConnectionTimeout())
+        else isDisconnectingOrClosed is false
+            Connection->>Client: set closing to true
+            alt reconnectWaiter is not null
+                Connection->>Client: cancel reconnectWaiter
+            end            
+            Connection->>Client: closeSocketImpl()
+            Connection->>Dispatcher: stop(false)
+            Connection->>Subscriber: invalidate()
+            Connection->>Client: clear dispatchers and subscribers
+            alt timer is not null
+                Connection->>Client: cancel timer
+            end
+            Connection->>Client: cleanResponses(true)
+            Connection->>Client: cleanUpPongQueue()
+            Connection->>Client: updateStatus(CLOSED)
+        end
+    end
+    Client->>Connection: stop callbackRunner
+    Connection-->>Client: awaitTermination(getConnectionTimeout())
+    Client->>Connection: shutdownNow callbackRunner
+    Client->>Connection: shutdownNow connectExecutor
+    Connection->>Client: set disconnecting to false

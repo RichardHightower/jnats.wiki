@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML Sequence Diagram - peekToken(io.nats.client.support.JsonParser)
+
+    participant JsonParser
+    participant caller
+
+    Note over JsonParser: private char peekToken()
+
+    caller->>JsonParser: peekToken()
+
+    activate JsonParser
+    JsonParser->>JsonParser: if (nextIdx == -1)
+    alt nextIdx is -1
+        JsonParser->>JsonParser: nextIdx = idx
+        JsonParser->>JsonParser: next = 0
+        alt nextIdx < len
+            loop
+                JsonParser->>JsonParser: c = json[nextIdx++]
+                alt c is ' ', '⁠\r', '\n', '\t'
+                    loop
+                        JsonParser->>JsonParser: continue
+                    end
+                else
+                    JsonParser->>caller: return next = c
+                    break
+                end
+            end
+        else
+            JsonParser->>caller: return next
+        end
+    else
+        JsonParser->>caller: return next
+    end
+
+    deactivate JsonParser

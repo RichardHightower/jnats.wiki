@@ -1,0 +1,103 @@
+sequenceDiagram
+    title Class: io.nats.examples.benchmark.NatsBench2
+    participant User
+    participant NatsBench2
+    User->>NatsBench2: parseArgs(args)
+    Note right of NatsBench2: Instantiate argList
+    NatsBench2->>NatsBench2: argList = new ArrayList<String>(Arrays.asList(args))
+    NatsBench2-->>User: argList
+    Note right of NatsBench2: Get subject
+    NatsBench2-->>NatsBench2: subject = argList.get(argList.size() - 1)
+    Note right of NatsBench2: Remove subject from argList
+    NatsBench2->>NatsBench2: argList.remove(argList.size() - 1)
+    Note right of NatsBench2: Process flags and args
+    NatsBench2-->>NatsBench2: it = argList.iterator()
+    loop While loop
+        Note right of NatsBench2: Get next arg
+        NatsBench2->>NatsBench2: arg = it.next()
+        NatsBench2-->>NatsBench2: switch(arg)
+        Note right of NatsBench2: Case -s
+        alt Option 1: -s
+            Note right of NatsBench2: Check next arg
+            NatsBench2-->>NatsBench2: !it.hasNext()
+            NatsBench2->>NatsBench2: usage()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Get urls arg
+            NatsBench2-->>NatsBench2: urls = it.next()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Continue to next loop iteration
+            NatsBench2->>NatsBench2: continue
+        else Option 2: -tls
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Set secure to true
+            NatsBench2-->>NatsBench2: secure = true
+            NatsBench2-->>NatsBench2: continue
+        end
+        Note right of NatsBench2: Case -np
+        alt Option 1: -np
+            Note right of NatsBench2: Check next arg
+            NatsBench2-->>NatsBench2: !it.hasNext()
+            NatsBench2->>NatsBench2: usage()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Get numPubs arg
+            NatsBench2-->>NatsBench2: numPubs = Integer.parseInt(it.next())
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Continue to next loop iteration
+            NatsBench2->>NatsBench2: continue
+        else Option 2: -ns
+            Note right of NatsBench2: Check next arg
+            NatsBench2-->>NatsBench2: !it.hasNext()
+            NatsBench2->>NatsBench2: usage()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Get numSubs arg
+            NatsBench2-->>NatsBench2: numSubs = Integer.parseInt(it.next())
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Continue to next loop iteration
+            NatsBench2->>NatsBench2: continue
+        end
+        Note right of NatsBench2: Case -n
+        alt Option 1: -n
+            Note right of NatsBench2: Check next arg
+            NatsBench2-->>NatsBench2: !it.hasNext()
+            NatsBench2->>NatsBench2: usage()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Get numMsgs arg
+            NatsBench2-->>NatsBench2: numMsgs = Integer.parseInt(it.next())
+            NatsBench2-->>NatsBench2: it.remove()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Continue to next loop iteration
+            NatsBench2->>NatsBench2: continue
+        end
+        Note right of NatsBench2: Case -ms
+        alt Option 1: -ms
+            Note right of NatsBench2: Check next arg
+            NatsBench2-->>NatsBench2: !it.hasNext()
+            NatsBench2->>NatsBench2: usage()
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Get size arg
+            NatsBench2-->>NatsBench2: size = Integer.parseInt(it.next())
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Continue to next loop iteration
+            NatsBench2->>NatsBench2: continue
+        else Option 2: -csv
+            NatsBench2-->>NatsBench2: it.remove()
+            Note right of NatsBench2: Set csv to true
+            NatsBench2-->>NatsBench2: csv = true
+            NatsBench2-->>NatsBench2: continue
+        end
+        Note right of NatsBench2: Case -stats
+        NatsBench2-->>NatsBench2: it.remove()
+        Note right of NatsBench2: Set stats to true
+        NatsBench2-->>NatsBench2: stats = true
+        NatsBench2-->>NatsBench2: continue
+        Note right of NatsBench2: Case -conscrypt
+        NatsBench2-->>NatsBench2: it.remove()
+        Note right of NatsBench2: Set conscrypt to true
+        NatsBench2-->>NatsBench2: conscrypt = true
+        NatsBench2-->>NatsBench2: continue
+        Note right of NatsBench2: Default case
+        NatsBench2-->>NatsBench2: System.err.printf("Unexpected token: '%s'\n", arg)
+        NatsBench2-->>NatsBench2: usage()
+        break
+    end
+    NatsBench2-->>User: End of parseArgs()

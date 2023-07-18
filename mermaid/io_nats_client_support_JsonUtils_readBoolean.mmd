@@ -1,0 +1,28 @@
+sequenceDiagram
+    title UML Sequence Diagram for readBoolean method
+
+    participant JsonUtils as "io.nats.client.support.JsonUtils"
+    participant Pattern as "Pattern"
+    participant Matcher as "Matcher"
+
+    JsonUtils->Pattern: Call readBoolean method
+    Note left of JsonUtils: Receive json, pattern, and dflt
+    activate JsonUtils
+    JsonUtils->Matcher: Call matcher method
+    activate Matcher
+    Matcher->Matcher: Execute find method
+    Matcher-->JsonUtils: Return matcher result
+
+    alt Matcher finds a match
+        JsonUtils->Matcher: Call group method
+        Matcher-->JsonUtils: Return group result
+        JsonUtils->JsonUtils: Parse group result as Boolean
+        JsonUtils-->JsonUtils: Return parsed Boolean
+    else Matcher does not find a match
+        JsonUtils-->JsonUtils: Return dflt
+    end
+
+    deactivate Matcher
+    deactivate JsonUtils
+
+    Note left of JsonUtils: Return Boolean result

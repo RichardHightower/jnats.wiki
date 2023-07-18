@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram - connectAsynchronously
+
+    participant Client as io.nats.client.Nats
+    participant Options
+    
+    Client->Options: getConnectionListener()
+    Note right of Options: A note
+    
+    loop Loop example
+        alt Connection Listener is null
+            Options->Client: IllegalArgumentException
+        else Connection Listener is not null
+            Options->Client: createConnection(options, reconnectOnConnect)
+            Client->>Options: getErrorListener().exceptionOccurred(null, ex)
+        end
+    end
+    
+    Client->Thread: start()
+    Note right of Thread: A note
+    
+    Note over Thread, Options: NatsImpl.createConnection()

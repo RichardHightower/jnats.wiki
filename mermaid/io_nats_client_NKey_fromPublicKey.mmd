@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram: fromPublicKey Method
+
+    participant NKey
+    participant Type
+    participant IllegalArgumentException
+
+    NKey->>NKey: fromPublicKey(publicKey: char[]) : NKey
+    Note right of NKey: Create new instance of NKey
+
+    NKey->>Type: fromPrefix(prefix: int) : NKey.Type
+    Note right of NKey: Get Type from prefix
+
+    Type->>Type: getType(prefix: int) : NKey.Type
+    Note right of Type: Determine Type based on prefix
+
+    NKey-->NKey: return new NKey(type, publicKey, null)
+    Note left of NKey: Return new instance of NKey
+
+    NKey->>IllegalArgumentException: throw IllegalArgumentException("Not a valid public NKey")
+    Note right of NKey: Throw exception when public NKey is not valid
+
+    IllegalArgumentException-->>NKey: Exception caught
+
+    NKey-->>NKey: return new NKey(type, publicKey, null)
+    Note left of NKey: Return new instance of NKey

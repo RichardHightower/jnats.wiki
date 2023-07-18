@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram - readBase64 Method
+
+    participant JsonUtils as "io.nats.client.support.JsonUtils"
+    participant Matcher
+    participant Base64.getDecoder() as "Base64 Decoder"
+
+    JsonUtils->Matcher: Create Matcher object
+    JsonUtils->>Matcher: Call matcher() method passing 'json' parameter
+    Matcher->>Matcher: Run find() method on 'json' object
+    Matcher-->>JsonUtils: Return boolean result of find()
+
+    opt "Find match"
+        Matcher->>Matcher: Run group(1) method on 'json' object
+        Matcher-->>JsonUtils: Return 'b64' string
+
+        opt "Decode Base64"
+            JsonUtils->>Base64 Decoder: Call decode() method passing 'b64' parameter
+            Base64 Decoder-->>JsonUtils: Return decoded byte array
+        end
+
+        opt "Return decoded byte array"
+            JsonUtils-->>methodName: Return decoded byte array
+        end
+
+    end

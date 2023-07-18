@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram for loadProperties Method
+    participant "NatsBench: io.nats.examples.benchmark.NatsBench"
+    participant "FileInputStream: java.io.FileInputStream"
+    participant "Properties: java.util.Properties"
+    participant "InputStream: java.io.InputStream"
+    participant "IOException: java.io.IOException"
+    
+    NatsBench->>FileInputStream: create FileInputStream
+    NatsBench->>InputStream: create InputStream with configPath
+    NatsBench->>Properties: create Properties
+    loop Loop example
+        NatsBench->>FileInputStream: create FileInputStream
+        FileInputStream->>InputStream: create InputStream with configPath
+        InputStream->>Properties: create new Properties
+        alt IOException occurred
+            Properties-->>IOException: throw IOException
+            NatsBench-->>RuntimeException: throw RuntimeException
+        else
+            Properties-->>NatsBench: return Properties
+        end
+    end

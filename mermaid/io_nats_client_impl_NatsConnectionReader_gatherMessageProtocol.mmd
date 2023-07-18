@@ -1,0 +1,40 @@
+sequenceDiagram
+    title UML Sequence Diagram - gatherMessageProtocol()
+    participant NatsConnectionReader as NC
+    participant IOException as IOE
+    participant IllegalStateException as ISE
+    participant NumberFormatException as NFE
+    participant NullPointerException as NPE
+
+    Note right of NC: Stores the message protocol line in a char buffer\nthat will be read for subject, reply
+    NC->>NC: Buffer position < maxPos?
+    NC-->>NC: Byte = buffer[bufferPosition]
+    NC->>NC: Increment bufferPosition
+    NC->>NC: gotCR?
+    Note right of NC: gotCR = true
+    Note left of NC: gotCR = false
+    Note right of NC: gotCR = true
+    NC->>IOE: Throw IllegalStateException\n"Bad socket data, no LF after CR"
+    IOE-->>NC: Exception
+    NC-->>NC: gotCR = false
+    Note right of NC: b = LF
+    Note left of NC: Loop break
+    NC->>NC: mode = Mode.PARSE_PROTO
+
+    NC->>NC: Buffer position < maxPos?
+    Note right of NC: gotCR = false
+    Note right of NC: b = CR
+    Note left of NC: gotCR = true
+    NC->>NC: msgLinePosition < msgLineChars.length?
+    NC-->>NC: msgLineChars[msgLinePosition] = (char) b
+    NC->>NC: Increment msgLinePosition
+    NC-->>NC: Loop continue
+
+    NC-->>ISE: Throw IllegalStateException\n"Protocol line is too long"
+    ISE-->>NC: Exception
+    NC-->>IOE: Call encounteredProtocolError()
+    IOE-->>NC: Exception
+    NC-->>NFE: Throw NumberFormatException
+    NFE-->>NC: Exception
+    NC-->>NPE: Throw NullPointerException
+    NPE-->>NC: Exception

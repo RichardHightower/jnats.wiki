@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram: requestInternal Method
+
+    participant NatsConnection
+    participant CompletableFuture
+    participant Message
+
+    Note over NatsConnection: Caller
+    Note over CompletableFuture: Future Object
+    Note over Message: Response Object
+
+    NatsConnection->>CompletableFuture: requestFutureInternal(...)
+    CompletableFuture->>Message: Incoming Message
+
+    activate NatsConnection
+    CompletableFuture->>NatsConnection: get(timeout)
+
+    alt Request Timeout or Exception
+        NatsConnection-->>CompletableFuture: null
+    else Valid Response Received
+        NatsConnection-->>CompletableFuture: Message Response
+    end
+
+    deactivate NatsConnection
+    CompletableFuture-->>NatsConnection: Returned Message

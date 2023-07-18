@@ -1,0 +1,37 @@
+sequenceDiagram
+    title UML Sequence Diagram for Method "read" in Class io.nats.client.support.WebsocketFrameHeader
+
+    participant Client
+    participant WebsocketFrameHeader
+    
+    Client->>WebsocketFrameHeader: read(byte[] buffer, int offset, int length)
+    Note over WebsocketFrameHeader: Check if length < size()
+    alt length < size()
+        WebsocketFrameHeader->Client: return 0
+    else
+        WebsocketFrameHeader->Client: buffer[offset++] = byte0
+        alt payloadLength > 0xFFFF
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (127 | (mask ? 0x80 : 0))
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 56) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 48) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 40) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 32) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 24) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 16) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((payloadLength >> 8) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (payloadLength & 0xFF)
+        else payloadLength > 125
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (126 | (mask ? 0x80 : 0))
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (payloadLength >> 8)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (payloadLength & 0xFF)
+        else
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (payloadLength | (mask ? 0x80 : 0))
+        end
+        alt mask
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((maskingKey >> 24) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((maskingKey >> 16) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) ((maskingKey >> 8) & 0xFF)
+            WebsocketFrameHeader->Client: buffer[offset++] = (byte) (maskingKey & 0xFF)
+        end
+        WebsocketFrameHeader->Client: return offset - startOffset
+    end

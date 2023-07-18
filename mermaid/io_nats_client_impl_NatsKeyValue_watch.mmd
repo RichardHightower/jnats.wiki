@@ -1,0 +1,38 @@
+sequenceDiagram
+    title Sequence Diagram: NatsKeyValue watch()
+
+    participant Client
+    participant NatsKeyValue
+    participant KeyValueWatcher
+    participant KeyValueWatchOption
+    participant NatsKeyValueWatchSubscription
+
+    Note over Client, NatsKeyValue: Invocation
+
+    Client->>NatsKeyValue: watch(key, watcher, watchOptions)
+
+    Note over NatsKeyValue: Validation
+
+    Note over NatsKeyValue: Key wildcard check
+
+    NatsKeyValue->>NatsKeyValue: validateKvKeyWildcardAllowedRequired(key)
+
+    Note over NatsKeyValue: Watcher validation
+
+    NatsKeyValue->>NatsKeyValue: validateNotNull(watcher, "Watcher is required")
+
+    Note over NatsKeyValue: Subscription creation
+
+    NatsKeyValue->>NatsKeyValueWatchSubscription: new NatsKeyValueWatchSubscription(this, key, watcher, watchOptions)
+
+    Note over Client, NatsKeyValueWatchSubscription: Return subscription
+
+    NatsKeyValue-->>Client: return subscription
+
+    Note over Client, NatsKeyValueWatchSubscription: Exception handling
+
+    Client->>NatsKeyValue: IOException, JetStreamApiException, InterruptedException
+
+    Note over NatsKeyValue: Exception handling
+
+    NatsKeyValue-->>Client: handle exception

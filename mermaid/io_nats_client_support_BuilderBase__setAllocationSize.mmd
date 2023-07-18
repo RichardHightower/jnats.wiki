@@ -1,0 +1,11 @@
+sequenceDiagram
+    title UML Sequence Diagram: _setAllocationSize
+    participant BuilderBase
+    Note right of BuilderBase: Protected method
+    BuilderBase->>BuilderBase: _setAllocationSize(allocationSizeSuggestion)
+    BuilderBase->>BuilderBase: _defaultCharsetAllocationSize() returns dcas
+    alt allocationSizeSuggestion <= dcas
+        BuilderBase->>BuilderBase: allocationSize = dcas
+    else
+        BuilderBase->>BuilderBase: allocationSize = bufferAllocSize(allocationSizeSuggestion, ALLOCATION_BOUNDARY)
+    end

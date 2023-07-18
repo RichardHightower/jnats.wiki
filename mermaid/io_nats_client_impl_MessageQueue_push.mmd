@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for push method in class io.nats.client.impl.MessageQueue
+    participant MessageQueue
+    participant NatsMessage
+    participant IllegalStateException
+    participant Lock
+    
+    MessageQueue->>Lock: lock()
+    Note over MessageQueue, Lock: Acquire lock
+    
+    MessageQueue->>MessageQueue: if (!internal && discardWhenFull)
+    alt If condition is true
+        MessageQueue->>MessageQueue: return queue.offer(msg)
+    else If condition is false
+        MessageQueue->>MessageQueue: offer(msg)
+        MessageQueue->>IllegalStateException: throw IllegalStateException
+    end
+    
+    MessageQueue->>MessageQueue: sizeInBytes.getAndAdd(msg.getSizeInBytes())
+    MessageQueue->>MessageQueue: length.incrementAndGet()
+    
+    MessageQueue-->>Lock: unlock()
+    Note over MessageQueue, Lock: Release lock
+    
+    MessageQueue->>MessageQueue: return true

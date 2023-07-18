@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for addBucketLink method
+
+    participant A as io.nats.client.impl.NatsObjectStore
+    participant B as Validator
+    participant C as ObjectStore
+    participant D as ObjectInfo
+    participant E as OsObjectAlreadyExists
+    participant F as NUID
+
+    A->>B: validateNotNull(objectName, "object name")
+    B-->>A: Validation passed
+    A->>B: validateNotNull(toStore, "Link-To ObjectStore")
+    B-->>A: Validation passed
+    A->>B: getInfo(objectName, false)
+    B-->>A: info
+    A->>E: throw OsObjectAlreadyExists.instance() if info != null && !info.isLink()
+    E-->>A: Exception thrown
+    A->>C: toStore.getBucketName()
+    C-->>A: bucket name
+    A->>D: ObjectInfo.builder(bucketName, objectName).nuid(NUID.nextGlobal()).bucketLink(toStore.getBucketName()).build()
+    D-->>A: info
+    A->>A: publishMeta(info)
+    A-->>A: Return info

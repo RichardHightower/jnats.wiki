@@ -1,0 +1,85 @@
+---
+title: Package io.nats.client
+---
+
+classDiagram
+    class NUIDBenchmarks
+    class TestAuthHandler implements AuthHandler
+        -NKey nkey
+    class TestSSLUtils
+        +String KEYSTORE_PATH
+        +String TRUSTSTORE_PATH
+        +String STORE_PASSWORD
+        +String KEY_PASSWORD
+        +String ALGORITHM
+    class NatsTestServer extends NatsServerRunner
+    class PublishBenchmarkWithStats
+    class ReconnectCheck
+        -long received
+        -long published
+        -long lastReceivedId
+    class FlushBenchmark
+    class NatsServerProtocolMock implements Closeable
+        -int port
+        -ExitAt exitAt
+        -Progress progress
+        -boolean protocolFailure
+        -CompletableFuture<Boolean> waitForIt
+        -Customizer customizer
+        -String customInfo
+        -String separator
+        -boolean customInfoIsFullInfo
+    class Customizer
+    class BadHandler implements ErrorListener, ConnectionListener
+    class RequestBenchmarkWithStats
+    class FetchConsumer extends MessageConsumer
+    class Message
+    class JetStreamStatusException extends IllegalStateException
+        +final String DEFAULT_DESCRIPTION
+        -JetStreamSubscription sub
+        -Status status
+    class AuthHandler
+    class MessageConsumer extends AutoCloseable
+    class JetStreamManagement
+    class PushSubscribeOptions extends SubscribeOptions
+        +final PushSubscribeOptions DEFAULT_PUSH_OPTS
+    class JetStreamSubscription extends Subscription
+    class ConsumerContext
+    class ErrorListener
+    class StreamContext
+    class ServerPool
+    class PullSubscribeOptions extends SubscribeOptions
+        +final PullSubscribeOptions DEFAULT_PULL_OPTS
+    class IterableConsumer extends MessageConsumer
+    class JetStream
+    class KeyValueOptions extends FeatureOptions
+    class ObjectStoreManagement
+    class Nats
+        +final String CLIENT_VERSION
+        +final String CLIENT_LANGUAGE
+    class MessageHandler
+    class KeyValueManagement
+    class ObjectStore
+    class ObjectStoreOptions extends FeatureOptions
+    class PurgeOptions implements JsonSerializable
+        #final String subject
+        #final long seq
+        #final long keep
+    class ConnectionListener
+    class Consumer
+        +final long DEFAULT_MAX_MESSAGES
+        +final long DEFAULT_MAX_BYTES
+    class Statistics
+    class SubscribeOptions
+        +final long DEFAULT_ORDERED_HEARTBEAT
+        #final String stream
+        #final boolean pull
+        #final boolean bind
+        #final boolean ordered
+        #final long messageAlarmTime
+        #final ConsumerConfiguration consumerConfig
+        #final long pendingMessageLimit
+        #final long pendingByteLimit
+    class JetStreamOptions
+        +final Duration DEFAULT_TIMEOUT
+        +final JetStream

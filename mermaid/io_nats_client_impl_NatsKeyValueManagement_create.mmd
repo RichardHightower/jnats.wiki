@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for create method in class io.nats.client.impl.NatsKeyValueManagement
+
+    participant Client
+    participant KeyValueConfiguration
+    participant StreamConfiguration
+    participant KeyValueStatus
+    participant JetStreamApiException
+    participant jsm
+    
+    Client->>KeyValueConfiguration: create(config)
+    KeyValueConfiguration->>StreamConfiguration: getBackingConfig()
+    StreamConfiguration-->>KeyValueConfiguration: sc
+    Note over KeyValueConfiguration: Validation/KVC setup
+    KeyValueConfiguration->>StreamConfiguration: builder(sc)
+    StreamConfiguration->>StreamConfiguration: discardPolicy(null)
+    StreamConfiguration-->>KeyValueConfiguration: sc
+    KeyValueConfiguration->>KeyValueStatus: new KeyValueStatus(jsm.addStream(sc))
+    KeyValueStatus-->>Client: ReturnValue
+
+    alt serverOlderThan272
+        Client->>KeyValueConfiguration: serverOlderThan272
+        KeyValueConfiguration-->>StreamConfiguration: sc
+    end

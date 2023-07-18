@@ -1,0 +1,42 @@
+sequenceDiagram
+    title PullOrderedMessageManager.manage()
+
+    participant Client
+    participant Message
+    participant io.nats.client.impl.PullOrderedMessageManager
+
+    Client->io.nats.client.impl.PullOrderedMessageManager: manage(Message)
+
+    alt Check SID
+        Note over io.nats.client.impl.PullOrderedMessageManager: SID check
+        io.nats.client.impl.PullOrderedMessageManager->Message: getSID()
+        Message->Message: getSID()
+        Message-->>io.nats.client.impl.PullOrderedMessageManager: SID
+        io.nats.client.impl.PullOrderedMessageManager->io.nats.client.impl.PullOrderedMessageManager: compare SIDs
+        io.nats.client.impl.PullOrderedMessageManager-->Client: STATUS_HANDLED
+    else Check JetStream message
+        Note over io.nats.client.impl.PullOrderedMessageManager: JetStream check
+        io.nats.client.impl.PullOrderedMessageManager->Message: isJetStream()
+        Message->Message: isJetStream()
+        Message-->>io.nats.client.impl.PullOrderedMessageManager: boolean
+        alt Check External Consumer Sequence
+            Note over io.nats.client.impl.PullOrderedMessageManager: External Consumer Sequence check
+            Message->Message: metaData()
+            Message-->>io.nats.client.impl.PullOrderedMessageManager: metaData
+            io.nats.client.impl.PullOrderedMessageManager->Message: consumerSequence()
+            Message->Message: consumerSequence()
+            Message-->>io.nats.client.impl.PullOrderedMessageManager: externalConsumerSeq
+            io.nats.client.impl.PullOrderedMessageManager->io.nats.client.impl.PullOrderedMessageManager: compare externalConsumerSeq
+            alt External Consumer Sequence Not Expected
+                io.nats.client.impl.PullOrderedMessageManager->io.nats.client.impl.PullOrderedMessageManager: handleErrorCondition()
+                io.nats.client.impl.PullOrderedMessageManager-->Client: STATUS_HANDLED
+            else External Consumer Sequence Expected
+                io.nats.client.impl.PullOrderedMessageManager->io.nats.client.impl.PullOrderedMessageManager: trackJsMessage(msg)
+                io.nats.client.impl.PullOrderedMessageManager->io.nats.client.impl.PullOrderedMessageManager: increment expectedExternalConsumerSeq
+                io.nats.client.impl.PullOrderedMessageManager-->Client: MESSAGE
+            end
+        end
+    end
+
+    Client->io.nats.client.impl.PullOrderedMessageManager: manageStatus(Message)
+    io.nats.client.impl.PullOrderedMessageManager-->Client: ManageResult

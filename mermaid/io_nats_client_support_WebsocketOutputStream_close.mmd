@@ -1,0 +1,33 @@
+sequenceDiagram
+    title UML Sequence Diagram for close() method in class io.nats.client.support.WebsocketOutputStream
+    
+    participant Client
+    participant WebsocketOutputStream
+    participant WebsocketFrameHeader
+    participant wrap
+    
+    Note right of Client: Call close() method
+    
+    Client->WebsocketOutputStream: Call close()
+    
+    Note over WebsocketOutputStream: Create WebsocketFrameHeader
+    
+    WebsocketOutputStream->WebsocketFrameHeader: Create WebsocketFrameHeader
+    
+    Note over WebsocketFrameHeader: Set opcode, mask, and payload length
+    
+    WebsocketFrameHeader->WebsocketFrameHeader: Set opcode, mask, payload length
+    
+    Note over WebsocketOutputStream: Write header to wrap
+    
+    WebsocketOutputStream->wrap: Write header to wrap
+    
+    Note over WebsocketOutputStream: Close wrap
+    
+    WebsocketOutputStream->wrap: Close wrap
+    
+    Note over WebsocketOutputStream: Return from close()
+    
+    wrap->WebsocketOutputStream: Signal close() complete
+    
+    Note over Client: close() complete

@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for randomString Method
+
+    participant ExampleUtils
+
+    Note over ExampleUtils: Class io.nats.examples.ExampleUtils
+
+    Note right of ExampleUtils: randomString(length)
+
+    activate ExampleUtils
+
+    ExampleUtils->ExampleUtils: sb = new StringBuilder()
+
+    loop While sb.length() < length
+        ExampleUtils->ExampleUtils: sb.append(Long.toHexString(ThreadLocalRandom.current().nextLong()))
+    end
+
+    ExampleUtils->ExampleUtils: return sb.substring(0, length)
+
+    deactivate ExampleUtils

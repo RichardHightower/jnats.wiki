@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for checkVersionRequirements
+
+    participant NatsConnection as NatsConn
+    participant Options
+    participant ServerInfo
+    participant IOException
+
+    NatsConn ->> Options: getOptions()
+    NatsConn ->> ServerInfo: getInfo()
+    Options -->> NatsConn: opts
+    ServerInfo -->> NatsConn: info
+
+    alt isNoEcho() && info.getProtocolVersion() < 1
+        NatsConn ->> IOException: throw IOException("Server does not support no echo.")
+    end

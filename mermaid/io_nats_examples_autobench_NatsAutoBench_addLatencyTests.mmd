@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram - addLatencyTests(io.nats.examples.autobench.NatsAutoBench)
+
+    participant Class
+    participant tests
+    participant sizes
+    participant abc
+    participant size
+    participant maxSize
+
+    Class->>tests: addLatencyTests(latencyMsgs, maxSize, tests, sizes, abc)
+    loop For each size in sizes
+        alt If size > maxSize
+            Class->>maxSize: Size comparison
+            maxSize-->>Class: Break loop
+        else
+            Class->>size: Size assignment
+            loop For each size
+                abc->>size: Construct
+                size-->>abc: Constructed test
+                abc->>tests: Add test
+            end
+        end
+    end

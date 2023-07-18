@@ -1,0 +1,74 @@
+sequenceDiagram
+    title PubDispatchBenchmark.executeWithLimiter
+
+    participant PubDispatchBenchmark
+    participant Connection
+    participant CompletableFuture
+    participant Thread
+
+    PubDispatchBenchmark->PubDispatchBenchmark: executeWithLimiter(connectOptions)
+    PubDispatchBenchmark->>PubDispatchBenchmark: createPayload()
+    PubDispatchBenchmark->>PubDispatchBenchmark: getSubject()
+
+    loop Subscriber Thread
+        Thread->Connection: Nats.connect(connectOptions)
+        alt Connection Status is CONNECTED
+            Connection-->Thread: Connection
+            alt Dispatcher count >= getMessageCount()
+                Thread->Thread: subDone.complete(null)
+            else
+                Thread->Dispatcher: createDispatcher()
+                Thread->Dispatcher: subscribe(subject)
+                Thread->Connection: flush(Duration.ofSeconds(5))
+                Thread-->Thread: subReady.complete(null)
+                loop Loop for Listener
+                    Thread->Thread: subDone.get(100, TimeUnit.MILLISECONDS)
+                    alt subDone timeout or cancellation
+                        Thread-->Thread: ignore these
+                    end
+                end
+                alt Dispatcher count < getMessageCount()
+                    Thread-->Thread: Exception
+                else
+                    Thread-->Thread: subConnect.close()
+                end
+            end
+        else
+            Connection-->Thread: Exception
+        end
+    end
+
+    loop Publisher Thread
+        Thread->Connection: Nats.connect(connectOptions)
+        alt Connection Status is CONNECTED
+            Connection-->Thread: Connection
+            alt go.get()
+                Thread-->PubDispatchBenchmark: pubReady.complete(null)
+                loop Loop for Message count
+                    Thread->Connection: publish(subject, payload)
+                    Thread->PubDispatchBenchmark: adjustAndSleep(pubConnect)
+                end
+                Thread->PubDispatchBenchmark: defaultFlush(pubConnect)
+                Thread-->Thread: pubDone.complete(null)
+            else
+                Thread-->PubDispatchBenchmark: Exception
+                Thread-->PubDispatchBenchmark: pubFailed()
+            end
+        else
+            Connection-->Thread: Exception
+        end
+    end
+
+    PubDispatchBenchmark->>PubDispatchBenchmark: getFutureSafely(subReady)
+    PubDispatchBenchmark->>PubDispatchBenchmark: getFutureSafely(pubReady)
+
+    alt getException() is not null
+        PubDispatchBenchmark-->PubDispatchBenchmark: go.complete(null)
+        PubDispatchBenchmark-->PubDispatchBenchmark: return
+    else
+        PubDispatchBenchmark->>PubDispatchBenchmark: startTiming()
+        PubDispatchBenchmark-->PubDispatchBenchmark: go.complete(null)
+        PubDispatchBenchmark->>PubDispatchBenchmark: getFutureSafely(pubDone)
+        PubDispatchBenchmark->>PubDispatchBenchmark: getFutureSafely(subDone)
+        PubDispatchBenchmark-->PubDispatchBenchmark: endTiming()
+    end

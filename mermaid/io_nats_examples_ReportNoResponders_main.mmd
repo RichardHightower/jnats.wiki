@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant main as "io.nats.examples.ReportNoResponders.main"
+    participant options as "Options"
+    participant nc as "Connection"
+    participant future as "CompletableFuture<Message>"
+
+    main->>options: Create options without new option
+    options->>nc: Connect with options
+    nc->>future: Make request "no-one-is-listening" with null
+    future-->>main: Get response or catch exception
+
+    main->>options: Create options with reportNoResponders option
+    options->>nc: Connect with options
+    nc->>future: Make request "no-one-is-listening" with null
+    future-->>main: Get response or catch exception

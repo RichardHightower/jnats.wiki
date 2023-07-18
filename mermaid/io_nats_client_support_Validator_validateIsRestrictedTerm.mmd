@@ -1,0 +1,29 @@
+sequenceDiagram
+    title Sequence diagram for validateIsRestrictedTerm method
+
+    participant Validator as "io.nats.client.support.Validator"
+    participant IllegalArgumentException as "java.lang.IllegalArgumentException"
+    participant _validate as "_validate"
+    participant notRestrictedTerm as "notRestrictedTerm"
+
+    Validator->>IllegalArgumentException: throw IllegalArgumentException
+
+    Validator->>_validate: Call _validate method
+    _validate-->>Validator: Return s
+
+    alt s is a restricted term
+        Validator->>notRestrictedTerm: Call notRestrictedTerm method
+        notRestrictedTerm-->>Validator: Return false
+
+        alt s is not a restricted term
+            notRestrictedTerm->>IllegalArgumentException: throw IllegalArgumentException
+            IllegalArgumentException-->>Validator: Return
+
+            opt s is a restricted term
+                Validator->>IllegalArgumentException: throw IllegalArgumentException
+                IllegalArgumentException-->>Validator: Return
+            end
+        end
+    else s is not a restricted term
+        Validator-->>IllegalArgumentException: Return s
+    end

@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram for purgeStream method
+
+    participant "NatsJetStreamManagement" as A
+    participant "PurgeOptions" as B
+    participant "Message" as C
+    participant "PurgeResponse" as D
+    participant "JetStreamApiException" as E
+    participant "IOException" as F
+
+    A->>B: validateNotNull(streamName, "Stream Name")
+    A->>B: validateNotNull(options, "Purge Options")
+    A->>C: String.format(JSAPI_STREAM_PURGE, streamName)
+    A->>B: options.toJson().getBytes(StandardCharsets.UTF_8)
+    A->>C: makeRequestResponseRequired(subj, body, jso.getRequestTimeout())
+    C->>D: new PurgeResponse(resp)
+    D->>D: throwOnHasError()
+    D-->>A: return PurgeResponse
+
+    alt Exception handling
+    A->>E: throw JetStreamApiException
+    A->>F: throw IOException
+    end

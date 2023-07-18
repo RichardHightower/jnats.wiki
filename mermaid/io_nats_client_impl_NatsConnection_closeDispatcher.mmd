@@ -1,0 +1,28 @@
+sequenceDiagram
+    title UML Sequence Diagram - closeDispatcher method for class io.nats.client.impl.NatsConnection
+
+    participant Program
+    participant NatsConnection
+    participant Dispatcher
+    participant NatsDispatcher
+
+    Program->NatsConnection: closeDispatcher(d)
+    alt Check if Connection is Closed
+        NatsConnection->Program: throw IllegalStateException
+    else Check if Dispatcher is from NatsConnection
+        NatsConnection->Dispatcher: instanceof NatsDispatcher
+        alt Dispatcher is not from NatsConnection
+            Dispatcher->Program: throw IllegalArgumentException
+        else Check if Dispatcher is Draining
+            Dispatcher->NatsDispatcher: isDraining()
+            NatsDispatcher->Dispatcher: return
+        else Check if Dispatcher is already closed
+            Dispatcher->NatsConnection: getId()
+            NatsConnection->NatsDispatcher: containsKey(id)
+            alt Dispatcher is already closed
+                NatsConnection->Program: throw IllegalArgumentException
+            else Cleanup Dispatcher
+                NatsConnection->NatsDispatcher: cleanupDispatcher(nd)
+            end
+        end
+    end

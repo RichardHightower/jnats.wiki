@@ -1,0 +1,26 @@
+sequenceDiagram
+    title Sequence diagram for the offer method
+    participant io.nats.client.impl.MessageQueue
+    participant NatsMessage
+    participant this.queue
+
+    Note right of io.nats.client.impl.MessageQueue: A note
+
+    io.nats.client.impl.MessageQueue->>this.queue: offer(msg, 5, TimeUnit.SECONDS)
+    alt offer successful
+        this.queue-->>io.nats.client.impl.MessageQueue: true
+    else offer failed
+        this.queue-->>io.nats.client.impl.MessageQueue: false
+    end
+
+    io.nats.client.impl.MessageQueue-->>NatsMessage: msg
+    Note left of this.queue: Another note
+    loop Loop example
+        this.queue->>this.queue: offer(msg, 5, TimeUnit.SECONDS)
+    end
+
+    Note over this.queue, NatsMessage: API-->Consumer: show failure
+
+    this.queue-->>io.nats.client.impl.MessageQueue: true
+
+    NatsMessage-->>io.nats.client.impl.MessageQueue: msg

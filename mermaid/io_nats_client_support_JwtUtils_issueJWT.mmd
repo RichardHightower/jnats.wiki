@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for method issueJWT
+
+    participant signingKey as NKey
+    participant JwtUtils
+
+    signingKey->>JwtUtils: issueJWT(signingKey, publicUserKey, name, expiration, issuedAt, accSigningKeyPub, nats)
+    activate JwtUtils
+    
+    JwtUtils->>JwtUtils: Create Claim object
+    Note right of JwtUtils: claim.exp = expiration<br>claim.iat = issuedAt<br>claim.iss = accSigningKeyPub<br>claim.name = name<br>claim.sub = publicUserKey<br>claim.nats = nats
+    
+    JwtUtils->>JwtUtils: Convert claim to JSON
+    JwtUtils->>JwtUtils: Compute jti (a base32 encoded sha256 hash)
+    JwtUtils->>JwtUtils: Convert claim to JSON
+    JwtUtils->>JwtUtils: Base64Url encode the claim JSON
+    JwtUtils->>JwtUtils: Compute the signature off of header + body (with "." included)
+    JwtUtils->>signingKey: Sign the signature
+    JwtUtils->>JwtUtils: Base64Url encode the signature
+    JwtUtils->>JwtUtils: Append signature to header and body
+    JwtUtils->>JwtUtils: Return the encoded claim
+
+    deactivate JwtUtils
+    signingKey-->>JwtUtils: encoded claim

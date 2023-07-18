@@ -1,0 +1,28 @@
+sequenceDiagram
+    title UML Sequence Diagram for _remove method in class io.nats.client.impl.Headers
+
+    participant Headers
+    participant valuesMap
+    participant lengthMap
+
+    Headers->_remove: Call _remove method
+    
+    alt Check if key exists in valuesMap
+        valuesMap->_remove: Call remove method with key
+        valuesMap-->>Headers: Return value from remove method
+        
+        alt Check if value was removed
+            lengthMap->_remove: Call remove method with key
+            lengthMap-->>Headers: Return value from remove method
+            
+            opt Update dataLength
+                headers->>valuesMap: Call remove method with key
+                valuesMap-->>lengthMap: Return value from remove method
+                lengthMap-->>Headers: Return value from remove method
+            end
+        else Value was not removed
+            headers-->>lengthMap: Pass
+        end
+    else Key does not exist
+        headers-->>valuesMap: Pass
+    end

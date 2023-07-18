@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram for _appendStart method
+
+    participant Options as Options
+    participant CharBuffer as Builder
+
+    Options->Builder: _appendStart(key: String, quotes: boolean, comma: boolean)
+    activate Options
+    Builder->Builder: append(',')
+    Builder->Builder: append(key: String)
+    Builder->Builder: append(':')
+    Builder->Builder: _appendOptionEnd(quotes: boolean)
+    deactivate Options
+    Options->Builder: return

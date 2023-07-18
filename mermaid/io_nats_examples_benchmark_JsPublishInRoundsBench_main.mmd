@@ -1,0 +1,47 @@
+sequenceDiagram
+    participant io.nats.examples.benchmark.JsPublishInRoundsBench
+    participant Connection
+    participant Nats
+    participant ExampleUtils
+    participant JetStreamManagement
+    participant StreamConfiguration.Builder
+    participant JetStream
+    participant NatsMessage
+    participant CompletableFuture
+    participant PublishAck
+    
+    Note right of io.nats.examples.benchmark.JsPublishInRoundsBench: A Java main method
+    
+    io.nats.examples.benchmark.JsPublishInRoundsBench->ExampleUtils: Create example options
+    io.nats.examples.benchmark.JsPublishInRoundsBench->Nats: Connect to NATS server
+    io.nats.examples.benchmark.JsPublishInRoundsBench->Connection: Open NATS connection
+    io.nats.examples.benchmark.JsPublishInRoundsBench->Nats: Create JetStreamManagement
+    io.nats.examples.benchmark.JsPublishInRoundsBench->JetStreamManagement: Connect to JetStream Management
+    io.nats.examples.benchmark.JsPublishInRoundsBench->StreamConfiguration.Builder: Create StreamConfiguration builder
+    io.nats.examples.benchmark.JsPublishInRoundsBench->StreamConfiguration.Builder: Add name, storageType, and subjects
+    io.nats.examples.benchmark.JsPublishInRoundsBench->StreamConfiguration.Builder: Check number of replicas
+    StreamConfiguration.Builder->JetStreamManagement: Set number of replicas
+    StreamConfiguration.Builder->StreamConfiguration: Build StreamConfiguration
+    JetStreamManagement->JetStreamManagement: Add stream to JetStream
+    Connection->Connection: Flush connection
+    io.nats.examples.benchmark.JsPublishInRoundsBench->JetStream: Connect to JetStream
+    io.nats.examples.benchmark.JsPublishInRoundsBench->NatsMessage: Create NatsMessage with subject and data
+    io.nats.examples.benchmark.JsPublishInRoundsBench->Connection: Publish message asynchronously
+    Connection->JetStream: Publish message
+    Connection->CompletableFuture: Return CompletableFuture
+    CompletableFuture->CompletableFuture: Check if done or completed exceptionally
+    CompletableFuture->CompletableFuture: Update sent or failed count
+    CompletableFuture->CompletableFuture: Remove from futures
+    CompletableFuture->CompletableFuture: Repeat for remaining futures
+    CompletableFuture-->io.nats.examples.benchmark.JsPublishInRoundsBench: Repeat while futures not empty
+    JetStream-->Connection: Return PublishAck
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->Connection: Repeat for round size
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->Connection: Repeat until total messages sent or failed
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->io.nats.examples.benchmark.JsPublishInRoundsBench: Calculate round elapsed time
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->io.nats.examples.benchmark.JsPublishInRoundsBench: Update total elapsed time
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->io.nats.examples.benchmark.JsPublishInRoundsBench: Print progress every 10,000 messages
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->Connection: Print final results
+    io.nats.examples.benchmark.JsPublishInRoundsBench->Connection: Close NATS connection
+    io.nats.examples.benchmark.JsPublishInRoundsBench-->Connection: Print stack trace if exception occurred
+
+    Note left of io.nats.examples.benchmark.JsPublishInRoundsBench: Java main method for JetStream publish in rounds benchmark

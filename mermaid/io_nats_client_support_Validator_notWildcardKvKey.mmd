@@ -1,0 +1,34 @@
+sequenceDiagram
+    title UML Sequence Diagram for notWildcardKvKey Method
+
+    participant ValidatorClass as Validator
+
+    ValidatorClass->>ValidatorClass: notWildcardKvKey(s)
+    ValidatorClass->>ValidatorClass: check if s.charAt(0) == '.'
+    alt First character is a dot
+        ValidatorClass->>ValidatorClass: return true
+    else First character is not a dot
+        ValidatorClass->>ValidatorClass: iterate through each character c in s
+        alt Character c is before '0'
+            alt Character c is '*', '-', '.', or '/'
+                ValidatorClass->>ValidatorClass: continue iteration
+            else Character c is not accepted
+                ValidatorClass->>ValidatorClass: return true
+            end
+        else Character c is between '0' and '9'
+            ValidatorClass->>ValidatorClass: continue iteration
+        end
+        alt Character c is between 'A' and 'Z'
+            ValidatorClass->>ValidatorClass: continue iteration
+        else Character c is before 'a'
+            alt Character c is '_'
+                ValidatorClass->>ValidatorClass: continue iteration
+            else Character c is not accepted
+                ValidatorClass->>ValidatorClass: return true
+            end
+        else Character c is after 'z'
+            ValidatorClass->>ValidatorClass: return true
+        end
+    end
+
+    ValidatorClass->>ValidatorClass: return false

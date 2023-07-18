@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for safeParseLong method
+
+    participant io.nats.client.support.JsonUtils
+
+    io.nats.client.support.JsonUtils->>+String: s
+    alt Successful parsing
+        String->>+Long: Long.parseLong(s)
+        Long-->>-io.nats.client.support.JsonUtils: parsedLong
+    else Exception e1
+        String->>+Long: Long.parseUnsignedLong(s)
+        Long-->>-io.nats.client.support.JsonUtils: parsedUnsignedLong
+    end
+
+    io.nats.client.support.JsonUtils-->>null: null

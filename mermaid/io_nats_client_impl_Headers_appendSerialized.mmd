@@ -1,0 +1,16 @@
+sequenceDiagram
+    title AppendSerialized Method for io.nats.client.impl.Headers
+    participant Headers
+    participant ByteArrayBuilder
+    Note right of Headers: @Deprecated
+    Headers->>ByteArrayBuilder: bab.append(HEADER_VERSION_BYTES_PLUS_CRLF)
+    loop For each key in valuesMap
+        loop For each value in valuesMap[key]
+            Headers->>ByteArrayBuilder: bab.append(key)
+            Headers->>ByteArrayBuilder: bab.append(COLON_BYTES)
+            Headers->>ByteArrayBuilder: bab.append(value)
+            Headers->>ByteArrayBuilder: bab.append(CRLF_BYTES)
+        end
+    end
+    Headers->>ByteArrayBuilder: bab.append(CRLF_BYTES)
+    ByteArrayBuilder->Headers: return bab

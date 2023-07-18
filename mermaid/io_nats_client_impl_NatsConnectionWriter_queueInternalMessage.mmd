@@ -1,0 +1,21 @@
+sequenceDiagram
+    title NatsConnectionWriter - queueInternalMessage Method
+
+    participant NatsConnectionWriter
+    participant this
+    participant msg
+    participant this.reconnectMode
+    participant this.reconnectOutgoing
+    participant this.outgoing
+
+    Note right of NatsConnectionWriter: queueInternalMessage(msg)
+
+    alt Reconnect mode is enabled
+        Note over this.reconnectMode: true
+        this.reconnectOutgoing->>msg: push
+        
+    else Reconnect mode is disabled
+        Note over this.reconnectMode: false
+        this.outgoing->>msg: push with true flag
+        
+    end

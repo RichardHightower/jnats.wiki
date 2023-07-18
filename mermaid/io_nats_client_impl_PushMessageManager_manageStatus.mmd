@@ -1,0 +1,42 @@
+sequenceDiagram
+    title manageStatus Method for Class io.nats.client.impl.PushMessageManager
+    
+    participant msg as Message
+    participant status as Status
+    participant fc as boolean
+    participant isFcNotHb as boolean
+    participant fcSubject as String
+    participant conn as Connection
+    participant c as Callback
+
+    msg->>status: getStatus()
+    note right of status: Check flags\nfc:Flow Control\nhb:Heartbeat
+
+    alt fc == true
+        isFcNotHb->>status: isFlowControl()
+        note right of status: Check if fc
+        alt isFcNotHb == true
+            msg->>msg: getReplyTo()
+            note right of msg: Get fcSubject
+        else isFcNotHb == false
+            msg->>msg: extractFcSubject(msg)
+            note right of msg: Get fcSubject
+        end
+        alt fcSubject != null
+            msg->>pushMessageManager: processFlowControl(fcSubject, FLOW_CONTROL)
+            pushMessageManager->>pushMessageManager: STATUS_HANDLED
+        else fcSubject == null
+            msg->>pushMessageManager: processFlowControl(fcSubject, HEARTBEAT)
+            pushMessageManager->>pushMessageManager: STATUS_HANDLED
+        end
+    else fc == false
+        conn->>conn: executeCallback(lambda)
+        note right of conn: Execute Callback
+        
+        alt el.unhandledStatus(c, sub, status) == true
+            conn-->>el: unhandledStatus(c, sub, status)
+            note right of el: Callback handling
+        else el.unhandledStatus(c, sub, status) == false
+            conn-->>pushMessageManager: STATUS_ERROR
+        end
+    end

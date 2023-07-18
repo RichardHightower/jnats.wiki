@@ -1,0 +1,31 @@
+sequenceDiagram
+    title UML Sequence Diagram - printObject method
+
+    participant Utils as io.nats.examples.jetstream.NatsJsUtils
+    participant o as Object
+    participant subObjectNames as String[]
+    participant s as String
+    participant sub as String
+    participant noIndent as boolean
+    participant sb as String
+    participant rx1 as String
+    participant repl1 as String
+
+    Utils->o: Call printObject method
+    Note right of Utils: Receive object o
+    Utils->subObjectNames: Receive subObjectNames
+    Note right of Utils: Process subObjectNames
+    loop Iterate over subObjectNames
+        Utils->sub: Assign sub with current subObjectNames element
+        Utils->noIndent: Check if sub starts with "!"
+        Note right of Utils: Determine if indentation is needed
+        alt Determine indent status
+            noIndent->sb: Assign sb with sub without "!"
+        else
+            sb->sb: Assign sb with sub
+        end
+        Utils->rx1: Assign rx1 with ", " + sb
+        Utils->repl1: Assign repl1 with formatted repl1 value
+        Utils->s: Replace rx1 in s with repl1
+    end
+    Utils->System.out: Print s value

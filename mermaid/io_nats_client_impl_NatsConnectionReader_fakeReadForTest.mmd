@@ -1,0 +1,10 @@
+sequenceDiagram
+    title UML Sequence Diagram - fakeReadForTest Method
+
+    participant NatsConnectionReader as NCReader
+    participant System as Sys
+
+    NCReader->>Sys: System.arraycopy(bytes, 0, this.buffer, 0, bytes.length)
+    NCReader->>NCReader: this.bufferPosition = 0
+    NCReader->>NCReader: this.op = UNKNOWN_OP
+    NCReader->>NCReader: this.mode = Mode.GATHER_OP

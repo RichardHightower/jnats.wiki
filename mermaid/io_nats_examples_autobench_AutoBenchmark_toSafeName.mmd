@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for toSafeName method in class io.nats.examples.autobench.AutoBenchmark
+
+    participant AutoBenchmark
+    participant StringBuilder
+    participant Character
+    
+    AutoBenchmark->StringBuilder: Create StringBuilder instance
+    loop For each character in text
+        AutoBenchmark->Character: Get next character
+        
+        alt Character is letter or digit or '.' or '-' or '_'
+            Character-->StringBuilder: Append character to StringBuilder
+        else
+            Note over AutoBenchmark: Skip character
+        end
+    end
+    
+    AutoBenchmark->StringBuilder: Convert StringBuilder to String
+    StringBuilder-->AutoBenchmark: Return trimmed string

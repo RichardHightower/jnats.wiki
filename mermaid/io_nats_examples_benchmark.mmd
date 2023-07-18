@@ -1,0 +1,90 @@
+---
+title: Package io.nats.examples.benchmark
+---
+
+classDiagram
+    class Sample {
+        -int jobMsgCnt
+        -long msgCnt
+        -long msgBytes
+        -long ioBytes
+        -long start
+        -long end
+        -static final double BILLION
+    }
+
+    class Utils
+
+    class NatsBench2 {
+        -BlockingQueue<Throwable> errorQueue
+        -int numMsgs
+        -int numPubs
+        -int numSubs
+        -int size
+        -String urls
+        -String subject
+        -AtomicLong sent
+        -AtomicLong received
+        -boolean csv
+        -boolean stats
+        -boolean conscrypt
+        -Thread shutdownHook
+        -AtomicBoolean shutdown
+        -boolean secure
+        -Benchmark bench
+        -long succPubMsgCount
+        -long succSubMsgCount
+        -static final String usageString
+    }
+
+    class NatsBench {
+        -BlockingQueue<Throwable> errorQueue
+        -int numMsgs
+        -int numPubs
+        -int numSubs
+        -int size
+        -String urls
+        -String subject
+        -AtomicLong sent
+        -AtomicLong received
+        -boolean csv
+        -boolean stats
+        -boolean conscrypt
+        -Thread shutdownHook
+        -AtomicBoolean shutdown
+        -boolean secure
+        -Benchmark bench
+        -static final String usageString
+    }
+
+    class Benchmark {
+        -String name
+        -String runId
+        -SampleGroup pubs
+        -SampleGroup subs
+        -BlockingQueue<Sample> pubChannel
+        -BlockingQueue<Sample> subChannel
+    }
+
+    class JsPublishInRoundsBench {
+        -static final String usageString
+    }
+
+    class SampleGroup {
+        -List<Sample> samples
+    }
+
+    Sample --|> Benchmark: extends
+    NatsBench2 "1" o-- "*" Throwable: has-many
+    NatsBench "1" o-- "*" Throwable: has-many
+    NatsBench2 "1" o-- "1" AtomicLong: has-a
+    NatsBench2 "1" o-- "1" AtomicBoolean: has-a
+    NatsBench "1" o-- "1" AtomicLong: has-a
+    NatsBench "1" o-- "1" AtomicBoolean: has-a
+    NatsBench2 "1" o-- "1" Benchmark: has-a
+    NatsBench "1" o-- "1" Benchmark: has-a
+    Benchmark "1" o-- "1" SampleGroup: has-a
+    Benchmark "1" o-- "1" SampleGroup: has-a
+    Benchmark "1" o-- "*" Sample: has-many
+    JsPublishInRoundsBench "1" -- "*" Throwable: has-many
+    SampleGroup "1" o-- "*" Sample: has-many

@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for makeInternalRequestResponseRequired method
+    participant Client
+    participant NatsJetStreamImpl
+    participant NatsConnection
+    participant NatsRequest
+
+    Client->NatsJetStreamImpl: makeInternalRequestResponseRequired(subject, headers, data, timeout, cancelAction)
+    NatsJetStreamImpl->NatsConnection: requestInternal(subject, headers, data, timeout, cancelAction)
+    NatsConnection->NatsRequest: requestInternal(subject, headers, data, timeout, cancelAction)
+    NatsRequest-->>NatsConnection: Response
+    NatsConnection-->>NatsJetStreamImpl: responseRequired(response)
+    NatsJetStreamImpl-->>Client: Response
+
+    Note right of NatsRequest: Handles internal request
+    Note right of NatsJetStreamImpl: Calls requestInternal
+    Note right of NatsConnection: Sends request to server
+    Note left of NatsJetStreamImpl: Receives response
+    Note left of NatsRequest: Returns response
+    Note left of Client: Receives final response

@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence diagram for endJson method
+
+    participant JsonUtils as JU
+    participant StringBuilder as SB
+
+    Note right of JU: A class in io.nats.client.support
+    Note left of SB: A class in java.lang
+
+    JU->SB: sb.length() - 1
+    SB->SB: lastIndex = sb.length() - 1
+    SB->SB: sb.charAt(lastIndex)
+    alt
+        SB->SB: sb.charAt(lastIndex) == ','
+        SB->SB: sb.setCharAt(lastIndex, '}')
+    else
+        SB->SB: sb.append("}")
+    end
+    SB->JU: return sb

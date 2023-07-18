@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram for beforeQueueProcessorImpl Method
+
+    participant PullMessageManager
+    participant NatsMessage
+    participant Status
+    participant Headers
+
+    PullMessageManager->>NatsMessage: beforeQueueProcessorImpl
+    Note right of NatsMessage: record message time. Used for heartbeat tracking
+    NatsMessage->>Status: getStatus
+    Note over Status: normal js message?
+    Status-->>NatsMessage: status
+    alt status == null
+        NatsMessage-->>PullMessageManager: true
+    else
+        alt status.isHeartbeat()
+            NatsMessage-->>PullMessageManager: false
+        else
+            NatsMessage->>Headers: getHeaders
+            Headers->>Headers: getFirst(NATS_PENDING_MESSAGES)
+            alt s != null
+                Headers->>PullMessageManager: try
+                Note left of Headers: shouldn't happen but don't fail
+            else
+                Headers->>PullMessageManager: ignore
+            end
+        end
+    end
+    PullMessageManager-->>NatsMessage: true

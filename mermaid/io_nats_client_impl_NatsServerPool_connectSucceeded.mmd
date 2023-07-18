@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant natsServerPool as NatsServerPool
+    participant nuri as NatsUri
+    participant entryList as List
+    participant entry as ServerPoolEntry
+    
+    Note left of natsServerPool: synchronized (listLock)
+    
+    natsServerPool->>+entryList: Get entryList size
+    entryList-->>-natsServerPool: Return entryList size
+    
+    loop for loopIndex from (entryList size - 1) down to 0
+        natsServerPool->>+entryList: Get entry at loopIndex
+        entryList-->>-natsServerPool: Return entry at loopIndex
+        
+        entry->>+nuri: Get nuri
+        nuri-->>-entry: Return nuri
+        
+        natsServerPool->>nuri: Check if nuri equals entry.nuri
+        alt If nuri equals entry.nuri
+            natsServerPool->>nuri: Set lastConnected as nuri
+            natsServerPool->>+entry: Set failedAttempts as 0
+            entry-->>-natsServerPool: Return
+        end
+    end

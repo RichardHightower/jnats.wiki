@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant ParseTesting
+    Note right of ParseTesting: io.nats.client.impl.ParseTesting
+    
+    ParseTesting->>ParseTesting: protocolFor(chars, length)
+    alt length equals 3
+        ParseTesting->>ParseTesting: chars[0] == '+'\nchars[1] == 'O'\nchars[2] == 'K'
+        ParseTesting-->>ParseTesting: return OP_OK
+    else if length equals 4
+        alt chars[1] == 'I' and chars[0] == 'P' and chars[2] == 'N' and chars[3] == 'G'
+            ParseTesting-->>ParseTesting: return OP_PING
+        else if chars[0] == 'P' and chars[1] == 'O' and chars[2] == 'N' and chars[3] == 'G'
+            ParseTesting-->>ParseTesting: return OP_PONG
+        else if chars[0] == '-' and chars[1] == 'E' and chars[2] == 'R' and chars[3] == 'R'
+            ParseTesting-->>ParseTesting: return OP_ERR
+        else if chars[2] == 'F' and chars[0] == 'I' and chars[1] == 'N' and chars[3] == 'O'
+            ParseTesting-->>ParseTesting: return OP_INFO
+        else
+            ParseTesting-->>ParseTesting: return null
+        end
+    else
+        ParseTesting-->>ParseTesting: return null
+    end

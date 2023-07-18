@@ -1,0 +1,35 @@
+sequenceDiagram
+    title io.nats.examples.ExampleArgs.displayBanner()
+
+    participant ExampleArgs
+    participant System
+    participant _banner
+
+    Note over ExampleArgs: Create displayBanner method
+
+    alt title is null
+        ExampleArgs->>System: Print Example
+    else
+        ExampleArgs->>System: Print title example
+    end
+
+    loop Loop through banners
+        ExampleArgs->>_banner: Call _banner("server", server)
+        ExampleArgs->>_banner: Call _banner("stream", stream)
+        ExampleArgs->>_banner: Call _banner("subject", subject)
+        ExampleArgs->>_banner: Call _banner("bucket", bucket)
+        ExampleArgs->>_banner: Call _banner("description", description)
+        ExampleArgs->>_banner: Call _banner("queue", queue)
+        ExampleArgs->>_banner: Call _banner("message", message)
+        ExampleArgs->>_banner: Call _banner("mirror", mirror)
+        ExampleArgs->>_banner: Call _banner("consumer", consumer)
+        ExampleArgs->>_banner: Call _banner("durable", durable)
+        ExampleArgs->>_banner: Call _banner("deliver", deliverSubject)
+        ExampleArgs->>_banner: Call _banner("msgCount", msgCount, msgCountUnlimitedFlag)
+        ExampleArgs->>_banner: Call _banner("msgSize", msgSize)
+        ExampleArgs->>_banner: Call _banner("subCount", subCount)
+        ExampleArgs->>_banner: Call _banner("pullSize", pullSize)
+        ExampleArgs->>_banner: Call _banner("Headers", headers == null || headers.size() == 0 ? Integer.MIN_VALUE : headers.size())
+    end
+
+    ExampleArgs->>System: Print new line

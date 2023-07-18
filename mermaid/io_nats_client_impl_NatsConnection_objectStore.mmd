@@ -1,0 +1,29 @@
+sequenceDiagram
+    title UML Sequence Diagram for objectStore method of class io.nats.client.impl.NatsConnection
+
+    participant Client
+    participant NatsConnection
+    participant Validator
+    participant NatsObjectStore
+
+    Client->NatsConnection: objectStore(bucketName, options)
+    alt Validating bucket name
+        NatsConnection->Validator: validateBucketName(bucketName, true)
+        Note right of Validator: Validate bucket name
+        Validator-->NatsConnection: validation result
+    end
+
+    NatsConnection-->Client: Validation passed
+
+    Note left of NatsConnection: Ensure Not Closing
+
+    Note over NatsConnection, NatsObjectStore: Create new NatsObjectStore instance
+
+    NatsConnection->NatsObjectStore: new NatsObjectStore(this, bucketName, options)
+    NatsObjectStore-->NatsConnection: NatsObjectStore instance created
+
+    NatsObjectStore-->Client: Return NatsObjectStore instance
+
+    Note right of Client: ObjectStore instance returned
+
+    Note over NatsConnection, NatsObjectStore: End of objectStore method

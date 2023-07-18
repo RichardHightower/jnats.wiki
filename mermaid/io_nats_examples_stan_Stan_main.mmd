@@ -1,0 +1,44 @@
+sequenceDiagram
+    title Sequence diagram for method main in class io.nats.examples.stan.Stan
+
+    participant Main
+    participant SecureRandom
+    participant CompletableFuture
+    participant Options
+    participant Connection
+    participant Dispatcher
+    participant LocalTime
+    participant StandardCharsets
+    participant Nats
+    participant msg
+    
+    Main->>SecureRandom: new SecureRandom()
+    Main->>CompletableFuture: new CompletableFuture<>()
+    Main->>Options: new Options.Builder().server(server).noReconnect().build()
+    Main->>Nats: Nats.connect(options)
+    Main->>Connection: nc.createDispatcher((msg) -> {})
+    
+    loop Message handling
+        Connection->>Nats: nc.publish(msg.getReplyTo(), reply.getBytes(StandardCharsets.UTF-8))
+        alt Exit condition
+            Connection->>Nats: nc.flush(Duration.ZERO)
+            Connection->>CompletableFuture: latch.complete(null)
+        end
+    end
+    
+    Main->>Dispatcher: d.subscribe("stan.time")
+    Main->>Dispatcher: d.subscribe("stan.random")
+    Main->>Dispatcher: d.subscribe("stan.exit")
+    Main->>Nats: nc.flush(Duration.ZERO)
+    Main->>System: System.out.println("Stan is listening...")
+    Main->>CompletableFuture: latch.get()
+    Main->>System: System.out.println("Stan is exiting ...")
+    Main->>Connection: nc.close()
+
+    Note over Main: If server is<br>"help"<br>Call usage() and return
+
+    Note over Dispatcher: Message handling<br>Switch based on msg.getSubject()
+
+    Note right of "stan.time": Get the current time<br>reply = LocalTime.now().toString()
+    Note right of "stan.random": Generate random number<br>reply = String.valueOf(random.nextInt())
+    Note right of "stan.exit": Check exit confirmation<br>if "confirm", exit = true

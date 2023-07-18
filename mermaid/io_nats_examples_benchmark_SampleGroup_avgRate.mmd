@@ -1,0 +1,25 @@
+sequenceDiagram
+    title Sequence Diagram for avgRate Method
+
+    participant SampleGroup as SG
+    participant Sample as S
+
+    Note right of SG: Call avgRate() method
+
+    SG->>S: Get samples
+    loop For each sample in samples
+        Note over S: Calculate rate()
+        S->>S: Get rate()
+        S-->>SG: Return rate()
+        alt If rate() fails
+            SG->>SG: Show failure
+        else
+            SG->SG: Accumulate sum
+        end
+    end
+
+    SG->SG: Calculate average rate
+    SG->>SG: Calculate size of samples
+    SG->SG: Divide sum by size
+
+    SG-->>SG: Return average rate

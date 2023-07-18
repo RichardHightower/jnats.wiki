@@ -1,0 +1,30 @@
+sequenceDiagram
+    title Accept Discovered URLs
+
+    participant Options
+    participant NatsServerPool
+    participant List
+    participant NatsUri
+
+    Options-->NatsServerPool: isIgnoreDiscoveredServers?
+    Note right of NatsServerPool: If true, return false
+
+    List-->NatsServerPool: discoveredServers
+    NatsServerPool-->List: iterate over discoveredServers
+    List-->NatsUri: parse URL
+
+    Note right of NatsServerPool: Add non-gossiped\nor last connected\nservers from entry list
+    Note over List, NatsUri: Remove duplicates
+
+    List->>NatsServerPool: newEntryList
+    NatsServerPool-->List: remove duplicates from discovered
+
+    Note right of NatsServerPool: Add remaining discovered servers
+
+    Note left of NatsServerPool: Create new entry list
+
+    Note right of NatsServerPool: Replace entryList\nwith newEntryList
+
+    Note right of NatsServerPool: Prepare for next iteration
+
+    NatsServerPool-->Options: return discoveryContainedUnknowns

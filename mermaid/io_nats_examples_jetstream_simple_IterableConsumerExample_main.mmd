@@ -1,0 +1,55 @@
+sequenceDiagram
+    title Sequence diagram for main method in class io.nats.examples.jetstream.simple.IterableConsumerExample
+
+    participant main
+    participant nc
+    participant js
+    participant streamContext
+    participant consumerContext
+    participant consumer
+    participant msg
+    participant publisher
+    participant pubThread
+
+    main->nc: Connect to Nats server
+    main->js: Get JetStream instance
+    main->nc.jetStreamManagement(): Access JetStream management object
+    nc.jetStreamManagement()-->>main: Stream context
+
+    main->streamContext: Create or update stream
+    streamContext->consumerContext: Create or update consumer
+    consumerContext-->>main: Consumer context
+
+    main->consumer: Consume messages
+    consumer->consumer: Iterate message count
+    consumer->msg: Get next message
+    msg-->>consumer: Message
+    msg->consumer: Acknowledge message
+    consumer->main: Report count if necessary
+    alt Check for stop condition
+        consumer->consumer: Stop consuming
+        consumer-->>main: Main loop stopped
+    else Continue consuming
+        consumer-->>consumer: Continue consuming
+    end
+
+    consumer->consumer: Pause for effect
+    consumer->consumer: Stop consuming
+
+    consumer->consumer: Get post-stop message
+    msg-->>consumer: Post-stop message
+    msg->consumer: Acknowledge post-stop message
+    consumer->main: Report count
+
+    main->publisher: Start publishing
+    main->pubThread: Start publisher thread
+    publisher->js: Publish message
+    publisher->publisher: Sleep according to jitter
+    alt Check if publishing should stop
+        publisher->publisher: Stop publishing
+    else Continue publishing
+        publisher-->>publisher: Continue publishing
+    end
+
+    consumer-->>main: Consume thread completed
+    publisher-->>main: Publisher thread completed

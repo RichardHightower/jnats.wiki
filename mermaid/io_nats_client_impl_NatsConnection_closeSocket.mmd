@@ -1,0 +1,42 @@
+sequenceDiagram
+    title UML Sequence Diagram - closeSocket()
+
+    participant "NatsConnection" as NC
+    participant "Status Lock" as SL
+
+    Note right of NC: closeSocket(tryReconnectIfConnected)
+    
+    NC->SL: Lock the status lock
+    SL->NC: Confirm lock
+    
+    NC->NC: Check if disconnecting or closed
+    Note over NC: isDisconnectingOrClosed()
+    NC->NC: waitForDisconnectOrClose()
+    Note over NC: this.options.getConnectionTimeout()
+    
+    Note over NC: Set disconnecting flag and reset exceptionDuringConnectChange
+    
+    NC->SL: Signal status change
+    Note over NC: statusChanged.signalAll()
+    
+    SL->NC: Unlock status lock
+    
+    NC->NC: Call closeSocketImpl()
+    
+    NC->SL: Lock the status lock
+    SL->NC: Confirm lock
+    
+    NC->NC: Update status to DISCONNECTED
+    NC->NC: Reset exceptionDuringConnectChange
+    NC->NC: Reset disconnecting flag
+    
+    NC->SL: Signal status change
+    Note over NC: statusChanged.signalAll()
+    
+    SL->NC: Unlock status lock
+    
+    NC->NC: Check if closing
+    Note over NC: isClosing()
+    
+    NC->NC: Call close() if closing
+    NC->NC: Call reconnect() if wasConnected and tryReconnectIfConnected

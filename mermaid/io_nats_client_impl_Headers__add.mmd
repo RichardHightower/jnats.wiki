@@ -1,0 +1,48 @@
+sequenceDiagram
+    participant Headers
+    participant Checker
+    participant values
+    participant key
+    participant Collection
+    
+    Headers->>Checker: _add(String key, Collection<String> values)
+    activate Checker
+    alt values is not null
+        Checker-->>key: Checker(key, values)
+        activate key
+        alt has values
+            key-->>values: hasValues()
+            activate values
+            values-->>Checker: list
+            activate values
+            alt values by key is absent
+                Checker->>values: computeIfAbsent(key)
+                activate values
+            else
+                Checker->>values: computeIfAbsent(key, k -> new ArrayList<>())
+                activate values
+            end
+            values-->>currentSet: addAll(checked.list)
+            activate currentSet
+            Checker->>currentSet: checked.list
+            activate currentSet
+            alt dataLength is unchanged
+                Checker-->>dataLength: len
+                activate dataLength
+            else
+                dataLength-->>Checker: len
+                activate dataLength
+                Checker->>lengthMap: lengthMap.put(key, oldLen + checked.len)
+                activate lengthMap
+                alt serialized is not null
+                    Checker-->>serialized: null
+                    activate serialized
+                end
+            end
+        else
+            Checker->>Checker: continue execution
+        end
+    else
+        Checker->>Checker: continue execution
+    end
+    deactivate Checker

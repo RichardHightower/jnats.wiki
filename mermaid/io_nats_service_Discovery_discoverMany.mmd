@@ -1,0 +1,30 @@
+sequenceDiagram
+    title io.nats.service.Discovery - discoverMany
+
+    participant conn as Connection
+    participant sub as Subscription
+    participant msg as Message
+    participant dataConsumer as Consumer<byte[]>
+
+    conn->>sub: subscribe(replyTo)
+    Note right of conn: replyTo = inboxSupplier.get()
+    conn->>conn: publish(subject, replyTo, null)
+    Note over conn, sub: resultsLeft = maxResults, start = currentTimeMillis()
+
+    loop while resultsLeft > 0 and timeLeft > 0
+        sub-->>msg: nextMessage(timeLeft)
+        
+        alt msg == null
+            Note over dataConsumer, conn: Break loop
+            break
+        else
+            sub-->>sub: unsubscribe()
+            sub-->sub: return
+            sub->>dataConsumer: accept(data)
+            Note over sub, conn: resultsLeft--, timeLeft = maxTimeMillis - (currentTimeMillis() - start)
+        end
+    end
+
+    Note over sub: finally
+    sub-->>sub: unsubscribe()
+    Note over sub: Ignore exception

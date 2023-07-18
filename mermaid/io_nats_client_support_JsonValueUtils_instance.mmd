@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for io.nats.client.support.JsonValueUtils.instance(Map map)
+
+    participant map
+    participant v
+    participant key
+    participant v.map
+
+    map->>v: Create new JsonValue instance
+    loop for each key in map.keySet()
+        map->>key: Get next key from map
+        key->>v.map: Convert key to string and add to v.map
+        map->>map.get(key): Get value of current key from map
+        map.get(key)->>toJsonValue: Convert value to JsonValue
+        toJsonValue->>v.map: Add converted value to v.map
+    end
+    v->>return: Return JsonValue instance

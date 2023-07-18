@@ -1,0 +1,36 @@
+sequenceDiagram
+    title UML Sequence Diagram for io.nats.service.Service.stop()
+    participant Service
+    participant Dispatcher
+    participant CompletableFuture
+    participant List
+    participant EndpointContext
+    participant TimeUnit
+    participant conn
+    Service->>Service: stop(boolean drain, Throwable t)
+    Service->>Service: synchronized(startStopLock)
+    Service-->>Service: runningIndicator != null
+    alt drain is true
+        Service->>List: futures = new ArrayList<>()
+        Service->>List: for (Dispatcher d : dInternals)
+        Service->>Dispatcher: futures.add(d.drain(drainTimeout))
+        Service-->>List: futures
+        Service->>List: for (EndpointContext c : serviceContexts.values())
+        Service->>EndpointContext: if (c.isNotInternalDispatcher())
+        Service->>EndpointContext: futures.add(c.getSub().drain(drainTimeout))
+        Service-->>List: futures
+        Service->>List: for (EndpointContext c : discoveryContexts)
+        Service->>EndpointContext: if (c.isNotInternalDispatcher())
+        Service->>EndpointContext: futures.add(c.getSub().drain(drainTimeout))
+        Service-->>List: futures
+        Service->>Service: drainTimeoutMillis = drainTimeout.toMillis()
+        Service->>List: for (CompletableFuture<Boolean> f : futures)
+        Service->>CompletableFuture: f.get(drainTimeoutMillis, TimeUnit.MILLISECONDS)
+        Service->>Service: close internal dispatchers
+        Service->>Service: for (Dispatcher d : dInternals)
+        Service->>conn: conn.closeDispatcher(d)
+        Service-->>Service: runningIndicator.complete(true)
+    else drain is false
+        Service->>Service: runningIndicator.complete(true)
+    end
+    Service->>Service: runningIndicator = null

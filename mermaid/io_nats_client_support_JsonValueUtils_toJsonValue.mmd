@@ -1,0 +1,99 @@
+sequenceDiagram
+    title toJsonValue Method Sequence Diagram
+    participant io.nats.client.support.JsonValueUtils as Util
+    participant Object as O
+    participant JsonValue as J
+    participant JsonSerializable as S
+    participant Map as M
+    participant List as L
+    participant Set as St
+    participant String as Str
+    participant Boolean as B
+    participant Integer as I
+    participant Long as Lo
+    participant Double as D
+    participant Float as F
+    participant BigDecimal as BD
+    participant BigInteger as BI
+
+    Util->>Util: toJsonValue(o)
+    alt Check if o is null
+        Util->>Util: o is null?
+        alt o is null
+            Util->>J: return JsonValue.NULL
+        else o is not null
+            alt Check if o is JsonValue
+                Util->>Util: o is JsonValue?
+                alt o is JsonValue
+                    Util->>J: return (JsonValue) o
+                else o is not JsonValue
+                    alt Check if o is JsonSerializable
+                        Util->>Util: o is JsonSerializable?
+                        alt o is JsonSerializable
+                            S->>S: toJsonValue()
+                            Util->>J: return S.toJsonValue()
+                        else o is not JsonSerializable
+                            alt Check if o is Map
+                                Util->>Util: o is Map?
+                                alt o is Map
+                                    Util->>J: return new JsonValue((Map) o)
+                                else o is not Map
+                                    alt Check if o is List
+                                        Util->>Util: o is List?
+                                        alt o is List
+                                            Util->>J: return new JsonValue((List) o)
+                                        else o is not List
+                                            alt Check if o is Set
+                                                Util->>Util: o is Set?
+                                                alt o is Set
+                                                    St->>St: new ArrayList<>() and (Set) o 
+                                                    Util->>J: return new JsonValue((ArrayList<>)(Set) o)
+                                                else o is not Set
+                                                    alt Check if o is String
+                                                        Util->>Util: o is String?
+                                                        alt o is String
+                                                            Util->>Util: trim()
+                                                            Util->>Util: length() == 0
+                                                            alt length() == 0
+                                                                Util->>J: return new JsonValue()
+                                                            else length() != 0
+                                                                Str->>Str: trim()
+                                                                Util->>J: return new JsonValue(s)
+                                                        else o is not String
+                                                            alt Check if o is Boolean
+                                                                Util->>Util: o is Boolean?
+                                                                alt o is Boolean
+                                                                    Util->>J: return new JsonValue((Boolean) o)
+                                                                else o is not Boolean
+                                                                    alt Check if o is Integer
+                                                                        Util->>Util: o is Integer?
+                                                                        alt o is Integer
+                                                                            Util->>J: return new JsonValue((Integer) o)
+                                                                        else o is not Integer
+                                                                            alt Check if o is Long
+                                                                                Util->>Util: o is Long?
+                                                                                alt o is Long
+                                                                                    Util->>J: return new JsonValue((Long) o)
+                                                                                else o is not Long
+                                                                                    alt Check if o is Double
+                                                                                        Util->>Util: o is Double?
+                                                                                        alt o is Double
+                                                                                            Util->>J: return new JsonValue((Double) o)
+                                                                                        else o is not Double
+                                                                                            alt Check if o is Float
+                                                                                                Util->>Util: o is Float?
+                                                                                                alt o is Float
+                                                                                                    Util->>J: return new JsonValue((Float) o)
+                                                                                                else o is not Float
+                                                                                                    alt Check if o is BigDecimal
+                                                                                                        Util->>Util: o is BigDecimal?
+                                                                                                        alt o is BigDecimal
+                                                                                                            Util->>J: return new JsonValue((BigDecimal) o)
+                                                                                                        else o is not BigDecimal
+                                                                                                            alt Check if o is BigInteger
+                                                                                                                Util->>Util: o is BigInteger?
+                                                                                                                alt o is BigInteger
+                                                                                                                    Util->>J: return new JsonValue((BigInteger) o)
+                                                                                                                else o is not BigInteger
+                                                                                                                    Util->>J: return new JsonValue(o.toString())
+    end

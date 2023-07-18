@@ -1,0 +1,25 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsDispatcher - stop()
+
+    participant Client
+    participant NatsDispatcher
+    participant Connection
+
+    Client->NatsDispatcher: stop(unsubscribeAll)
+    NatsDispatcher->NatsDispatcher: running.set(false)
+    NatsDispatcher->NatsDispatcher: incoming.pause()
+    opt Check if thread exists
+        NatsDispatcher->NatsDispatcher: thread.isCancelled()
+        alt Thread is not cancelled
+            NatsDispatcher->NatsDispatcher: thread.cancel(true)
+        end
+    end
+
+    opt Unsubscribe all
+        NatsDispatcher->Connection: unsubscribe(sub, -1)
+        NatsDispatcher->Connection: unsubscribe(sub, -1)
+    end
+
+    NatsDispatcher->NatsDispatcher: subscriptionsUsingDefaultHandler.clear()
+    NatsDispatcher->NatsDispatcher: subscriptionsWithHandlers.clear()
+    NatsDispatcher->NatsDispatcher: subscriptionHandlers.clear()

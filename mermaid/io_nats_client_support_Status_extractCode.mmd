@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram for extractCode method
+
+    participant Status as Status
+    participant Token as Token
+    participant Exception as Exception
+    participant IllegalArgumentException as IllegalArgumentException
+
+    Note over Status: Class io.nats.client.support.Status
+    Note over Token: Class Token
+    Note over Exception: Class Exception
+    Note over IllegalArgumentException: Class IllegalArgumentException
+
+    Status->>Token: codeToken
+    Token->>Token: getValue()
+    Token->>Status: value
+    Status->>Exception: parseInt(value)
+    Exception-->>IllegalArgumentException: catch (NumberFormatException e)
+    IllegalArgumentException-->>IllegalArgumentException: throw new IllegalArgumentException(NatsConstants.INVALID_HEADER_STATUS_CODE)
+
+    Note over IllegalArgumentException: NatsConstants.INVALID_HEADER_STATUS_CODE
+    
+    alt Success
+        IllegalArgumentException-->>Status: return extracted code
+    else Failure
+        IllegalArgumentException-->>Exception: throw IllegalArgumentException
+    end

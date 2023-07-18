@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateSemVer method
+
+    participant io.nats.client.support.Validator
+    participant Caller
+    participant IllegalArgumentException
+
+    Caller->>io.nats.client.support.Validator: validateSemVer(s, label, required)
+    io.nats.client.support.Validator->>io.nats.client.support.Validator: _validate(s, required, label, lambda)
+    io.nats.client.support.Validator->>io.nats.client.support.Validator: isSemVer(s)
+    alt SemVer is invalid
+        io.nats.client.support.Validator->>IllegalArgumentException: throw new IllegalArgumentException(label + " must be a valid SemVer")
+    else SemVer is valid
+        io.nats.client.support.Validator->>Caller: return s
+    end

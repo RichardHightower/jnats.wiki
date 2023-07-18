@@ -1,0 +1,41 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsConnection
+
+    participant Client
+    participant NatsDispatcher
+    participant NatsSubscription
+    participant NatsRequestCompletableFuture
+
+    Client->>NatsConnection: requestFutureInternal(subject, headers, data, futureTimeout, cancelAction)
+
+    Note over NatsConnection: Check if connection is closed or draining
+
+    alt InboxDispatcher is null
+        NatsDispatcher->>NatsConnection: Create and start a new NatsDispatcher
+        Note over NatsConnection: Generate a unique ID\nAdd to dispatchers\nStart and subscribe to mainInbox
+    else InboxDispatcher is not null
+        Note over NatsConnection: Use existing InboxDispatcher
+    end
+    
+    alt Old Style Request
+        Note over NatsConnection: Generate responseInbox\nGet responseToken\nCreate NatsRequestCompletableFuture
+        Note over NatsConnection: Add future to responsesAwaiting
+        Note over NatsConnection: Increment outstanding requests
+        NatsDispatcher->>NatsSubscription: Subscribe to responseInbox
+        Note over NatsRequestCompletableFuture: Unsubscribe on cancellation
+        NatsSubscription-->>NatsDispatcher: responseInbox
+        NatsSubscription->>NatsRequestCompletableFuture: Store subscription as future key
+    else New Style Request
+        Note over NatsConnection: Generate responseInbox\nGet responseToken\nCreate NatsRequestCompletableFuture
+        Note over NatsConnection: Add future to responsesAwaiting
+        Note over NatsConnection: Increment outstanding requests
+        NatsDispatcher->>NatsSubscription: Subscribe to responseInbox
+        NatsSubscription->>NatsDispatcher: responseInbox
+        Note over NatsRequestCompletableFuture: Unsubscribe on cancellation
+        NatsDispatcher-->NatsRequestCompletableFuture: Store subscription as future key
+    end
+
+    Note over NatsConnection: Publish message with subject, responseInbox, headers, and data
+    NatsConnection->>NatsWriter: Flush buffer
+    Note over NatsConnection: Increment requests sent
+    NatsRequestCompletableFuture-->>Client: Return future

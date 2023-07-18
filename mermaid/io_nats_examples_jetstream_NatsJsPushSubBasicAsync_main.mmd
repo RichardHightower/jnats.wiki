@@ -1,0 +1,50 @@
+sequenceDiagram
+    participant Main
+    participant ExampleArgs
+    participant Connection
+    participant Nats
+    participant Dispatcher
+    participant JetStream
+    participant CountDownLatch
+    participant AtomicInteger
+    participant MessageHandler
+    participant Message
+    participant PushSubscribeOptions
+
+    Note right of Main: A note
+
+    Main->>ExampleArgs: Call builder method
+    Note right of ExampleArgs: A note
+    ExampleArgs->>ExampleUtils: Call createExampleOptions method
+    ExampleUtils->>Nats: Call connect method
+    Note right of Connection: A note
+    Note right of Nats: A note
+    Connection->>Nats: Call jetStream method
+    Note right of JetStream: A note
+    JetStream->>CountDownLatch: Call constructor
+    CountDownLatch->>AtomicInteger: Call constructor
+    Note right of AtomicInteger: A note
+    Note right of CountDownLatch: A note
+    Nats->>MessageHandler: Call constructor
+    Note right of MessageHandler: A note
+    MessageHandler->>Message: Call constructor
+    Message-->MessageHandler: Asynchronous message
+    Note left of MessageHandler: Another note
+    loop Loop example
+        alt Alternative example
+            MessageHandler->>AtomicInteger: Option 1
+        else Option 2
+            break when the message count is zero
+                Message-->Consumer: Show message
+            end
+        end
+        MessageHandler->>AtomicInteger: Loop message
+    end
+    Main->>PushSubscribeOptions: Call builder method
+    Note right of PushSubscribeOptions: A note
+    Main->>JetStream: Call subscribe method
+    Note right of JetStream: A note
+    Note right of Main: A note
+    Main->>CountDownLatch: Call await method
+    Note right of CountDownLatch: A note
+    Main->>System: Call printf method

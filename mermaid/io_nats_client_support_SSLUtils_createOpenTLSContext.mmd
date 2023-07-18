@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram - createOpenTLSContext
+
+    participant SSLUtils as "io.nats.client.support.SSLUtils"
+    participant SSLContext as "javax.net.ssl.SSLContext"
+    participant trustAllCerts as "TrustManager[]"
+    participant Options as "io.nats.client.Options"
+    participant e as "Exception"
+
+    SSLUtils->SSLContext: createOpenTLSContext()
+    SSLContext->Options: Options.DEFAULT_SSL_PROTOCOL
+    Options-->>SSLContext: context
+    SSLContext->SSLContext: init(null, trustAllCerts, SRAND)
+    SSLContext-->>SSLUtils: context
+    SSLUtils->e: catch
+    e-->>SSLUtils: context = null
+    SSLUtils-->>SSLUtils: return context

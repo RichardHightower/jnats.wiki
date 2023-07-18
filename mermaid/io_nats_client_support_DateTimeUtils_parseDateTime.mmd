@@ -1,0 +1,15 @@
+sequenceDiagram
+    title Sequence Diagram for parseDateTime method
+    participant io.nats.client.support.DateTimeUtils as Class
+    participant dateTime as Input String
+    participant dflt as Default ZonedDateTime
+    
+    Note right of Class: Parse DateTime\n"parseDateTime(dateTime, dflt)"
+    
+    Class->Class: toGmt\n"ZonedDateTime.parse(dateTime)"
+    
+    alt DateTimeParseException\noccurs
+        Class->Class: Return Default ZonedDateTime\n"dflt"
+    else DateTimeParseException\nnot occurs
+        Class->Class: Return parsed ZonedDateTime\n"toGmt(ZonedDateTime.parse(dateTime))"
+    end

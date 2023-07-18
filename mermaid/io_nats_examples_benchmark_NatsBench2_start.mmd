@@ -1,0 +1,26 @@
+sequenceDiagram
+    title NatsBench2.start() Method
+
+    participant NatsBench2
+    participant Utils
+    participant Runtime
+
+    NatsBench2->>NatsBench2: installShutdownHook()
+    NatsBench2->>System.out: Starting benchmark(s) [msgs=%d, msgsize=%d, pubs=%d, subs=%d]
+    NatsBench2->>System.out: Current memory usage is %s / %s / %s free/total/max
+    NatsBench2->>System.out: Use ctrl-C to cancel.
+
+    alt numPubs > 0 && numSubs > 0
+        NatsBench2->>NatsBench2: runTest("Pub/Sub", numPubs, numSubs)
+    else numPubs > 0
+        NatsBench2->>NatsBench2: runTest("Pub Only", numPubs, 0)
+    else
+        NatsBench2->>NatsBench2: runTest("Sub Only", 0, numSubs)
+    end
+
+    NatsBench2->>System.out: Successfully Published messages: getSuccPubMsgCount()
+    NatsBench2->>System.out: Successfully Received messages: getSuccResMsgCount()
+    NatsBench2->>System.out: Final memory usage is %s / %s / %s free/total/max
+    NatsBench2->>Runtime.getRuntime(): removeShutdownHook(shutdownHook)
+
+    Note over NatsBench2, Utils: This method represents the start of the benchmarking process using NATS.

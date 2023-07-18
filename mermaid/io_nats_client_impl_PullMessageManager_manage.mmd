@@ -1,0 +1,25 @@
+sequenceDiagram
+    title Manage sequence for class io.nats.client.impl.PullMessageManager
+
+    participant PullMessageManager
+    participant Message
+
+    Note right of PullMessageManager: A note
+
+    PullMessageManager->>Message: msg.getStatus() == null
+    Message-->>PullMessageManager: trackJsMessage(msg)
+
+    PullMessageManager-->>HandleStatus: manageStatus(msg)
+
+    Note left of HandleStatus: Another note
+
+    HandleStatus->>PullMessageManager: Returns ManageResult
+
+    Note over PullMessageManager, HandleStatus: Loop example
+
+    loop Normal js message
+        HandleStatus->>PullMessageManager: Returns MESSAGE
+    end
+
+    title Manage method sequence diagram example
+    PullMessageManager-->>Message: Returns ManageResult

@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram - usageThenExit
+    
+    participant ExampleArgs
+    
+    Note over ExampleArgs: Call usageThenExit()
+    
+    alt usageString is not null
+        ExampleArgs->>System: Call println(usageString)
+    else
+        ExampleArgs->>System: Call println(null)
+    end
+    
+    ExampleArgs->>System: Call exit(-1)

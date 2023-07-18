@@ -1,0 +1,51 @@
+sequenceDiagram
+    title NatsJsPullSubBatchSize
+
+    participant main
+    participant ExampleArgs
+    participant Connection
+    participant Nats
+    participant JetStreamManagement
+    participant JetStream
+    participant PullSubscribeOptions
+    participant JetStreamSubscription
+    participant ConsumerInfo
+    participant Message
+
+    main -> ExampleArgs: build()
+    ExampleArgs -> ExampleUtils: createExampleOptions()
+    ExampleUtils -> Nats: connect()
+    Nats -> JetStreamManagement: jetStreamManagement()
+    Nats -> JetStream: jetStream()
+    main -> JetStreamManagement: createStreamExitWhenExists()
+    JetStreamManagement -->> main: created stream
+    main -> JetStream: publishInBackground()
+    JetStream -->> main: published messages
+    main -> PullSubscribeOptions: builder()
+    PullSubscribeOptions -->> main: pull options
+    main -> JetStream: subscribe()
+    JetStream -->> main: subscription
+    main -> Connection: flush()
+    Connection -->> main: flushed
+    main -> JetStreamSubscription: getConsumerInfo()
+    JetStreamSubscription -->> main: consumer info
+    alt Durable is null
+        main -> System.out: "Server should have assigned an ephemeral consumer name -> " + ci.getName()
+    else Durable is not null
+        main -> System.out: "Server consumer is named -> " + ci.getName()
+    end
+    main -> JetStreamSubscription: pull()
+    JetStreamSubscription -->> main: pulled messages
+    main -> JetStreamSubscription: nextMessage()
+    JetStreamSubscription -->> main: received message
+    alt Message is JetStream
+        main -> System.out: red + ". " + m
+        System.out -->> main: message processed
+    else Message is not JetStream
+        main -> JetStreamSubscription: nextMessage()
+    end
+    main -> JetStreamManagement: deleteStream()
+    JetStreamManagement -->> main: stream deleted
+    alt Exception thrown
+        main -> System.err: e
+    end

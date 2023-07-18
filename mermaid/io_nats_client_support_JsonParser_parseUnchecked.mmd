@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram for parseUnchecked method in class io.nats.client.support.JsonParser
+    participant JsonParser
+    participant Option
+    participant JsonValue
+    
+    JsonParser->>JsonParser: parseUnchecked(json, options)
+    alt Exception Handling
+        JsonParser->>+JsonParser: parse(json, options)
+        JsonParser-->>-JsonValue: return parsedJson
+    else Exception Occurred
+        JsonParser->>+JsonParseException: throw RuntimeException(j)
+    end

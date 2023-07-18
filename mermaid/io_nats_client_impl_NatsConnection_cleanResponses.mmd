@@ -1,0 +1,71 @@
+sequenceDiagram
+    title UML Sequence Diagram for cleanResponses method in class io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant ArrayList
+    participant String
+    participant Future
+    participant Boolean
+
+    Note over NatsConnection: Start cleanResponses
+
+    NatsConnection ->> ArrayList: create toRemove
+    NatsConnection ->> ArrayList: create responsesAwaiting
+
+    NatsConnection -->> ArrayList: forEach
+
+    Note over NatsConnection: Iterate responsesAwaiting
+
+    ArrayList -->> Boolean: hasExceededTimeout()
+
+    Boolean -->> Future: future
+
+    Note over Future: Check conditions
+
+    Future -->> Boolean: isDone()
+
+    Note over Future: Check conditions
+
+    Boolean -->> Future: hasExceededTimeout()
+
+    Note right of Future: cancelTimedOut()
+
+    Boolean -->> Future: isDone()
+
+    Note over Future: Check conditions
+
+    Future -->> NatsConnection: remove future
+
+    ArrayList -->> Boolean: isDone()
+
+    Note over Future: Check conditions
+
+    Note right of ArrayList: add key toRemove
+
+    ArrayList -->> NatsConnection: remove key
+
+    NatsConnection ->> NatsConnection: decrementOutstandingRequests()
+
+    Note over NatsConnection: End responsesAwaiting forEach
+
+    NatsConnection ->> ArrayList: create loop toRemove
+
+    NatsConnection ->> ArrayList: create responsesRespondedTo
+
+    NatsConnection -->> ArrayList: forEach
+
+    Note over NatsConnection: Iterate responsesRespondedTo
+
+    ArrayList -->> Boolean: hasExceededTimeout()
+
+    Boolean -->> Future: future
+
+    Note over Future: Check conditions
+
+    Boolean -->> ArrayList: add key toRemove
+
+    ArrayList -->> NatsConnection: remove key
+
+    Note over NatsConnection: End responsesRespondedTo forEach
+
+    Note right of NatsConnection: End cleanResponses

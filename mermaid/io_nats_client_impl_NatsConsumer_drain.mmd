@@ -1,0 +1,33 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsConsumer.drain()
+    participant Consumer
+    participant Connection
+    participant CompletableFuture
+    participant Instant
+    participant TimeoutException
+    participant Duration
+    Consumer->>Consumer: Check if active and connection is not null
+    alt Not active or connection is null
+        Consumer->Consumer: Throw IllegalStateException("Consumer is closed")
+    else
+        Consumer->>Consumer: Check if already draining
+        alt Already draining
+            Consumer->>Consumer: Return drainingFuture()
+        else
+            Consumer->>Instant: Get current time
+            Consumer->>CompletableFuture: Create drainingFuture
+            Consumer->>Consumer: Mark as draining
+            Consumer->>Consumer: Send unsub for drain
+            Consumer->>Connection: Flush and wait up to timeout
+            alt Timeout exception caught
+                Consumer->>Connection: Process exception
+            else
+                Consumer->>Consumer: Mark as unsubscribed for drain
+                Consumer->>Connection: Asynchronously wait for timeout or pending count to reach 0
+                Connection-->>Consumer: Notify drained or timeout
+                Consumer->>Consumer: Clean up after drain
+                Consumer-->>CompletableFuture: Complete drainingFuture()
+            end
+        end
+    end
+    Consumer-->>Consumer: Return drainingFuture()

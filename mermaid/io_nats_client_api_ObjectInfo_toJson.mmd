@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant ObjectInfo
+    participant StringBuilder
+    participant JsonUtils
+    participant JsonUtils.addField
+    participant StringBuilder.beginJson
+    participant StringBuilder.endJson
+    participant StringBuilder.toString
+    
+    ObjectInfo->StringBuilder.beginJson: beginJson()
+    ObjectInfo->objectMeta: embedJson(sb)
+    ObjectInfo->JsonUtils.addField: addField(sb, BUCKET, bucket)
+    ObjectInfo->JsonUtils.addField: addField(sb, NUID, nuid)
+    ObjectInfo->JsonUtils.addField: addField(sb, SIZE, size)
+    ObjectInfo->JsonUtils.addField: addField(sb, CHUNKS, chunks)
+    ObjectInfo->JsonUtils.addField: addField(sb, DIGEST, digest)
+    ObjectInfo->JsonUtils.addField: addField(sb, DELETED, deleted)
+    ObjectInfo->StringBuilder.endJson: endJson(sb)
+    ObjectInfo->StringBuilder.toString: return endJson(sb).toString()

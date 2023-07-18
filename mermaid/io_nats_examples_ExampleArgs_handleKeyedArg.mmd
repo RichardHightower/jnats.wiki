@@ -1,0 +1,61 @@
+sequenceDiagram
+    title UML Sequence Diagram - handleKeyedArg
+
+    participant ExampleArgs as EA
+    participant String as K
+    participant String as V
+    participant Headers as H
+
+    Note over EA: ExampleArgs
+
+    EA->>EA: handleKeyedArg(K, V)
+
+    Note over EA: Switch Statement
+
+    alt "-s"
+        EA->>EA: server = value
+    else "-sub"
+        EA->>EA: subject = value
+    else "-q"
+        EA->>EA: queue = value
+    else "-m"
+        alt message == null
+            EA->>EA: message = value
+        else
+            EA->>EA: message = message + " " + value
+        end
+    else "-con"
+        EA->>EA: consumer = value
+    else "-strm"
+        EA->>EA: stream = value
+    else "-mir"
+        EA->>EA: mirror = value
+    else "-pull"
+        EA->>EA: pullSize = Integer.parseInt(value)
+    else "-mcnt"
+        EA->>EA: msgCount = Integer.parseInt(value)
+    else "-msize"
+        EA->>EA: msgSize = Integer.parseInt(value)
+    else "-scnt"
+        EA->>EA: subCount = Integer.parseInt(value)
+    else "-dur"
+        EA->>EA: durable = value
+    else "-buk"
+        EA->>EA: bucket = value
+    else "-desc"
+        EA->>EA: description = value
+    else "-deliver"
+        EA->>EA: deliverSubject = value
+    else "-r"
+        alt headers == null
+            EA->>EA: headers = new Headers()
+        else
+            EA->>H: headers.add(hdr[0], hdr[1])
+        end
+    else default
+        EA->>EA: containedUnknown = true
+    end
+
+    Note over EA: End Switch Statement
+
+    Note over EA: End handleKeyedArg

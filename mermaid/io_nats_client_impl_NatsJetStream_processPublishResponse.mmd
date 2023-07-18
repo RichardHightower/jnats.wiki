@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for processPublishResponse method in class io.nats.client.impl.NatsJetStream
+    participant NatsJetStream
+    participant Message
+    participant PublishOptions
+    participant IOException
+    participant JetStreamApiException
+    participant PublishAck
+    alt resp is status message
+        NatsJetStream->Message: isStatusMessage()
+        Message-->IOException: throw IOException
+    else
+        NatsJetStream->PublishAck: new PublishAck(resp)
+        PublishAck->>ack.getStream(): getStream()
+        PublishAck->>options: options
+        PublishOptions->>options: getStream()
+        Note over NatsJetStream: pubStream = options.getStream()
+        Note over NatsJetStream: ackStream = ack.getStream()
+        alt pubStream is not equal to ackStream
+            NatsJetStream->IOException: throw IOException
+            IOException-->NatsJetStream: "Expected ack from stream " + pubStream + ", received from: " + ackStream
+        else
+            NatsJetStream->PublishAck: return ack
+        end
+    end

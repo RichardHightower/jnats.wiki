@@ -1,0 +1,11 @@
+sequenceDiagram
+    title UML Sequence Diagram for nextSequence() method
+
+    participant NUID as io.nats.client.NUID
+    participant Caller
+
+    Caller ->> NUID: nextSequence()
+    Note over NUID: Increment and capture\nseq += inc
+    Note over NUID: Check if seq >= maxSeq
+    NUID -->> Caller: Sequence copied into b[] array
+    Caller -->> NUID: Return String(b)

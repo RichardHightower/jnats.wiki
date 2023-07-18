@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram for endArray method
+
+    participant Client
+    participant JsonUtils
+
+    Client->>JsonUtils: call endArray(sb)
+    activate JsonUtils
+
+    JsonUtils->>JsonUtils: lastIndex = sb.length() - 1
+    JsonUtils-->>Client: lastIndex
+
+    JsonUtils->>JsonUtils: if (sb.charAt(lastIndex) == ',')
+    JsonUtils-->>Client: condition result (true/false)
+
+    loop Condition is true
+        JsonUtils->>JsonUtils: sb.setCharAt(lastIndex, ']')
+        JsonUtils-->>Client: updated sb
+    end
+
+    alt Condition is false
+        JsonUtils->>JsonUtils: sb.append("]")
+        JsonUtils-->>Client: updated sb
+    end
+
+    JsonUtils-->>Client: return sb
+    deactivate JsonUtils

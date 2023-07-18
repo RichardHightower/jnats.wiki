@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram - metaData() Method
+
+    participant io.nats.client.impl.NatsJetStreamMessage as M
+    participant NatsJetStreamMetaData as MD
+
+    M->>MD: metaData()
+
+    Note over M: Check if jsMetaData is null
+    
+    alt jsMetaData is null
+        M->>M: Create new NatsJetStreamMetaData
+        M->>MD: Pass M to constructor
+        MD->>M: Return created jsMetaData
+    else
+        M->>MD: Return existing jsMetaData
+    end
+
+    MD-->>M: Return jsMetaData

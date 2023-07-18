@@ -1,0 +1,32 @@
+sequenceDiagram
+    title UML Sequence Diagram - publishInternal
+
+    participant NatsConnection as NC
+    participant NatsMessage as NM
+    participant Connection as C
+    participant Status as S
+    participant Headers as H
+
+    NC->C: isClosed()
+    alt Connection is closed
+        C-->NC: throw IllegalStateException
+    else Connection is open
+        NC->C: blockPublishForDrain.get()
+        alt Connection is draining
+            C-->NC: throw IllegalStateException
+        else Connection is not draining
+            NC->H: checkIfNeedsHeaderSupport(headers)
+            NC->NM: create new NatsMessage
+            C->>S: this.status
+            alt Connection is reconnecting or disconnected
+                C-->NC: throw IllegalStateException
+            else Connection is connected or connecting
+                C->>C: writer.canQueueDuringReconnect(nm)
+                alt Can queue during reconnect
+                    C-->>NC: throw IllegalStateException
+                else Cannot queue during reconnect
+                    C-->>C: enqueue message
+                end
+            end
+        end
+    end

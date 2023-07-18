@@ -1,0 +1,35 @@
+---
+title: Package io.nats.client.utils
+---
+
+classDiagram
+    class CoverageServerPool{
+        
+    }
+
+    class CloseOnUpgradeAttempt{
+        
+    }
+
+    class RunProxy{
+        -Pattern REQUEST_LINE_PATTERN
+        -ServerSocket server
+        -InetSocketAddress hostPort
+        -ExecutorService executor
+    }
+
+    class ResourceUtils{
+        
+    }
+
+    class VersionCheck{
+        
+    }
+
+    ServerPool <|-- CoverageServerPool: implements
+    SocketDataPort <|-- CloseOnUpgradeAttempt: extends
+    Runnable <|-- RunProxy: implements
+    RunProxy "1" o-- "1" Pattern: has-a
+    RunProxy "1" o-- "1" ServerSocket: has-a
+    RunProxy "1" o-- "1" InetSocketAddress: has-a
+    RunProxy "1" o-- "1" ExecutorService: has-a

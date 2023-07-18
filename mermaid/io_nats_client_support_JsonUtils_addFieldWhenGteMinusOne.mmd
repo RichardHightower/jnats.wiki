@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram - addFieldWhenGteMinusOne
+
+    participant JsonUtils as JU
+    participant StringBuilder as SB
+    participant Long as L
+
+    JU->>SB: addFieldWhenGteMinusOne(sb, fname, value)
+    Note right of JU: Check if value >= -1
+    SB->>L: value
+    Note right of SB: Check if value != null
+    alt value != null
+        L-->>SB: true
+        L->>SB: value >= -1
+        Note right of SB: Append field to sb
+        SB-->>JU: sb
+    else value == null
+        L-->>SB: false
+    end
+
+    Note over JU: Return updated sb

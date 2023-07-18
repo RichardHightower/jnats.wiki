@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant NUID
+
+    NUID->NUID: Increment and capture seq
+    NUID->NUID: Check if seq >= maxSeq
+    alt seq >= maxSeq
+        NUID->NUID: Randomize prefix
+        NUID->NUID: Reset seq
+    end
+    NUID->NUID: Copy prefix
+    NUID->NUID: Copy seq into array
+    NUID->NUID: Convert array to string
+    NUID-->NUID: Return string

@@ -1,0 +1,17 @@
+sequenceDiagram
+    title Sequence Diagram for nextLong method in class io.nats.client.support.RandomUtils
+
+    participant rng as Random
+    participant io.nats.client.support.RandomUtils as RandomUtils
+
+    rng->>RandomUtils: nextLong(rng, maxValue)
+
+    loop Repeat until condition is satisfied
+        rng->>RandomUtils: rng.nextLong()
+        RandomUtils->>RandomUtils: (<<1) >>> 1
+        RandomUtils->>RandomUtils: bits = rng.nextLong() << 1
+        RandomUtils->>RandomUtils: val = bits % maxValue
+        RandomUtils-->>RandomUtils: bits - val + (maxValue - 1) < 0L ?
+    end
+
+    RandomUtils-->>rng: Return val

@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram - resourceAsString method in io.nats.client.utils.ResourceUtils
+
+    participant ResourceUtils
+    participant ClassLoader
+    participant File
+    participant Files
+    participant StandardCharsets
+    participant RuntimeException
+    
+    ResourceUtils->ClassLoader: getClassLoader()
+    ClassLoader->File: getResource(fileName)
+    File->Files: readAllBytes(file.toPath())
+    Files->StandardCharsets: UTF_8
+    StandardCharsets-->Files: UTF_8
+    Files-->File: byte array
+    File-->ResourceUtils: byte array
+    ResourceUtils->RuntimeException: throw new RuntimeException(e)

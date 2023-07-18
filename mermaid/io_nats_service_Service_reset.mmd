@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram - reset() Method for Class io.nats.service.Service
+
+    participant Service
+
+    Service->Service: started = DateTimeUtils.gmtNow()
+
+    loop for each EndpointContext c in discoveryContexts
+        Service->c: c.reset()
+    end
+
+    loop for each EndpointContext c in serviceContexts.values()
+        Service->c: c.reset()
+    end

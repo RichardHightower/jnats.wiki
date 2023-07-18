@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram - minRate Method
+
+    participant SampleGroup as S
+    participant ArrayList as A
+
+    Note right of S: A sample group object
+
+    S->>A: isEmpty();
+    alt Empty Array
+        A-->>S: true
+        S->>S: return 0L;
+    else Non-empty Array
+        A-->>S: false
+        S->>A: get(0).rate();
+        Note over S, A: Get the rate of the first sample
+        loop Iterate over samples
+            S->>A: s.rate();
+            Note over S, A: Get the rate of current sample
+            S->>S: Math.min(min, s.rate());
+            Note over S: Update 'min' if necessary
+        end
+        S->>S: return min;
+    end

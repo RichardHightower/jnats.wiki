@@ -1,0 +1,11 @@
+sequenceDiagram
+    title UML Sequence Diagram: validateNumberOfReplicas Method
+
+    participant Validator as io.nats.client.support.Validator
+    participant IllegalArgumentException
+
+    Validator->>IllegalArgumentException: throw IllegalArgumentException
+    Note right of Validator: replicas < 1 || replicas > 5
+    IllegalArgumentException-->>Validator: Exception
+    
+    Validator->>Validator: return replicas

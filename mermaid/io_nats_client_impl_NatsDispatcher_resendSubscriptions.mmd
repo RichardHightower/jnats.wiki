@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram for resendSubscriptions method
+
+    participant NatsDispatcher as ND
+    participant Map as M
+    participant Connection as C
+    participant Subscription as S
+
+    ND->M: subscriptionsUsingDefaultHandler.forEach((id,sub) -> {}) loop
+        M->M: Retrieve id and sub
+        M->S: sub.getSID()
+        M->S: sub.getSubject()
+        M->S: sub.getQueueName()
+        S->C: sendSubscriptionMessage(SID, Subject, QueueName, true)
+    ND->M: end loop
+
+    ND->M: subscriptionsWithHandlers.forEach((sid, sub) -> {}) loop
+        M->M: Retrieve sid and sub
+        M->S: sub.getSID()
+        M->S: sub.getSubject()
+        M->S: sub.getQueueName()
+        S->C: sendSubscriptionMessage(SID, Subject, QueueName, true)
+    ND->M: end loop

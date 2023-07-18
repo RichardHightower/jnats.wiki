@@ -1,0 +1,29 @@
+sequenceDiagram
+    title Sequence Diagram for addRequestReplyTests method
+
+    participant Client as C
+    participant AutoBenchmark as AB
+    participant AutoBenchmarkConstructor as ABC
+
+    Note over C: Request reply tests
+
+    C->>AB: Call addRequestReplyTests method
+    AB->>ABC: Call AutoBenchmarkConstructor.construct method
+
+    Note over C: Iterate over sizes
+
+    loop for each size
+        AB->>ABC: Get size
+        ABC-->>AB: Send size
+
+        Note over C: Check size limit
+        alt size <= maxSize
+            AB->>AB: Add benchmark to tests list
+            AB->>AB: Calculate message divide
+            AB->>AB: Divide base messages by divide
+        else
+            AB->>AB: Break loop
+        end
+    end
+
+    C-->>AB: Return tests list

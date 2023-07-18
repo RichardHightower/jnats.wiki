@@ -1,0 +1,72 @@
+sequenceDiagram
+    title UML Sequence Diagram - readArgs(io.nats.examples.autobench.NatsAutoBench)
+    participant Command Line Arguments
+    participant Arguments Object
+    Command Line Arguments->>Arguments Object: readArgs(args)
+    alt Check if arguments length > 0
+        Command Line Arguments->>Arguments Object: a = new Arguments()
+        loop Iterate through the arguments
+            Command Line Arguments->>Arguments Object: switch(args[x])
+            alt case "conscrypt"
+                Command Line Arguments->>Arguments Object: a.conscrypt = true
+            else case "large"
+                Command Line Arguments->>Arguments Object: a.baseMsgs = 500_000
+                Command Line Arguments->>Arguments Object: a.latencyMsgs = 25_000
+            else case "med"
+                Command Line Arguments->>Arguments Object: a.baseMsgs = 50_000
+                Command Line Arguments->>Arguments Object: a.latencyMsgs = 2_500
+            else case "small"
+                Command Line Arguments->>Arguments Object: a.baseMsgs = 5_000
+                Command Line Arguments->>Arguments Object: a.latencyMsgs = 250
+                Command Line Arguments->>Arguments Object: a.maxSize = 1024
+            else case "tiny"
+                Command Line Arguments->>Arguments Object: a.baseMsgs = 1_000
+                Command Line Arguments->>Arguments Object: a.latencyMsgs = 50
+                Command Line Arguments->>Arguments Object: a.maxSize = 1024
+            else case "nano"
+                Command Line Arguments->>Arguments Object: a.baseMsgs = 10
+                Command Line Arguments->>Arguments Object: a.latencyMsgs = 5
+                Command Line Arguments->>Arguments Object: a.maxSize = 512
+            else case "pubonly"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.pubOnly = true
+            else case "pubonlywithheaders"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.PubOnlyWithHeaders = true
+            else case "pubsub"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.pubSub = true
+            else case "pubdispatch"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.pubDispatch = true
+            else case "reqreply"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.reqReply = true
+            else case "latency"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.latency = true
+            else case "jspubsync"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.jsPubSync = true
+            else case "jspubasync"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.jsPubAsync = true
+            else case "jssub"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.jsSub = true
+            else case "jspubrounds"
+                Command Line Arguments->>Arguments Object: a.allTests = false
+                Command Line Arguments->>Arguments Object: a.jsPubRounds = true
+            else case "jsfile"
+                Command Line Arguments->>Arguments Object: a.jsFile = true
+            else case "-lcsv"
+                Command Line Arguments->>Arguments Object: a.lcsv = args[++x]
+            else case "help"
+                Command Line Arguments->>System.err: println(usageString)
+                Command Line Arguments->>System: exit(-1)
+            else
+                Command Line Arguments->>Arguments Object: a.server = args[x]
+            end
+        end
+    end
+    Command Line Arguments->>Arguments Object: return a

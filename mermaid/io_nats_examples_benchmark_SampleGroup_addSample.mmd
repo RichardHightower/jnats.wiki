@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram for addSample method
+
+    participant SampleGroup as sg
+    participant Sample as stat
+
+    sg->>sg: addSample(stat)
+    
+    alt samples is empty
+        sg->>sg: samples.add(stat)
+        sg->>sg: start = stat.start
+        sg->>sg: end = stat.end
+    else
+        sg->>sg: samples.add(stat)
+        sg->>sg: ioBytes += stat.ioBytes
+        sg->>sg: jobMsgCnt += stat.jobMsgCnt
+        sg->>sg: msgCnt += stat.msgCnt
+        sg->>sg: msgBytes += stat.msgBytes
+        sg->>sg: start = Math.min(start, stat.start)
+        sg->>sg: end = Math.max(end, stat.end)
+    end

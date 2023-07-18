@@ -1,0 +1,32 @@
+sequenceDiagram
+    title UML Sequence Diagram - grabNextMessageLineElement
+
+    participant Client
+    participant NatsConnectionReader
+
+    Client->>NatsConnectionReader: grabNextMessageLineElement(max)
+
+    Note right of NatsConnectionReader: Check if msgLinePosition >= max
+    
+    NatsConnectionReader-->>Client: null
+
+    Note right of NatsConnectionReader: Set start = msgLinePosition
+    
+    loop While msgLinePosition < max
+
+        Note over NatsConnectionReader: Retrieve character c\nfrom msgLineChars at msgLinePosition
+
+        Note right of NatsConnectionReader: Increment msgLinePosition by 1
+        
+        alt If c is SP or TAB
+            Note right of NatsConnectionReader: Return substring from start to msgLinePosition - 1
+            NatsConnectionReader-->>Client: substring
+        else If c is not SP or TAB
+            Note right of NatsConnectionReader: Continue loop
+            NatsConnectionReader->>NatsConnectionReader: Continue loop iteration
+        end
+    end
+    
+    Note right of NatsConnectionReader: Return substring from start to msgLinePosition
+    
+    NatsConnectionReader-->>Client: substring

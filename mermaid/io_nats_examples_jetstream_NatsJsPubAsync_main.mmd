@@ -1,0 +1,44 @@
+sequenceDiagram
+    title NatsJsPubAsync.main()
+
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant js as JetStream
+    participant utils as NatsJsUtils
+    participant futures as List<CompletableFuture<PublishAck>>
+
+    exArgs->>nc: build( "Publish Async", args, usageString )
+    nc->>System: printf( "Publishing to %s%s", exArgs.subject, hdrNote )
+    Note right of utils: createExampleOptions(exArgs.server)
+    nc->>Nats: connect( createExampleOptions(exArgs.server) )
+
+    Note right of nc: hangs off the original connection
+    nc->>js: jetStream()
+
+    Note right of utils: createStreamOrUpdateSubjects(nc, exArgs.stream, exArgs.subject)
+    utils->>nc: createStreamOrUpdateSubjects(nc, exArgs.stream, exArgs.subject)
+
+    exArgs->>futures: addAll(futures)
+
+    loop for each message
+        exArgs-->>msg: create NatsMessage
+
+        Note over exArgs, nc, js, msg: publishAsync(msg)
+        js->>futures: publishAsync(msg)
+    end
+
+    loop until futures is empty
+        futures->>f: remove(0)
+        alt if f is done
+            f->>pa: get()
+            f->>System: printf( "Publish Succeeded on subject %s, stream %s, seqno %d", exArgs.subject, pa.getStream(), pa.getSeqno() )
+        else
+            Note over futures: re queue and try again
+            futures->>f: add(f)
+        end
+    end
+
+    Note right of nc: close connection
+    nc->>Nats: close()
+    Note right of System: printStackTrace()
+    System->>null: printf( "Publish Succeeded on subject %s, stream %s, seqno %d", exArgs.subject, pa.getStream(), pa.getSeqno() )

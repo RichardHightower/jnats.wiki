@@ -1,0 +1,31 @@
+sequenceDiagram
+    title UML Sequence Diagram for extractId Method
+
+    participant NatsJsUtils as NatsJsUtils
+    participant data as byte[]
+
+    NatsJsUtils->data: Loop start
+
+    loop For loop
+        Note over NatsJsUtils: Initialize variables\nat1 = -1\nat2 = -1
+        NatsJsUtils->data: Iterate over data
+
+        Note over NatsJsUtils: Check for '#' character
+        Note over NatsJsUtils: Check if at1 is -1
+
+        alt Condition met
+            NatsJsUtils->data: Set at1 = x
+        else Condition not met
+            NatsJsUtils->data: Set at2 = x\nBreak loop
+        end
+        
+        NatsJsUtils->data: Continue loop
+    end
+
+    Note over NatsJsUtils: Check if at1 and at2 are valid
+
+    alt Condition met
+        Note over NatsJsUtils: Return -1
+    else Condition not met
+        Note over NatsJsUtils: Extract substring from data\nParse substring to long\nReturn parsed long
+    end

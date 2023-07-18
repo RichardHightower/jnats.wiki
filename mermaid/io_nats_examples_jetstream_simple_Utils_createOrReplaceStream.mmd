@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML sequence diagram for createOrReplaceStream method
+
+    participant jsm as io.nats.examples.jetstream.simple.Utils;
+    participant StreamConfiguration;
+    participant System;
+
+    jsm->>jsm: deleteStream(stream);
+    Note over jsm: in case the stream was here before\nwe want a completely new one
+
+    alt Stream deletion successful
+        jsm-->>System: Success
+    else Stream deletion failed
+        jsm-->>System: Exception
+        System->>System: Print "Ignore exception"
+    end
+
+    jsm->>jsm: addStream(StreamConfiguration);
+    Note over jsm: Add a new stream using\nStreamConfiguration
+
+    alt Stream addition successful
+        jsm-->>System: Success
+    else Stream addition failed
+        jsm-->>System: Exception
+        System->>System: Print "Fatal error, cannot create stream."
+        System->>System: Exit with -1
+    end

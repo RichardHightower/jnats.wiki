@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram: normalize method (io.nats.client.support.JsonUtils)
+
+    participant JsonUtils as io.nats.client.support.JsonUtils
+    participant String as s
+    participant Character as c
+
+    JsonUtils->s: normalize(s)
+    Note right of JsonUtils: Converts string to normalized form
+
+    s->c: charAt(0)
+    Note left of s: Gets the first character of the string
+
+    c->c: toUpperCase()
+    Note right of c: Converts the first character to uppercase
+
+    s->c: substring(1)
+    Note left of s: Gets the substring starting from index 1
+
+    s->c: toLowerCase()
+    Note left of s: Converts the remaining substring to lowercase
+
+    c->s: Concatenation
+    Note right of c: Concatenates the uppercase character with the lowercase substring
+
+    s->JsonUtils: Return normalized string

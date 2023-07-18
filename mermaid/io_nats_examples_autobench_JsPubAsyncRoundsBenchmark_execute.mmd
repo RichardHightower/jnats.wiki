@@ -1,0 +1,61 @@
+sequenceDiagram
+    title execute method for class io.nats.examples.autobench.JsPubAsyncRoundsBenchmark
+
+    participant connectOptions
+    participant nc
+    participant sc
+    participant jsm
+    participant js
+    participant futures
+    participant l
+    participant notDone
+    participant ex1
+    participant ex2
+
+    connectOptions->nc: Nats.connect(connectOptions)
+    nc->jsm: nc.jetStreamManagement()
+    sc->jsm: jsm.addStream(sc)
+    nc->js: nc.jetStream()
+    nc->jsm: jsm.deleteStream(stream)
+    nc->nc: nc.close()
+
+    nc-->sc: return
+    nc-->js: return
+    sc-->jsm: return
+    jsm-->nc: return
+    js-->nc: return
+    futures->js: js.publishAsync(subject, payload)
+    l->futures: futures.add(js.publishAsync(subject, payload))
+    l-->futures: return
+    futures->notDone: if !f.isDone()
+    futures-->notDone: return
+    notDone->futures: futures = notDone
+    notDone-->futures: return
+    
+    connectOptions->nc: IOException | JetStreamApiException
+    nc->jsm: IOException | JetStreamApiException
+    sc->jsm: IOException | JetStreamApiException
+    nc->js: IOException | JetStreamApiException
+    jsm->ex1: IOException | JetStreamApiException
+    nc->nc: IOException | JetStreamApiException
+    nc->ex1: IOException | JetStreamApiException
+
+    sc->l: IOException | JetStreamApiException
+    l->ex1: IOException | JetStreamApiException
+
+    notDone->futures: IOException | JetStreamApiException
+    futures-->l: IOException | JetStreamApiException
+
+    js-->notDone: IOException | JetStreamApiException
+    notDone-->futures: IOException | JetStreamApiException
+
+    js-->futures: IOException | JetStreamApiException
+    futures-->l: IOException | JetStreamApiException
+
+    futures->notDone: IOException | JetStreamApiException
+    notDone-->ex2: IOException | JetStreamApiException
+
+    nc-->ex2: IOException | JetStreamApiException
+
+    ex1-->nc: return
+    ex2-->nc: return

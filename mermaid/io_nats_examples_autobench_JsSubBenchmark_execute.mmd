@@ -1,0 +1,30 @@
+sequenceDiagram
+    title io.nats.examples.autobench.JsSubBenchmark.execute()
+    participant A as JsSubBenchmark
+    participant B as Nats
+    participant C as JetStream
+    participant D as Connection
+    participant E as JetStreamSubscription
+
+    A->>B: connect(connectOptions)
+    B->>D: Nats.connect(connectOptions)
+    D->>C: Nats.connect(connectOptions).jetStream()
+    C->>B: nc.jetStream()
+    B->>E: js.subscribe(subject, pso)
+    loop i < getMessageCount()
+        A->>E: jsSub.nextMessage(Duration.ofSeconds(1))
+        E->>A: message
+        A->>A: i++
+    end
+    A->>B: defaultFlush(nc)
+    A->>A: endTiming()
+    alt
+        A->>B: nc.jetStreamManagement().deleteStream(getStream(getMessageCount(), getMessageSize()))
+    else
+        A->>B: nc.close()
+    end
+    alt
+        A->>B: setException(ex)
+    else
+        A->>B: setException(ex)
+    end

@@ -1,0 +1,37 @@
+sequenceDiagram
+    title UML Sequence Diagram - createExampleOptions
+
+    participant ExampleUtils as eu
+    participant Options as o
+    participant ErrorListener as el
+    participant ConnectionListener as cl
+    participant AuthHandler as ah
+
+    eu->>o: createExampleOptions(server, allowReconnect, el, cl)
+    alt el == null
+        o->>el: new ErrorListener() {}
+    else
+        o-->>el: el
+    end
+    o-->>o: builder = Options.Builder()
+    o->>o: server(server)
+    o->>o: connectionTimeout(Duration.ofSeconds(5))
+    o->>o: pingInterval(Duration.ofSeconds(10))
+    o->>o: reconnectWait(Duration.ofSeconds(1))
+    o->>o: connectionListener(cl)
+    o->>o: errorListener(el)
+    alt !allowReconnect
+        o-->>o: builder = noReconnect()
+    else
+        o-->>o: builder = maxReconnects(-1)
+    end
+    alt System.getenv("NATS_NKEY") != null && System.getenv("NATS_NKEY") != ""
+        o->>ah: new ExampleAuthHandler(System.getenv("NATS_NKEY"))
+        alt catch Exception e
+            o->>RuntimeException: throw new RuntimeException(e)
+        end
+    else System.getenv("NATS_CREDS") != null && System.getenv("NATS_CREDS") != ""
+        o->>Nats: credentials(System.getenv("NATS_CREDS"))
+        o-->>o: authHandler
+    end
+    o-->>o: return builder.build()

@@ -1,0 +1,39 @@
+sequenceDiagram
+    title ConnectTime.main() Sequence Diagram
+
+    participant main as io.nats.examples.ConnectTime
+    participant ExampleUtils
+    participant Options as io.nats.client.Options
+    participant Nats as io.nats.client.Nats
+    participant Connection as io.nats.client.Connection
+
+    Note right of main: Timing connect time to server
+
+    main->>ExampleUtils: getServer(args)
+    Note left of ExampleUtils: server = "example.server"
+
+    main->>main: System.out.println()
+    main->>main: System.out.printf("Timing connect time to %s.\\n", server)
+    main->>main: System.out.println()
+
+    main->>Options: createOptions(server)
+    Note right of Options: options = new Options(server)
+
+    main->>Nats: Nats.connect(options)
+    Note right of Nats: nc = new Connection(options)
+
+    main->>main: start = System.nanoTime()
+
+    Nats->>main: nc = new Connection(options)
+
+    main->>main: end = System.nanoTime()
+
+    main->>main: seconds = (end - start) / 1_000_000_000.0
+
+    main->>main: System.out.printf("Connect time to %s was %.3f seconds\\n", server, seconds)
+
+    main->>nc: nc.close()
+
+    alt Exception occurred
+        main->>main: exp.printStackTrace()
+    end

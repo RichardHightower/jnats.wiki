@@ -1,0 +1,36 @@
+sequenceDiagram
+    title Sequence Diagram for StabilityPub.main()
+
+    participant StabilityPub
+    participant Options
+    participant Nats
+    participant Connection
+    participant Instant
+    participant byte[]
+    participant System
+    participant Thread
+    participant Duration
+    participant Utils
+    participant NumberFormat
+    participant Runtime
+
+    StabilityPub->Options: Create options with server\nand disable reconnect
+    StabilityPub->Nats: Connect using options
+    StabilityPub->System: Get current time (start)
+    StabilityPub->byte[]: Create payload with msgSize
+    StabilityPub->System: Print running message
+    StabilityPub->Connection: Publish payload to subject
+    StabilityPub->byte[]: Add msgSize to payloadCount
+    StabilityPub->System: Add 1 to messageCount
+    StabilityPub->Connection: Flush with 30 seconds duration
+    StabilityPub->Thread: Sleep for 100 milliseconds
+    StabilityPub->System: Get current time (finish)
+    StabilityPub->System: Print running time
+    StabilityPub->System: Print message count
+    StabilityPub->System: Print payload bytes
+    StabilityPub->System: Print memory usage
+
+    StabilityPub->Connection: Loop back to publishing
+
+    StabilityPub-->Exception: Catch and print exception
+    StabilityPub->System: Exit with code -1

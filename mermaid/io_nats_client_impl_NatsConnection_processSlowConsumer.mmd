@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram - processSlowConsumer Method
+
+    participant NatsConnection as NatsConn
+    participant Consumer as Cons
+    participant CallbackRunner as CallbackRun
+    participant ErrorListener as ErrorList
+    participant Statistics as Stats
+      
+    NatsConn->>CallbackRun: execute()
+
+    alt !isShutdown()
+        CallbackRun-->>NatsConn: execute()
+        Note right of NatsConn: Execute slowConsumerDetected()
+        
+        NatsConn->>ErrorList: slowConsumerDetected()
+        ErrorList->>Stats: incrementExceptionCount()
+        
+    else isShutdown()
+        CallbackRun->>Cons: RejectedExecutionException
+        Note over Cons: Timing with shutdown
+        
+    end

@@ -1,0 +1,14 @@
+sequenceDiagram
+    title Sequence diagram for toJson method
+    participant io.nats.client.PurgeOptions
+    participant StringBuilder
+    participant JsonUtils
+    
+    io.nats.client.PurgeOptions->StringBuilder: beginJson()
+    loop Loop example
+        io.nats.client.PurgeOptions->JsonUtils: addField(FILTER, subject)
+        io.nats.client.PurgeOptions->JsonUtils: addField(SEQ, seq)
+        io.nats.client.PurgeOptions->JsonUtils: addField(KEEP, keep)
+    end
+    io.nats.client.PurgeOptions->StringBuilder: endJson(sb)
+    StringBuilder-->io.nats.client.PurgeOptions: toString()

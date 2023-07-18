@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram for update method of io.nats.client.impl.NatsKeyValue
+
+    participant Client as C
+    participant Method as M
+    participant _write as W
+    participant Headers as H
+
+    Note over C: Call update method
+    Note over C: Validate non-wildcard key required
+    C->>M: Call update method
+
+    Note over M: Create Headers object with expected revision
+    M->>H: Create Headers object
+    H-->>M: Return Headers object
+
+    Note over M: Call _write method with key, value, and headers
+    M->>W: Call _write method
+    W-->>M: Return response
+
+    M-->>C: Return sequence number

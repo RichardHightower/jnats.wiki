@@ -1,0 +1,50 @@
+sequenceDiagram
+    title UML Sequence Diagram for tryToConnect method
+    
+    participant NatsConnection as NC
+    participant Reconnect
+    participant Connect
+    participant CompletableFuture
+    participant DatagramReader
+    participant DatagramWriter
+    participant DataPort
+    participant NatsUri
+    participant Timer
+    participant Future
+    
+    Note right of NC: A note
+    
+    NC->>NC: currentServer = null
+    
+    NC->>NC: Duration connectTimeout = options.getConnectionTimeout()
+    Note right of NC: trace = options.isTraceConnection()
+    NC->>NC: long end = now + connectTimeout.toNanos()
+    
+    NC->>NC: statusLock.lock()
+    NC-->>NC: statusChanged.signalAll()
+    NC->>Connect: connecting = true
+    
+    Connect-->>Future: submit(connectTask)
+    Note right of Connect: Callable<Object> connectTask
+    
+    Connect-->>NC: reader.start(this.dataPortFuture)
+    Connect-->>NC: writer.start(this.dataPortFuture)
+    
+    NC->>NC: sendConnect(resolved)
+    
+    NC->>Future: get(timeoutNanos, TimeUnit.NANOSECONDS)
+    
+    NC->>NC: reader.start(this.dataPortFuture)
+    NC->>NC: writer.start(this.dataPortFuture)
+    
+    NC->>NC: sendConnect(resolved)
+    NC->>Future: sendPing()
+    Future-->>NC: pongFuture.get(timeoutNanos, TimeUnit.NANOSECONDS)
+    NC->>NC: if (this.timer == null)
+    
+    Timer-->>NC: schedule(new TimerTask() {..})
+    Timer-->>NC: schedule(new TimerTask() {..})
+    
+    NC->>NC: statusLock.lock()
+    NC-->>NC: updateStatus(Status.CONNECTED)
+    NC-->>NC: statusChanged.signalAll()

@@ -1,0 +1,29 @@
+sequenceDiagram
+    title PubBenchmark.execute() Method
+    participant PubBenchmark
+    participant Options
+    participant byte[]
+    participant String
+    participant Connection
+    participant Nats
+    Note over PubBenchmark: createPayload()
+    PubBenchmark->byte[]: createPayload()
+    Note over PubBenchmark: getSubject()
+    PubBenchmark->String: getSubject()
+    Note over PubBenchmark: Nats.connect(connectOptions)
+    PubBenchmark->Options: connectOptions
+    PubBenchmark->Connection: nc
+    Note over PubBenchmark:startTiming()
+    PubBenchmark->int: i
+    loop Message Count
+        Note over PubBenchmark: nc.publish(subject, payload)
+        PubBenchmark-->Connection: nc.publish()
+        Note over PubBenchmark: defaultFlush(nc)
+        PubBenchmark-->Connection: defaultFlush(nc)
+    end
+    Note over PubBenchmark:endTiming()
+    PubBenchmark-->Connection: this.endTiming()
+    Note over PubBenchmark: nc.close()
+    PubBenchmark-->Connection: nc.close()
+    Note over PubBenchmark: this.setException()
+    PubBenchmark-->IOException: this.setException()

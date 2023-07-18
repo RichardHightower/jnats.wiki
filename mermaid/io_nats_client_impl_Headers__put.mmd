@@ -1,0 +1,24 @@
+sequenceDiagram
+    title Headers::_put Sequence Diagram
+
+    participant Headers as H
+    participant Checker as C
+    participant HashMap as HM
+
+    Note over H: Method called: _put(key, values)
+
+    H->H: Check if key is null or empty
+    alt Key is null or empty
+        H->H: Throw IllegalArgumentException
+    else Key is not null or empty
+        H->C: Call Checker constructor(key, values)
+        H->C: Call Checker.hasValues()
+        alt Collection has values
+            H->H: Update dataLength
+            H->HM: Put values into valuesMap
+            H->HM: Put key and length into lengthMap
+            H->H: Set serialized to null
+        end
+    end
+
+    Note right of H: End of method

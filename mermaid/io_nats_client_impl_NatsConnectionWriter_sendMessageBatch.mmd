@@ -1,0 +1,36 @@
+sequenceDiagram
+    title sendMessageBatch Method
+
+    participant NatsConnectionWriter as NCW
+    participant io.nats.client.impl.NatsConnection as NC
+    participant NatsMessage as NM
+    participant DataPort as DP
+    participant NatsStatistics as NS
+    
+    Note over NCW: A batch of messages is sent
+    
+    NCW->>NM: Call sendMessageBatch method
+    NM->>DP: Write message to data port
+    DP-->>NS: Register write
+    
+    Opt resize buffer
+    NM-->>NCW: Message size > send buffer length
+    NCW->>DP: Write buffer to data port
+    DP-->>NS: Register write
+    end
+    
+    NM-->>NCW: Copy message to send buffer
+    NM-->>NCW: Append CR and LF to send buffer
+    
+    Opt not protocol message
+    NM-->>NCW: Copy headers to send buffer
+    NM-->>NCW: Copy data to send buffer
+    NM-->>NCW: Append CR and LF to send buffer
+    end
+    
+    NM-->>NS: Increment outgoing messages
+    NM-->>NS: Increment outgoing message bytes
+    NM-->NM: Move to next message
+    
+    DP->>NCW: Write buffer to data port
+    DP-->>NS: Register write

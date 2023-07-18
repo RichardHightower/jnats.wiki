@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for method in class io.nats.client.support.HttpRequest
+    participant Client
+    participant HttpRequest
+    participant IllegalArgumentException
+    participant String
+    
+    Client->>HttpRequest: method(String method)
+    HttpRequest-->>IllegalArgumentException: null == method?
+    alt method is null
+        IllegalArgumentException->>Client: HttpRequest method must be non-null
+        note right of HttpRequest: Throw exception\nand stop method execution
+    else
+        HttpRequest-->>String: method.trim().toUpperCase()
+        String-->>HttpRequest: trimmed and uppercase method value
+        HttpRequest-->>Client: return this
+    end

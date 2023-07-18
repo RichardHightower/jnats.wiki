@@ -1,0 +1,62 @@
+sequenceDiagram
+    title UML Sequence Diagram - main method for class io.nats.examples.jetstream.simple.QueueExample
+
+    participant A as Main
+    participant Options
+    participant Connection
+    participant JetStream
+    participant StreamContext
+    participant ConsumerConfiguration
+    participant CountDownLatch
+    participant ConsumerHolder
+    participant HandlerConsumerHolder
+    participant IterableConsumerHolder
+
+    Note over A: Create options\nand connect to\nNATS server
+    A->Options: Options.builder().server(SERVER).build()
+    A->Connection: Nats.connect(options)
+
+    Note right of A: Create JetStream\nand stream context
+    A->JetStream: nc.jetStream()
+    A->StreamContext: nc.streamContext(STREAM)
+
+    Note over A: Create or update\nconsumer for the stream
+    StreamContext->ConsumerConfiguration: ConsumerConfiguration.builder().durable(CONSUMER_NAME).build()
+    StreamContext->StreamContext: createOrUpdateConsumer(configuration)
+
+    loop Publish messages
+        Note over A: Publish messages for\nqueue consumers to read\n(MESSAGE_COUNT times)
+        loop x from 1 to MESSAGE_COUNT
+            A->JetStream: js.publish(SUBJECT, ("message-" + x).getBytes())
+        end
+    end
+
+    Note over A: Calculate read count
+    A->A: readCount = MESSAGE_COUNT / CONSUMER_COUNT
+    A->A: System.out.println("Each of the " + MESSAGE_COUNT + " queue subscriptions will read about " + readCount + " messages.")
+
+    Note over A: Create ConsumerHolder list\nand add ConsumerHolder objects
+    loop id from 1 to CONSUMER_COUNT
+        alt id % 2 == 0
+            A->HandlerConsumerHolder: holders.add(new HandlerConsumerHolder(id, streamContext, latch))
+        else
+            A->IterableConsumerHolder: holders.add(new IterableConsumerHolder(id, streamContext, latch))
+        end
+    end
+
+    Note over A: Wait for all\nmessages to be received
+    A->CountDownLatch: latch.await(20, TimeUnit.SECONDS)
+
+    Note over A: Report results
+    loop for each holder in holders
+        A->ConsumerHolder: holder.stop()
+        A->ConsumerHolder: holder.report()
+    end
+
+    Note over A: Delete the stream
+    A->StreamManagement: nc.jetStreamManagement().deleteStream(STREAM)
+
+    Note over A: Exception handling
+    alt IOException or InterruptedException or JetStreamApiException
+        A->A: Handle IOException, InterruptedException, JetStreamApiException
+    end

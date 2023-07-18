@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram - poisonTheQueue
+    participant io.nats.client.impl.MessageQueue
+    participant Queue
+    participant IllegalStateException
+    participant Throwable
+
+    io.nats.client.impl.MessageQueue->>Queue: add(poisonPill)
+    Note right of io.nats.client.impl.MessageQueue: Queue is full?
+    Queue-->>IllegalStateException: IllegalStateException
+    IllegalStateException-->Throwable: handle exception
+    Throwable-->>Queue: resume

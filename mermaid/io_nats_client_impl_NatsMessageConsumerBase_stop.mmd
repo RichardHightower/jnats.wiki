@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for stop method in class io.nats.client.impl.NatsMessageConsumerBase
+    participant NatsMessageConsumerBase
+    participant subLock
+    participant sub
+
+    NatsMessageConsumerBase->subLock: synchronize
+    alt Check if stopped
+        NatsMessageConsumerBase->sub: sub.getNatsDispatcher()
+        alt If sub.getNatsDispatcher() is not null
+            NatsMessageConsumerBase->sub.getDispatcher(): sub.getDispatcher().drain(Duration.ofMillis(timeout))
+        else
+            NatsMessageConsumerBase->sub: sub.drain(Duration.ofMillis(timeout))
+        end
+    end
+    NatsMessageConsumerBase->subLock: finally block
+    NatsMessageConsumerBase->subLock: stopped = true
+    Note left of NatsMessageConsumerBase: Method executed successfully

@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram - enlargeBuffer method
+    
+    participant NatsConnection as NatsConn
+    participant ByteBuffer as Buffer
+    participant Math
+    
+    NatsConn -> Buffer: enlargeBuffer(buffer, atLeast)
+    Buffer -> Math: current = buffer.capacity()
+    Math -> Math: newSize = Math.max(current * 2, atLeast)
+    Math -> NatsConn: newBuffer = ByteBuffer.allocate(newSize)
+    Buffer -> Buffer: buffer.flip()
+    NatsConn -> Buffer: newBuffer.put(buffer)
+    NatsConn -->> Buffer: return newBuffer

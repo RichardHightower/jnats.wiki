@@ -1,0 +1,15 @@
+sequenceDiagram
+    title Sequence diagram for validateWildcardKvKey method
+
+    participant io.nats.client.support.Validator
+    participant _validate
+    participant IllegalArgumentException
+
+    io.nats.client.support.Validator->>IllegalArgumentException: throw exception if not wildcard key
+    io.nats.client.support.Validator-->>IllegalArgumentException: handle exception
+
+    io.nats.client.support.Validator->>_validate: call _validate method
+    _validate->>IllegalArgumentException: handle exception
+    IllegalArgumentException-->>_validate: handle exception
+
+    _validate->>io.nats.client.support.Validator: return validated key

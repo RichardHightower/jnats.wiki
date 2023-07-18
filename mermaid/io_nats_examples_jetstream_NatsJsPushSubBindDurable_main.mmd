@@ -1,0 +1,80 @@
+sequenceDiagram
+    participant Main
+    participant NatsJsPushSubBindDurable
+    participant ExampleArgs
+    participant Connection
+    participant Nats
+    participant ConsumerConfiguration
+    participant JetStream
+    participant PushSubscribeOptions
+    participant JetStreamSubscription
+    participant Message
+
+    Main->ExampleArgs: build(args, usageString)
+    ExampleArgs-->Main: exArgs
+
+    Main->Nats: connect(ExampleUtils.createExampleOptions(exArgs.server, true))
+    Nats-->Main: nc
+
+    Main->>NatsJsPushSubBindDurable: exitIfStreamNotExists(nc, exArgs.stream)
+    NatsJsPushSubBindDurable-->Main: void
+
+    Main->>ConsumerConfiguration: build(durable, deliverSubject)
+    ConsumerConfiguration-->Main: cc
+
+    Main->>NatsJsPushSubBindDurable: nc.jetStreamManagement.addOrUpdateConsumer(exArgs.stream, cc)
+    NatsJsPushSubBindDurable-->Main: void
+
+    Main->>Nats: nc.jetStream()
+    Nats-->Main: js
+
+    Main->>NatsJsPushSubBindDurable: PushSubscribeOptions.bind(exArgs.stream, exArgs.durable)
+    NatsJsPushSubBindDurable-->Main: so
+
+    Main->>JetStream: js.subscribe(exArgs.subject, so)
+    JetStream-->Main: JetStreamSubscription
+
+    Main->>Nats: nc.flush(Duration.ofSeconds(5))
+    Nats-->Main: void
+
+    loop Loop example
+        alt Alternative example
+            Main->>JetStreamSubscription: sub.nextMessage(Duration.ofSeconds(1))
+            JetStreamSubscription-->Main: Message
+            Main->>System.out: println("Message Received:")
+            Main->>Message: msg.hasHeaders()
+            Message-->Main: boolean
+            alt msg.hasHeaders() is true
+                Main->>System.out: println("  Headers:")
+                loop for each key-value pair in msg.getHeaders()
+                    Main->>System.out: printf("    %s: %s\n", key, value)
+                end
+            else msg.hasHeaders() is false
+                Main->>System.out: println("  No headers")
+            end
+            Main->>System.out: printf("  Subject: %s\n  Data: %s\n", msg.getSubject(), new String(msg.getData(), StandardCharsets.UTF_8))
+            Main->>System.out: println("  " + msg.metaData())
+            Main->>Message: msg.ack()
+            Message-->Main: void
+            Main->>System.out: println("  Message acknowledged")
+            Main-->>JetStreamSubscription: red++
+            alt count is 0
+                Main-->>JetStreamSubscription: null
+                JetStreamSubscription-->Main: Message
+            else count is not 0
+                Main-->>JetStreamSubscription: sub.nextMessage(1000)
+                JetStreamSubscription-->Main: Message
+            end
+        else Option 2
+            Main->>Message: msg = null
+            Main-->>JetStreamSubscription: null
+            JetStreamSubscription-->Main: Message
+        end
+    end
+
+    Main->>Nats: nc.flush(Duration.ofSeconds(5))
+    Nats-->Main: void
+
+    alt catch exception
+        Main->>System.out: e.printStackTrace()
+    end

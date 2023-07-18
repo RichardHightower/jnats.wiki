@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram for _pull method in io.nats.client.impl.NatsJetStreamPullSubscription
+    participant pullSubscription
+    participant pullRequestOptions
+    participant trackPendingListener
+    participant js
+    participant manager
+    participant connection
+    participant publishSubject
+    participant pullSubject
+    
+    Note over pullSubscription: Method called
+    
+    pullSubscription->>js: prependPrefix(JSAPI_CONSUMER_MSG_NEXT)
+    js-->>pullSubscription: publishSubject
+    
+    pullSubscription->>pullSubject: getSubject()
+    Note over pullSubject: replace("*", id)\nincrementAndGet()
+    
+    pullSubscription->>manager: startPullRequest()
+    manager->>pullRequestOptions: serialize()
+    manager->>connection: publish(publishSubject, pullSubject, serializedOptions)
+    connection->>connection: lenientFlushBuffer()
+    connection-->>pullSubscription: pullSubject
+    
+    Note over pullSubject: Return pullSubject

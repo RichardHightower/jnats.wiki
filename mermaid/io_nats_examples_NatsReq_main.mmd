@@ -1,0 +1,38 @@
+sequenceDiagram
+    title UML Sequence Diagram for main method in class io.nats.examples.NatsReq
+
+    participant main as io.nats.examples.NatsReq
+    participant exArgs as ExampleArgs
+    participant ExampleUtils
+    participant nc as Connection
+    participant reply as Message
+
+    main->>exArgs: Create ExampleArgs instance
+    exArgs-->>ExampleUtils: Invoke expectSubjectAndMessage method
+    alt exArgs has headers
+        exArgs-->>main: Return true
+    else exArgs does not have headers
+        exArgs-->>main: Return false
+    end
+    main->>ExampleUtils: Invoke createExampleOptions method
+    ExampleUtils-->>main: Return Options instance
+    main->>nc: Invoke Nats.connect method with Options instance
+    nc->>ExampleUtils: Invoke createExampleOptions method
+    ExampleUtils-->>nc: Return Options instance
+    nc->>ExampleUtils: Invoke createExampleOptions method
+    ExampleUtils-->>nc: Return ExampleOptions instance
+    Note right of main: A note
+
+    main->>System: Print request information
+    alt reply is null
+        main->>System: Print no reply received message
+    else reply is not null
+        main->>System: Print received reply message
+        alt reply has headers
+            main->>System: Print headers
+        else reply does not have headers
+            main->>System: Do not print headers
+        end
+    end
+
+    main->>System: Print exception message if any

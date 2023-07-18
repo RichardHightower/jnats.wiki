@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram: validatePrintable Method
+
+    participant Validator
+    participant IllegalArgumentException
+    participant _validate
+
+    Validator->>Validator: validatePrintable(s, label, required)
+    Validator->>_validate: _validate(s, required, label, () -> {...})
+    _validate->Validator: return s
+    alt notPrintable(s)
+        Validator->>IllegalArgumentException: throw new IllegalArgumentException(label + " must be in the printable ASCII range [" + s + "]")
+    else
+        Validator->>Validator: return s
+    end
+    Validator->>Validator: return s

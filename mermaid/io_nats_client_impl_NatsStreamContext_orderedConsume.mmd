@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram for orderedConsume method
+
+    participant io.nats.client.impl.NatsStreamContext
+    participant Validator
+    participant ConsumerConfiguration
+    participant PullSubscribeOptions
+    participant OrderedPullSubscribeOptionsBuilder
+    participant NatsMessageConsumer
+    participant SimplifiedSubscriptionMaker
+    participant MessageConsumer
+    participant MessageHandler
+    participant ConsumeOptions
+    participant js
+    participant StreamName
+    participant cc
+    participant config
+    participant handler
+    participant consumeOptions
+
+    io.nats.client.impl.NatsStreamContext->Validator: Validator.required(config, "Ordered Consumer Config")
+    io.nats.client.impl.NatsStreamContext->Validator: Validator.required(handler, "Message Handler")
+    io.nats.client.impl.NatsStreamContext->Validator: Validator.required(consumeOptions, "Consume Options")
+    io.nats.client.impl.NatsStreamContext->ConsumerConfiguration: getBackingConsumerConfiguration(config)
+    io.nats.client.impl.NatsStreamContext->OrderedPullSubscribeOptionsBuilder: new OrderedPullSubscribeOptionsBuilder(streamName, cc).build()
+    io.nats.client.impl.NatsStreamContext->NatsMessageConsumer: NatsMessageConsumer(SimplifiedSubscriptionMaker, handler, consumeOptions, null)
+    io.nats.client.impl.NatsStreamContext->MessageConsumer: return new NatsMessageConsumer(...)

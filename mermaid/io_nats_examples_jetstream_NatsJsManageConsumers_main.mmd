@@ -1,0 +1,41 @@
+sequenceDiagram
+    title UML Sequence Diagram for main method in class io.nats.examples.jetstream.NatsJsManageConsumers
+    
+    participant main as main()
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant jsm as JetStreamManagement
+    participant cc as ConsumerConfiguration
+    participant ci as ConsumerInfo
+    participant consumers as List<ConsumerInfo>
+    participant consumerNames as List<String>
+    participant e as JetStreamApiException
+    participant exp as Exception
+    
+    main -> exArgs: create ExampleArgs object
+    main -> nc: connect to NATS
+    main -> jsm: create JetStreamManagement context
+    main -> jsm: create stream if not exists using createStreamExitWhenExists() method
+    main --> System.out: print configuration and adding consumers
+    main -> cc: create ConsumerConfiguration object
+    jsm -> jsm: add or update consumer
+    cc -> ci: build consumer
+    jsm --> System.out: print ConsumerInfo
+    main -> cc: create ConsumerConfiguration object
+    jsm -> jsm: add or update consumer
+    cc -> ci: build consumer
+    jsm --> System.out: print ConsumerInfo
+    main --> System.out: print list of ConsumerInfo
+    main --> System.out: print list of consumer names
+    main --> System.out: delete consumer
+    jsm -> jsm: delete consumer
+    main --> System.out: print list of consumer names
+    main --> System.out: delete consumer again and handle exception
+    jsm -> jsm: delete consumer
+    jsm --> e: throw JetStreamApiException
+    e --> System.out: print exception message
+    main --> System.out: delete stream
+    
+    Note right of main: Handle Exception
+    
+    main --> exp: print stack trace

@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram - printStreamInfo
+
+    participant NatsJsUtils as "io.nats.examples.jetstream.NatsJsUtils"
+    participant StreamInfo
+    participant System.out as "System.out"
+    
+    NatsJsUtils->>System.out: printObject(si, "StreamConfiguration", "StreamState", "ClusterInfo", "Mirror", "subjects", "sources")
+    System.out-->>NatsJsUtils: -
+    StreamInfo-->NatsJsUtils: "StreamConfiguration"
+    StreamInfo-->NatsJsUtils: "StreamState"
+    StreamInfo-->NatsJsUtils: "ClusterInfo"
+    StreamInfo-->NatsJsUtils: "Mirror"
+    StreamInfo-->NatsJsUtils: "subjects"
+    StreamInfo-->NatsJsUtils: "sources"

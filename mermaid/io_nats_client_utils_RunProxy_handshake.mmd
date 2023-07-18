@@ -1,0 +1,60 @@
+sequenceDiagram
+    title Handshake Sequence Diagram (io.nats.client.utils.RunProxy)
+    
+    participant Client as Client
+    participant Proxy as Proxy
+    participant Remote as Remote
+    
+    Note right of Client: Client initiates handshake
+    
+    Client->>Proxy: Request
+    Proxy->>Client: Response
+    
+    Note right of Client: Client sends CONNECT request
+    
+    Client->>Proxy: CONNECT request
+    Proxy-->>Client: Unsupported method error
+    
+    Note right of Client: Client sends empty line
+    
+    Client->>Proxy: Empty line
+    
+    Note right of Client: Client receives response
+    
+    Client-->>Proxy: Response
+    
+    Note right of Proxy: Proxy establishes connection to Remote
+    
+    Proxy->>Remote: Connect request
+    
+    Note right of Proxy: Proxy sets TCP options
+    
+    Proxy->>Remote: Set TCP options
+    
+    Note right of Proxy: Proxy connects to Remote
+    
+    Proxy->>Remote: Connect to Remote
+    
+    loop Until connection is established
+        alt Connection successful
+            Remote-->Proxy: Connection successful
+        else Connection failed
+            Proxy->>Client: Connection failed error
+        end
+    end
+    
+    Note right of Proxy: Proxy sends response to client
+    
+    Proxy->>Client: Response
+    
+    Note right of Proxy: Proxy establishes successful connection
+    
+    Proxy->>Client: 200 OK
+    
+    Note right of Proxy: Proxy returns remote connection
+    
+    Proxy->>Client: Remote connection
+    
+    Note right of Proxy: Proxy completes handshake
+    
+    Proxy-->>Client: Successful handshake

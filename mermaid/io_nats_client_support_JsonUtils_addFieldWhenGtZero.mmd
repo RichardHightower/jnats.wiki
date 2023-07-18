@@ -1,0 +1,61 @@
+sequenceDiagram
+    title UML Sequence Diagram - addFieldWhenGtZero
+
+    participant JsonUtils
+    participant StringBuilder
+    participant Long
+
+    JsonUtils->JsonUtils: addFieldWhenGtZero(sb, fname, value)
+    activate JsonUtils
+
+    alt value != null && value > 0
+        JsonUtils->StringBuilder: sb.append(Q)
+        activate StringBuilder
+
+        JsonUtils->JsonUtils: jsonEncode(sb, fname)
+        activate JsonUtils
+
+        JsonUtils->StringBuilder: sb.append(QCOLON).append(value).append(COMMA)
+        opt Further actions
+            JsonUtils->JsonUtils: More actions
+            activate JsonUtils
+        end
+    else
+        opt Skip actions
+            JsonUtils->JsonUtils: Skip actions
+            activate JsonUtils
+        end
+    end
+    
+    deactivate StringBuilder
+    deactivate JsonUtils
+
+    Note right of JsonUtils: Add field if value > 0
+
+    Note over JsonUtils,StringBuilder: Synchronous message
+    Note over StringBuilder,JsonUtils: Asynchronous message
+    Note over JsonUtils,StringBuilder: Response message
+    Note over StringBuilder,JsonUtils: Asynchronous response message
+
+    Note left of StringBuilder: Another note
+
+    Note over JsonUtils,StringBuilder: Loop example
+    loop Loop example
+        alt Alternative example
+            JsonUtils->StringBuilder: Option 1
+            activate StringBuilder
+        else Option 2
+            JsonUtils->StringBuilder: break when booking process fails
+            activate StringBuilder
+            Note over JsonUtils,StringBuilder: show failure
+            API->JsonUtils: show failure
+            activate JsonUtils
+            JsonUtils->JsonUtils: show failure
+            activate JsonUtils
+            Note over JsonUtils,StringBuilder: end
+        end
+        JsonUtils->StringBuilder: Loop message
+        activate StringBuilder
+    end
+
+    Note right of StringBuilder: A very long message that needs to be broken

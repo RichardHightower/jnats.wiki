@@ -1,0 +1,48 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateMaxLength Method
+
+    participant Validator as v
+    participant String as s
+    participant int as maxLength
+    participant boolean as required
+    participant String as label
+    participant StandardCharsets as sc
+    participant IllegalArgumentException as iae
+
+    v->s: validateMaxLength(s, maxLength, required, label)
+    Note right of v: Calls the validateMaxLength method
+    
+    s->v: _validate(s, required, label, lambda)
+    Note right of s: Calls the _validate method
+    
+    v->label: lambda() -> { ... }
+    Note right of v: Calls the lambda function
+    
+    v->s: s.getBytes(sc.UTF_8)
+    Note right of v: Gets the byte array of s using UTF-8
+    
+    s->sc: StandardCharsets.UTF_8
+    Note right of s: Uses UTF-8 encoding for the byte array
+    
+    sc-->>s: byte array
+    Note left of s: Returns the byte array
+
+    s->len: len = byte array length
+    Note right of s: Calculates the length of the byte array
+    
+    len->maxLength: len > maxLength
+    Note right of len: Checks if the length exceeds maxLength
+    
+    alt Length exceeds maxLength
+        len->iae: Throw IllegalArgumentException
+        Note right of len: Throws exception with error message
+    else Length within maxLength
+        len->s: Return s
+        Note right of len: Returns s
+    end
+
+    iae->v: Return exception
+    Note right of iae: Returns the IllegalArgumentException
+    
+    v->s: Return s
+    Note right of v: Returns the validated string

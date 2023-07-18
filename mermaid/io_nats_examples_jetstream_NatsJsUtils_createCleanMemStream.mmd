@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram for createCleanMemStream Method
+
+    participant jsm as JetStreamManagement
+    participant io as io.nats.examples.jetstream.NatsJsUtils
+    participant sc as StreamConfiguration
+
+    Note over jsm: CreateCleanMemStream Method
+
+    jsm->io: deleteStream(stream)
+    alt Stream Exists
+        io->jsm: deleteStream(stream)
+    else Stream Does Not Exist
+        jsm-->>io: Exception ignore
+    end
+
+    io->sc: StreamConfiguration.builder()
+    io->sc: name(stream)
+    io->sc: storageType(StorageType.Memory)
+    io->sc: subjects(subs)
+    io->jsm: addStream(sc)

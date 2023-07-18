@@ -1,0 +1,91 @@
+sequenceDiagram
+    participant Main
+    participant Options
+    participant Connection
+    participant EndpointBuilder
+    participant Group
+    participant ServiceEndpointBuilder
+    participant ServiceBuilder
+    participant CompletableFuture
+    participant Message
+    participant Discovery
+
+    Main->>Options: Create options with server and errorListener
+    Options->>Connection: Connect with options
+    Main->>EndpointBuilder: Create Endpoint for EchoEndpoint
+    EndpointBuilder->>Endpoint: Build Endpoint with name and subject
+    Main->>Group: Create sortGroup
+    Main->>ServiceEndpointBuilder: Create ServiceEndpoint for seEcho1
+    ServiceEndpointBuilder->>ServiceEndpoint: Build ServiceEndpoint with endpoint, handler, and statsDataSupplier
+    Main->>ServiceEndpointBuilder: Create ServiceEndpoint for seEcho2
+    ServiceEndpointBuilder->>ServiceEndpoint: Build ServiceEndpoint with endpoint and handler
+    Main->>ServiceEndpointBuilder: Create ServiceEndpoint for seSort1A
+    ServiceEndpointBuilder->>ServiceEndpoint: Build ServiceEndpoint with group, endpointName, endpointSubject, and handler
+    Main->>Endpoint: Create Endpoint endSortD
+    EndpointBuilder->>Endpoint: Build Endpoint with name and subject
+    Main->>ServiceEndpointBuilder: Create ServiceEndpoint for seSort1D
+    ServiceEndpointBuilder->>ServiceEndpoint: Build ServiceEndpoint with group, endpoint, and handler
+    Main->>ServiceBuilder: Create Service service1
+    ServiceBuilder->>Service: Build Service with connection, name, description, version, and serviceEndpoints
+    Main->>ServiceBuilder: Create Service service2
+    ServiceBuilder->>Service: Build Service with connection, name, version, and serviceEndpoints
+    Main->>System: Print service1 and service2
+    Main->>Service: Start service1
+    Main->>Service: Start service2
+    Main->>CompletableFuture: Create CompletableFuture for serviceStoppedFuture1
+    Main->>CompletableFuture: Create CompletableFuture for serviceStoppedFuture2
+    Main->>System: Print empty line
+    Main->>String: Create request as null
+    Main->>Number: Iterate from 1 to 9
+        loop Loop example
+            Main->>String: Generate random text for request
+            Main->>String: Create subject as "echo"
+            Main->>Connection: Request with subject and request
+            Connection->>Message: Get reply message
+            Message->>String: Convert reply data to string
+            System->>System: Print iteration, subject, request, and response
+        end
+    Main->>String: Set subject as "sort.ascending"
+    Main->>Connection: Request with subject and request
+    Connection->>Message: Get reply message
+    Message->>String: Convert reply data to string
+    System->>System: Print subject, request, and response
+    Main->>String: Set subject as "sort.descending"
+    Main->>Connection: Request with subject and request
+    Connection->>Message: Get reply message
+    Message->>String: Convert reply data to string
+    System->>System: Print subject, request, and response
+    Main->>Discovery: Create Discovery with connection, timeout, and maxAttempts
+    Main->>List: Call ping method in Discovery
+    Discovery->>List: Return pingResponses
+    Main->>System: Print ping discovery results
+    Main->>List: Call ping method in Discovery with service1
+    Discovery->>List: Return pingResponses
+    Main->>System: Print ping discovery results
+    Main->>List: Call ping method in Discovery with service2
+    Discovery->>List: Return pingResponses
+    Main->>System: Print ping discovery results
+    Main->>List: Call info method in Discovery
+    Discovery->>List: Return infoResponses
+    Main->>System: Print info discovery results
+    Main->>List: Call info method in Discovery with service1
+    Discovery->>List: Return infoResponses
+    Main->>System: Print info discovery results
+    Main->>List: Call info method in Discovery with service2
+    Discovery->>List: Return infoResponses
+    Main->>System: Print info discovery results
+    Main->>List: Call stats method in Discovery
+    Discovery->>List: Return statsResponseList
+    Main->>System: Print stats discovery results
+    Main->>List: Call stats method in Discovery with service1
+    Discovery->>List: Return statsResponseList
+    Main->>System: Print stats discovery results
+    Main->>List: Call stats method in Discovery with service2
+    Discovery->>List: Return statsResponseList
+    Main->>System: Print stats discovery results
+    Main->>Service: Stop service1
+    Main->>Service: Stop service2
+    Main->>CompletableFuture: Get serviceStoppedFuture1 result
+    Main->>System: Print service1 stopped status
+    Main->>CompletableFuture: Get serviceStoppedFuture2 result
+    Main->>System: Print service2 stopped status

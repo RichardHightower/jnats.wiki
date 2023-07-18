@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for _validate method in class io.nats.client.support.Validator
+
+    participant Validator
+    participant Check
+
+    Validator->>Validator: emptyAsNull(s)
+    alt s is empty or null
+        Validator-->>Validator: throw IllegalArgumentException
+    else
+        Validator-->>Check: check()
+        alt required is true
+            Check-->>Validator: throw IllegalArgumentException
+        else
+            Validator-->>Validator: return null
+        end
+        Validator-->>Validator: return check()
+    end

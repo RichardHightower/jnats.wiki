@@ -1,0 +1,44 @@
+sequenceDiagram
+    title ThrottledBenchmark.adjustAndSleep Sequence Diagram
+    
+    participant Thread
+    participant Connection
+    Note right of Thread: initialize count = 1
+    
+    Thread->>Thread: Increment count
+    
+    Thread->>Thread: Check if targetPubRate <= 0
+    alt targetPubRate <= 0
+        Thread->>Thread: Return
+    else targetPubRate > 0
+        Thread->>Thread: Check if count % 1000 != 0
+        alt count % 1000 != 0
+            Thread->>Thread: Return
+        else count % 1000 == 0
+            Thread->>Thread: Calculate rate
+            Thread->>Thread: Calculate delay
+            Thread->>Thread: Calculate adjust
+            Thread->>Thread: Check if adjust == 0
+            alt adjust == 0
+                Thread->>Thread: Set adjust to 1ns
+            else adjust != 0
+                Thread->>Thread: Check if rate < targetPubRate
+                alt rate < targetPubRate
+                    Thread->>Thread: Decrease delay by adjust
+                else rate > targetPubRate
+                    Thread->>Thread: Increase delay by adjust
+                end
+            end
+            Thread->>Thread: Check if delay < 0
+            alt delay < 0
+                Thread->>Thread: Set delay to 0
+            end
+            Thread->>Thread: Multiply delay by 1000
+            Thread->>Thread: Convert delay to nanoseconds
+            Thread->>Thread: Sleep for nanos nanoseconds
+            Thread->>Thread: Check if message size < 64 and count % 100000 == 0
+            alt message size < 64 and count % 100000 == 0
+                Thread->>Thread: Flush messages
+            end
+        end
+    end

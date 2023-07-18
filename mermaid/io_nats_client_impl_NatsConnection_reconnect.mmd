@@ -1,0 +1,66 @@
+sequenceDiagram
+    title UML Sequence Diagram for reconnect() method
+
+    participant NatsConnection as N
+    participant serverPool as SP
+    participant writer as W
+    participant resolvedList as RL
+
+    Note right of N: Reconnect can only be called when the connection is disconnected
+
+    N->>N: Check if closed
+    alt Is closed
+        N->>N: Return
+    else Not closed
+        alt Max reconnect is 0
+            N->>N: Close connection
+        else Max reconnect is not 0
+            N->>W: Set reconnect mode true
+            alt Not connected, not closed, not closing
+                N->>SP: Get next server
+                alt First server
+                    SP->>N: Get current server
+                    N->>W: Set reconnect delay handler
+                else not first server
+                    SP->>N: Get current server
+                    N->>W: Invoke reconnect delay handler
+                end
+                N->>N: Resolve hostnames for current server
+                loop Loop through resolved hosts
+                    alt Connection is closed
+                        N->>N: Exit loop
+                    else Connection is not closed
+                        N->>N: Reset connect error
+                        alt Connection is disconnecting, closed, or closing
+                            N->>N: Exit loop
+                        else Connection is not disconnecting or closing
+                            N->>N: Update status as reconnecting
+                            N->>N: Remove first resolved host from resolved list
+                            N->>N: Try to connect with current and resolved host
+                            alt Connection is connected
+                                SP->>N: Connect succeeded for current server
+                                N->>N: Increment reconnects
+                                N->>N: Exit loop
+                            else Connection is not connected
+                                SP->>N: Connect failed for current server
+                                N->>W: Update server auth errors if authentication error occurred
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    alt Connection is not connected
+        N->>N: Close connection
+    else Connection is connected
+        N->>N: Loop through subscribers
+        N->>N: Loop through dispatchers
+        N->>N: Flush with connection timeout
+        alt Exception occurred during flush
+            N->>N: Process exception
+        end
+        N->>W: Set reconnect mode false
+        N->>N: Process RESUBSCRIBED event
+    end

@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for randomizePrefix()
+
+    participant NUID as io.nats.client.NUID
+
+    Note over NUID: Generate a new prefix\nfrom random.
+    NUID->>SRAND: Generate random bytes
+    SRAND-->>NUID: Random bytes
+    loop Iterate through prefix length
+        NUID->>cb: Get byte at index i
+        cb-->>NUID: Byte at index i
+        NUID->>preLen: Get modulus of byte and base
+        preLen-->>NUID: Modulus of byte and base
+        NUID->>digits: Get digit at modulus
+        digits-->>NUID: Digit at modulus
+        NUID->>pre: Set digit in prefix at index i
+        pre-->>NUID: Updated prefix
+    end

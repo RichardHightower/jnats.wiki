@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence Diagram for method listEquals in class io.nats.client.support.JsonUtils
+
+    participant JsonUtils
+    participant List
+    participant T
+
+    Note right of JsonUtils: A utility class for JSON operations
+
+    JsonUtils->>List: l1 == null?
+    List-->>JsonUtils: true
+
+    JsonUtils->>List: l2 == null?
+    List-->>JsonUtils: false
+
+    JsonUtils->>List: l1.equals(l2)
+    List-->>JsonUtils: boolean result
+
+    Note left of JsonUtils: Return result

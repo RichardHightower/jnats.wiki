@@ -1,0 +1,23 @@
+sequenceDiagram
+    title Sequence Diagram for method _instance
+
+    participant NatsJetStreamClientError
+    participant RuntimeException
+    participant IllegalArgumentException
+    participant IllegalStateException
+
+    NatsJetStreamClientError->>IllegalArgumentException: create new IllegalArgumentException(instance)
+    NatsJetStreamClientError-->>RuntimeException: return new IllegalArgumentException
+
+    NatsJetStreamClientError->>IllegalStateException: create new IllegalStateException(instance)
+    NatsJetStreamClientError-->>RuntimeException: return new IllegalStateException
+
+    Note over NatsJetStreamClientError: Check if kind is KIND_ILLEGAL_ARGUMENT
+
+    NatsJetStreamClientError->>IllegalArgumentException: pass msg to constructor
+    IllegalArgumentException-->>RuntimeException: return new IllegalArgumentException
+
+    Note over NatsJetStreamClientError: If kind is not KIND_ILLEGAL_ARGUMENT
+
+    NatsJetStreamClientError->>IllegalStateException: pass msg to constructor
+    IllegalStateException-->>RuntimeException: return new IllegalStateException

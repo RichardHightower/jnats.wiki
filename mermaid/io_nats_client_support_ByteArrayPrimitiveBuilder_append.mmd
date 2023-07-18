@@ -1,0 +1,13 @@
+sequenceDiagram
+  title Sequence Diagram - Append Method
+
+  participant ByteArrayPrimitiveBuilder
+
+  ByteArrayPrimitiveBuilder->>ByteArrayPrimitiveBuilder: Check if bab is not null
+  ByteArrayPrimitiveBuilder-->>ByteArrayPrimitiveBuilder: Return this
+
+  alt bab is not null
+    ByteArrayPrimitiveBuilder->>ByteArrayPrimitiveBuilder: Call append method with bab's buffer and length
+  else bab is null
+    ByteArrayPrimitiveBuilder-->>ByteArrayPrimitiveBuilder: Continue without appending
+  end

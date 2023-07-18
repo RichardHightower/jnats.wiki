@@ -1,0 +1,20 @@
+sequenceDiagram
+    title Sequence Diagram - copyNotEmptyHeaders Method
+
+    participant NatsMessage as NatsMessage
+    participant io_nats_client_impl_NatsMessage as NatsMessageImpl
+    participant headersSerializer as HeaderSerializer
+
+    Note left of NatsMessageImpl: int destPosition, byte[] dest
+    Note right of NatsMessageImpl: headers != null && !headers.isEmpty()
+
+    NatsMessageImpl ->> headersSerializer: serializeToArray(destPosition, dest)
+    alt headers exist and not empty
+        headersSerializer -->> NatsMessageImpl: serialized headers
+    else headers do not exist or empty
+        NatsMessageImpl -> NatsMessageImpl: return 0
+    end
+
+    Note over NatsMessageImpl: return value
+
+    NatsMessageImpl -->> NatsMessage: return value

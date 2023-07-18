@@ -1,0 +1,36 @@
+sequenceDiagram
+    title Sequence Diagram for build method in class io.nats.service.ServiceBuilder
+
+    participant ServiceBuilder
+    participant Service
+    participant conn
+    participant name
+    participant version
+    participant serviceEndpoints
+
+    ServiceBuilder->>conn: required(conn, "Connection")
+    alt Connection is not provided
+        conn-->>ServiceBuilder: Connection is required
+        Note left of ServiceBuilder: Terminate build process
+    else Connection is provided
+        ServiceBuilder->>name: required(name, "Name")
+        alt Name is not provided
+            name-->>ServiceBuilder: Name is required
+            Note left of ServiceBuilder: Terminate build process
+        else Name is provided
+            ServiceBuilder->>version: required(version, "Version")
+            alt Version is not provided
+                version-->>ServiceBuilder: Version is required
+                Note left of ServiceBuilder: Terminate build process
+            else Version is provided
+                ServiceBuilder->>serviceEndpoints: required(serviceEndpoints, "Service Endpoints")
+                alt Service Endpoints is not provided
+                    serviceEndpoints-->>ServiceBuilder: Service Endpoints are required
+                    Note left of ServiceBuilder: Terminate build process
+                else Service Endpoints are provided
+                    ServiceBuilder->>Service: return new Service(this)
+                    Note right of ServiceBuilder: Service is built
+                end
+            end
+        end
+    end

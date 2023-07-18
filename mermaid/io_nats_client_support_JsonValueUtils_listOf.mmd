@@ -1,0 +1,32 @@
+sequenceDiagram
+    title UML Sequence Diagram for listOf method
+    
+    participant Client
+    participant JsonValueUtils
+    participant JsonValue
+    
+    Client->>JsonValueUtils: listOf(v, provider)
+    activate JsonValueUtils
+    
+    alt Check if v is null and v.array is not null
+        JsonValueUtils->>JsonValue: Access v array
+        activate JsonValue
+        
+        loop Iterate through v.array
+            JsonValueUtils->>provider: Apply provider to jv
+            activate provider
+            provider-->>JsonValueUtils: Return t
+            deactivate provider
+            
+            alt Check if t is not null
+                JsonValueUtils->>Client: Add t to list
+            end
+        end
+    else v or v.array is null
+        JsonValueUtils-->>Client: Return empty list
+    end
+    
+    deactivate JsonValue
+    deactivate JsonValueUtils
+    
+    Client-->>JsonValueUtils: Return list

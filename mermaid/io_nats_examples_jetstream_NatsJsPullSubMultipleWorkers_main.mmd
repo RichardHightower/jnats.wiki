@@ -1,0 +1,33 @@
+sequenceDiagram
+    title io.nats.examples.jetstream.NatsJsPullSubMultipleWorkers - main method
+
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant jsm as JetStreamManagement
+    participant js as JetStream
+    participant subscribers as List<JsPullSubWorker>
+    participant subThreads as List<Thread>
+    participant pubThread as Thread
+
+    exArgs->nc: ExampleArgs.builder()...
+    nc->jsm: nc.jetStreamManagement()
+    jsm->jsm: createStreamExitWhenExists()...
+    jsm->jsm: addOrUpdateConsumer()...
+    nc->js: nc.jetStream()
+    nc->pubThread: Thread(new JsPublisher())
+    loop for each subscriber
+        js->js: subscribe()
+        js->subThreads: create and start thread
+    end
+    nc->subThreads: flush()
+    pubThread->pubThread: run JsPublisher()
+    loop for each subThread
+        subThreads->subThreads: join thread
+    end
+    for each subscriber
+        subscribers->sub: report()
+    end
+    jsm->jsm: deleteStream()
+    alt on exception
+        nc-->e: handle exceptions
+    end

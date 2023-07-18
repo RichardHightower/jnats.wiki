@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant ExampleArgs
+    participant System
+    ExampleArgs->>System: format(String, Object...)
+    alt unlimited is true and value is either Integer.MAX_VALUE or less than 1
+        System-->>ExampleArgs: System.out.format("  %s: Unlimited%n", label)
+    else value is greater than Integer.MIN_VALUE
+        System-->>ExampleArgs: System.out.format("  %s: %s%n", label, value)
+    end

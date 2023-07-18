@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence Diagram - toJson method
+
+    participant toJsonMethod as "io.nats.client.PullRequestOptions.toJson()"
+    participant sb as "StringBuilder"
+    participant JsonUtils as "JsonUtils"
+
+    toJsonMethod->>sb: Call beginJson()
+    toJsonMethod->>+JsonUtils: Call addField(sb, BATCH, batchSize)
+    toJsonMethod->>+JsonUtils: Call addField(sb, MAX_BYTES, maxBytes)
+    toJsonMethod->>+JsonUtils: Call addFldWhenTrue(sb, NO_WAIT, noWait)
+    toJsonMethod->>+JsonUtils: Call addFieldAsNanos(sb, EXPIRES, expiresIn)
+    toJsonMethod->>+JsonUtils: Call addFieldAsNanos(sb, IDLE_HEARTBEAT, idleHeartbeat)
+    toJsonMethod->>sb: Return StringBuilder
+
+    toJsonMethod->>JsonUtils: Call endJson(sb)
+    JsonUtils->>sb: Return JsonStringBuilder
+    toJsonMethod->>sb: Call toString()
+    sb-->>toJsonMethod: Return JSON String

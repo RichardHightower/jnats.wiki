@@ -1,0 +1,42 @@
+sequenceDiagram
+    title UML Sequence Diagram for join method in class io.nats.client.support.NatsUri
+
+    participant NatsUri as uris
+    participant StringBuilder as sb
+    participant List as urisList
+
+    activate List
+    NatsUri->>List: get size of uris
+    activate urisList
+    List-->>NatsUri: size
+    
+    Note right of uris: Start loop for i = 0
+    loop uris loop
+        NatsUri->>uris: get uris at index i
+        activate uris
+        urisList-->>uris: uri
+        
+        alt i > 0
+            Note over NatsUri, sb: Check if i > 0
+            NatsUri-->>sb: append delimiter
+            sb-->>NatsUri: 
+        else i == 0
+            Note over NatsUri, sb: If i == 0
+        end
+        
+        Note over NatsUri, sb: Append uri to sb at index i
+        NatsUri-->>sb: append uri
+        
+        uris-->>NatsUri: 
+    end
+    
+    deactivate urisList
+    
+    Note over sb, NatsUri: Convert sb to string
+    NatsUri->>sb: toString()
+    sb-->>NatsUri: result
+    
+    deactivate List
+    
+    Note right of NatsUri: Return result
+    NatsUri-->>result: return

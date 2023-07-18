@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for method trackPending
+
+    participant PullMessageManager as PMM
+    participant Object as Lock
+    participant Object as Zero
+    participant Object as HB
+    participant TrackPendingListener as TPL
+
+    PMM-->>Lock: synchronized
+    PMM->>Zero: pendingMessages -= m
+    Zero-->>Lock: zero = pendingMessages < 1
+    PMM->>Zero: trackingBytes = false
+    HB-->>Lock: if (hb)
+    HB->Lock: shutdownHeartbeatTimer()
+    PMM->>TPL: trackPendingListener.track(pendingMessages, pendingBytes, trackingBytes)

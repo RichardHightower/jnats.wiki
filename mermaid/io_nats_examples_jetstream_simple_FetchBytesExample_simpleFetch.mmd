@@ -1,0 +1,62 @@
+sequenceDiagram
+    title Class: io.nats.examples.jetstream.simple.FetchBytesExample
+    
+    participant nc as Connection
+    participant js as JetStream
+    participant streamContext
+    participant consumerContext
+    participant consumer as FetchConsumer
+    participant msg as Message
+    
+    Note right of nc: A note
+    
+    nc->>streamContext: streamContext = nc.streamContext(STREAM)
+    streamContext->>consumerContext: consumerContext = streamContext.createOrUpdateConsumer(ConsumerConfiguration.builder().durable(consumerName).build())
+    
+    alt maxMessages=0
+        consumerContext->>consumer: FetchConsumeOptions=maxBytes
+    else maxMessages>0
+        consumerContext->>consumer: FetchConsumeOptions=maxBytes, maxMessages
+    end
+    
+    consumer->>msg: msg = consumer.nextMessage()
+    loop while msg is not null
+        msg->>consumer: msg.ack()
+        consumer->>consumer: receivedMessages++
+        consumer->>consumer: receivedBytes += msg.consumeByteCount()
+        alt receivedBytes >= maxBytes or receivedMessages == maxMessages
+            consumer->>null: msg = null
+        else
+            consumer->>consumer: msg = consumer.nextMessage()
+        end
+    end
+    
+    Note right of consumer: A note
+    
+    consumerContext-->>consumer: close
+    
+    nc-->>streamContext: close
+    streamContext-->>nc: close
+    
+    Note left of consumer: Another note
+    
+    nc->>js: printSummary(receivedMessages, receivedBytes, elapsed)
+    
+    nc->>consumer: close
+    consumer->>consumer: close
+    
+    nc-->js: Synchronous message
+    js-->>nc: Asynchronous message
+    js->>nc: Response message
+    nc-->>js: Asynchronous response message
+    
+    loop Loop example
+        alt Alternative example
+            nc->>streamContext: Option 1
+        else Option 2
+            break when the booking process fails
+                API-->Consumer: show failure
+            end
+        end
+        nc->>js: Loop message
+    end

@@ -1,0 +1,29 @@
+sequenceDiagram
+  title UML Sequence Diagram for sendSubscriptionMessage
+  
+  participant NatsConnection
+  participant Caller
+  participant ByteArrayBuilder
+  participant NatsMessage
+  participant ProtocolMessage
+  
+  Caller ->> NatsConnection: sendSubscriptionMessage(sid, subject, queueName, treatAsInternal)
+  alt isConnected() = true
+    NatsConnection ->> ByteArrayBuilder: append(SUB_SP_BYTES)
+    NatsConnection ->> ByteArrayBuilder: append(subject)
+    alt queueName != null
+      NatsConnection ->> ByteArrayBuilder: append(SP)
+      NatsConnection ->> ByteArrayBuilder: append(queueName)
+    end
+    NatsConnection ->> ByteArrayBuilder: append(SP)
+    NatsConnection ->> ByteArrayBuilder: append(sid)
+    NatsConnection ->> ProtocolMessage: create new ProtocolMessage
+  else
+    Caller -> NatsConnection: return
+  end
+  
+  alt treatAsInternal = true
+    NatsConnection ->> NatsMessage: queueInternalOutgoing(subMsg)
+  else
+    NatsConnection ->> NatsMessage: queueOutgoing(subMsg)
+  end

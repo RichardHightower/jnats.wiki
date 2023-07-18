@@ -1,0 +1,24 @@
+sequenceDiagram
+    title Sequence Diagram for the "seal" method in class "io.nats.client.impl.NatsObjectStore"
+
+    participant jsm
+    participant si
+    participant ObjectStoreStatus
+
+    Note right of jsm: StreamInfo\n(default configuration)
+    jsm->>jsm: getStreamInfo(streamName)
+    jsm->>si: streamName
+    si-->>jsm: si
+
+    alt Update Stream Configuration
+        Note over jsm, si: Update Stream Configuration
+
+        jsm->>si: StreamConfiguration.builder(si.getConfiguration()).seal().build()
+        si-->>jsm: updatedSi
+    else Stream Configuration Is Not Sealed
+        Note over jsm, si: Stream Configuration is not sealed
+    end
+
+    jsm->>ObjectStoreStatus: ObjectStoreStatus(updatedSi)
+
+    Note over jsm, ObjectStoreStatus: Return ObjectStoreStatus with updatedSi

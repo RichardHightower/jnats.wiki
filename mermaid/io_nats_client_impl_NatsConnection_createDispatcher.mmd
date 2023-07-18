@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram - createDispatcher method
+
+    participant NatsConnection as NC
+    participant MessageHandler as MH
+    participant NatsDispatcher as ND
+    participant nuid as NUID
+
+    Note right of NC: A note
+
+    NC->>NC: isClosed()
+    alt Connection is Closed
+        NC-->>NC: throw IllegalStateException
+    else Connection is not Closed
+        NC->>NC: isDraining()
+        alt Connection is Draining
+            NC-->>NC: throw IllegalStateException
+        else Connection is not Draining
+            NC->>ND: new NatsDispatcher(this, handler)
+            ND->>NC: start(id)
+            NC-->>ND: return dispatcher
+        end
+    end

@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram for grabNextWithBuilder method
+    
+    participant io.nats.client.impl.ParseTesting
+    participant CharBuffer
+    participant StringBuilder
+    
+    io.nats.client.impl.ParseTesting-->CharBuffer: grabNextWithBuilder(buffer)
+    
+    loop buffer has remaining
+        CharBuffer-->>CharBuffer: buffer.get()
+        alt c is a space
+            CharBuffer-->>io.nats.client.impl.ParseTesting: return builder.toString()
+        else
+            CharBuffer-->>StringBuilder: builder.append(c)
+        end
+    end
+    
+    CharBuffer-->>io.nats.client.impl.ParseTesting: return builder.toString()

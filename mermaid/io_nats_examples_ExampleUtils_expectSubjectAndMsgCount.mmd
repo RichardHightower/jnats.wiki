@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram: expectSubjectAndMsgCount Method
+    
+    participant ExampleUtils
+    participant String[]
+    participant String
+    participant ExampleArgs
+    
+    ExampleUtils -> ExampleArgs: expectSubjectAndMsgCount(args, usageString)
+    ExampleArgs -> String: ExampleArgs(args, ExampleArgs.Trail.COUNT, usageString)
+    alt containedUnknown || msgCount < 1
+        String --> ExampleUtils: usage(usageString)
+    else
+        ExampleArgs --> ExampleUtils: return ea
+    end

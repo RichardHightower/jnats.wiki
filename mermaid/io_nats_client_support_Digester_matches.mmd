@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Digester
+    participant String
+    participant StringHelper
+    participant Digest
+
+    Digester -> StringHelper: convert digestEntry to uppercase
+    StringHelper -> String: get digest algorithm
+    Digest -> Digest: convert algorithm to uppercase
+    Digester ->> String: check if digestEntry starts with algorithm
+    String ->> String: get substring of digestEntry excluding algorithm
+    Digester -->> StringHelper: return false if digestEntry does not start with algorithm
+    
+    Digester ->> Digest: get digest value
+    String ->> String: get substring of digestEntry after algorithm
+    String -->> String: return substring
+    
+    StringHelper -> String: compare digest value with substring
+    String --> String: return true if equal, false otherwise
+    
+    Digester --> String: return result of comparison

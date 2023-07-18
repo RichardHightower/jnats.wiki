@@ -1,0 +1,51 @@
+sequenceDiagram
+    autonumber
+    title Sequence Diagram for createPair method in class io.nats.client.NKey
+    
+    participant client as Client
+    participant NKey as NKey
+    participant keySpec as EdDSAPrivateKeySpec
+    participant privKey as EdDSAPrivateKey
+    participant pubKeySpec as EdDSAPublicKeySpec
+    participant pubKey as EdDSAPublicKey
+    participant encoded as char[]
+    
+    activate client
+    activate NKey
+    activate keySpec
+    activate privKey
+    activate pubKeySpec
+    activate pubKey
+    activate encoded
+    
+    client->>NKey: createPair(Type type, byte[] seed)
+    NKey->>keySpec: new EdDSAPrivateKeySpec(seed, NKey.ed25519)
+    keySpec-->>NKey: privKeySpec
+    
+    NKey->>privKey: new EdDSAPrivateKey(privKeySpec)
+    privKey-->>NKey: privKey
+    
+    NKey->>pubKeySpec: new EdDSAPublicKeySpec(privKey.getA(), NKey.ed25519)
+    pubKeySpec-->>NKey: pubKeySpec
+    
+    NKey->>pubKey: new EdDSAPublicKey(pubKeySpec)
+    pubKey-->>NKey: pubKey
+    
+    Note over NKey: Generate pubBytes
+    
+    NKey->>pubKey: pubKey.getAbyte()
+    pubKey-->>NKey: pubBytes
+    
+    NKey->>encoded: encodeSeed(type, bytes)
+    encoded-->>NKey: encoded
+    
+    NKey->>NKey: new NKey(type, null, encoded)
+    NKey-->>client: NKey instance
+    
+    deactivate client
+    deactivate NKey
+    deactivate keySpec
+    deactivate privKey
+    deactivate pubKeySpec
+    deactivate pubKey
+    deactivate encoded

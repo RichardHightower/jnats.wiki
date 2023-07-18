@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for ensureCapacity method in class io.nats.client.support.ByteArrayBuilder
+
+    participant Client as io.nats.client.support.ByteArrayBuilder
+    participant ByteBuffer
+    participant System as java.lang.System
+
+    Client->ByteBuffer: ensureCapacity(bytesNeeded)
+    ByteBuffer-->>Client: bytesAvailable = buffer.capacity() - buffer.position()
+    alt bytesAvailable < bytesNeeded
+        Client->>System: bufferAllocSize(buffer.position() + bytesNeeded, allocationSize)
+        System-->>Client: newBuffer
+        Client->>ByteBuffer: newBuffer.put(buffer.array(), 0, buffer.position())
+        ByteBuffer-->>Client: buffer = newBuffer
+    end
+
+    Client-->>Client: return this

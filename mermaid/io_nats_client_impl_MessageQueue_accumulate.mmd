@@ -1,0 +1,57 @@
+sequenceDiagram
+  title Accumulate Method - io.nats.client.impl.MessageQueue
+
+  participant Queue
+  participant Caller
+  participant NatsMessage
+  participant next
+  participant poisonPill
+  participant Consumer
+
+  Caller->>Queue: accumulate(maxSize, maxMessages, timeout)
+  alt Check mode
+    Queue-->>Caller: Throws IllegalStateException
+  else Check isRunning
+    Queue-->>Caller: Returns null
+  end
+  Caller->>Queue: poll(timeout)
+  Queue-->>Caller: Returns msg
+  alt Check maxMessages and size
+    Caller->>msg: getSizeInBytes()
+    alt Check maxMessages
+      Caller->>Queue: maxMessages <= 1?
+      alt Check size
+        Caller->>msg: getSizeInBytes()
+        Caller->>Queue: maxSize >= 0?
+        alt Remove msg and decrement size
+          Queue-->>Caller: Returns msg
+          Queue->>Queue: sizeInBytes -= size
+          Queue->>Queue: length -= 1
+        else Continue accumulating
+          alt Check next and poisonPill
+            Queue-->>Queue: next = peek()
+            alt Check next and poisonPill
+              Caller->>next: getSizeInBytes()
+              Caller->>Queue: maxSize < 0? OR (size + s) < maxSize?
+              alt Continue accumulating
+                Queue-->>Queue: sizeInBytes += s
+                Queue-->>Queue: length += 1
+              else Stop accumulating
+                Queue-->>Queue: Returns msg
+              end
+            else Finish accumulating
+              Queue-->>Queue: Returns msg
+            end
+          else Stop accumulating
+            Queue-->>Queue: Returns msg
+          end
+        end
+      end
+    else Finish accumulating
+      Queue-->>Queue: Returns msg
+    end
+  else Finish accumulating
+    Queue-->>Queue: Returns msg
+  end
+
+  Queue-->>Caller: Returns null

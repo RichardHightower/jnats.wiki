@@ -1,0 +1,40 @@
+sequenceDiagram
+    title visitSubject Method
+
+    participant "NatsFeatureBase" as NF
+    participant "PushSubscribeOptions" as PSO
+    participant "JetStreamApiException" as JAE
+    participant "JetStreamSubscription" as JS
+    participant "Message" as Msg
+    participant "MessageHandler" as MH
+
+    NF->PSO: PushSubscribeOptions.builder()
+    PSO->NF: With configuration
+    NF->JS: js.subscribe(subject, pso)
+    JS->NF: JetStreamSubscription
+    loop while pending > 0
+        NF->JS: sub.getConsumerInfo()
+        JS->NF: ConsumerInfo
+        NF->JS: sub.nextMessage()
+        alt Message is null
+            JS->NF: null
+            NF->NF: Check if last message was null
+            alt Last message was also null
+                NF->NF: return
+            else
+                NF->MH: handler.onMessage(m)
+                NF->NF: Check if pending == 0
+                NF->JS: --pending
+            end
+        else
+            JS->NF: Message
+            NF->MH: handler.onMessage(m)
+            NF->NF: Check if pending == 0
+            NF->JS: --pending
+        end
+    end
+
+    NF->JS: sub.unsubscribe()
+
+    NF->JAE: try
+    NF->NF: Loop done

@@ -1,0 +1,21 @@
+sequenceDiagram
+    title toJson Sequence Diagram for Class io.nats.client.api.SourceBase
+
+    participant SourceBase
+    participant StringBuilder
+    participant JsonUtils
+
+    SourceBase->StringBuilder: beginJson
+    StringBuilder-->>SourceBase: sb
+
+    SourceBase->JsonUtils: addField(sb, NAME, name)
+    SourceBase->>JsonUtils: addField(sb, OPT_START_SEQ, startSeq)
+    SourceBase->JsonUtils: addField(sb, OPT_START_TIME, startTime)
+    SourceBase->JsonUtils: addField(sb, FILTER_SUBJECT, filterSubject)
+    SourceBase->JsonUtils: addField(sb, EXTERNAL, external)
+
+    JsonUtils-->>SourceBase: sb
+    SourceBase->StringBuilder: endJson(sb)
+    StringBuilder-->>SourceBase: sb
+
+    SourceBase->>SourceBase: return sb.toString()

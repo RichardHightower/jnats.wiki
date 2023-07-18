@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant BenchmarkClass as "io.nats.client.FlushBenchmark"
+    participant SystemOut
+    participant OptionsClass
+    participant ConnectionClass
+    participant NatsClass
+    participant ExceptionClass
+
+    BenchmarkClass->>SystemOut: Print benchmark header
+    SystemOut->>SystemOut: Print header to console
+    BenchmarkClass->>OptionsClass: Create options with advanced stats
+    OptionsClass->>ConnectionClass: Connect with options
+    ConnectionClass->>NatsClass: Flush connection
+    NatsClass->>ConnectionClass: Response message
+    ConnectionClass->>SystemOut: Close connection
+    SystemOut->>SystemOut: Print total time to console
+    SystemOut->>SystemOut: Print flushes per second
+    SystemOut->>SystemOut: Print flush connection stats
+    ExceptionClass-->>SystemOut: Catch and throw exception
+    SystemOut-->>BenchmarkClass: Print exception message
+
+    Note right of BenchmarkClass: Flush loop\n执行100,000次
+    loop Loop example
+        BenchmarkClass->>ConnectionClass: Flush connection
+    end
+
+    Note over SystemOut, OptionsClass: System output
+    Note over ConnectionClass, NatsClass: Nats connection
+
+    title UML Sequence Diagram for FlushBenchmark.main()

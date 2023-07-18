@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram: notNonWildcardKvKey
+    participant Validator
+    participant String
+    participant int
+    participant char
+    participant boolean
+    Validator->String: notNonWildcardKvKey(s)
+    String->Validator: charAt(0)
+    Note right of Validator: Check if first character is a dot
+    Validator->boolean: return true
+    Validator->String: length()
+    String->Validator: charAt(x)
+    Note right of Validator: Loop through each character
+    Validator->char: < comparisons
+    char-->Validator: true, false
+    Validator->boolean: return true
+    Validator->boolean: return false

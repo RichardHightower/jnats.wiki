@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram
+
+    participant NatsConnection as io.nats.client.impl.NatsConnection
+    participant NatsSubscription
+    participant ByteArrayBuilder
+    participant ProtocolMessage
+
+    NatsConnection->ByteArrayBuilder: new ByteArrayBuilder()
+    NatsConnection->NatsSubscription: sub.getSID()
+    ByteArrayBuilder->ByteArrayBuilder: append(UNSUB_SP_BYTES)
+    ByteArrayBuilder->ByteArrayBuilder: append(sub.getSID())
+    NatsConnection->NatsSubscription: after > 0
+    Note over NatsConnection: after > 0 is true
+    ByteArrayBuilder->ByteArrayBuilder: append(SP)
+    ByteArrayBuilder->ByteArrayBuilder: append(after)
+    ByteArrayBuilder->ProtocolMessage: new ProtocolMessage(bab)
+    NatsConnection->NatsConnection: queueInternalOutgoing(ProtocolMessage)

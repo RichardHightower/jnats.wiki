@@ -1,0 +1,16 @@
+sequenceDiagram
+    title toJson for class io.nats.service.ServiceResponse
+    
+    participant ServiceResponse
+    participant StringBuilder
+    participant JsonUtils
+    
+    ServiceResponse->StringBuilder: beginJson()
+    ServiceResponse->JsonUtils: addField(sb, ID, id)
+    ServiceResponse->JsonUtils: addField(sb, NAME, name)
+    ServiceResponse->JsonUtils: addField(sb, VERSION, version)
+    ServiceResponse->>ServiceResponse: subToJson(sb)
+    ServiceResponse->JsonUtils: addField(sb, TYPE, type)
+    ServiceResponse->JsonUtils: addField(sb, METADATA, metadata)
+    StringBuilder-->ServiceResponse: endJson(sb)
+    ServiceResponse->>StringBuilder: toString()

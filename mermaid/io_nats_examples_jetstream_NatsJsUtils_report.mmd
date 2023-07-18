@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for report() method in class io.nats.examples.jetstream.NatsJsUtils
+    participant Iterator
+    participant NatsJsUtils
+    participant List
+    participant Message
+    participant ArrayList
+
+    Note right of NatsJsUtils: A utility class for Jetstream messaging with NATS
+
+    NatsJsUtils->Iterator: Call report() method
+    Iterator->NatsJsUtils: Call hasNext() method
+    Iterator->NatsJsUtils: Call next() method
+    NatsJsUtils->Message: Create new Message object
+    Message->ArrayList: Add message to ArrayList
+    NatsJsUtils->System: Print "Fetch ->"
+    NatsJsUtils->System: Print message data
+    NatsJsUtils->Iterator: Repeat until no more messages
+    Iterator->NatsJsUtils: Call hasNext() method
+    Iterator->NatsJsUtils: Call next() method
+    NatsJsUtils->Message: Create new Message object
+    Message->ArrayList: Add message to ArrayList
+    NatsJsUtils->System: Print message data
+    NatsJsUtils->System: Print " <- "
+    NatsJsUtils->List: Return messages

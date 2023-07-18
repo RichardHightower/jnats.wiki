@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram - connectFailed(io.nats.client.impl.NatsServerPool)
+
+    participant NatsServerPool
+    participant NatsUri
+    participant ServerPoolEntry
+
+    Note over NatsServerPool: connectFailed method
+
+    NatsServerPool->>NatsUri: equals(nuri)
+    alt Server found in list
+        NatsUri-->>NatsServerPool: true
+        NatsServerPool->>ServerPoolEntry: ++failedAttempts
+        Note over ServerPoolEntry: failedAttempts++
+        ServerPoolEntry-->>NatsServerPool: --
+        NatsServerPool->>ServerPoolEntry: failedAttempts >= maxConnectAttempts
+        alt Max connect attempts reached
+            ServerPoolEntry->>NatsServerPool: remove entry from list
+            NatsServerPool->>NatsUri: remove(x)
+        else
+            ServerPoolEntry-->>NatsServerPool: --
+        end
+    else Server not found in list
+        NatsUri-->>NatsServerPool: false
+    end

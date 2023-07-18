@@ -1,0 +1,13 @@
+sequenceDiagram
+    title Sequence Diagram - Class: io.nats.client.utils.RunProxy
+    
+    participant Server as "Server"
+    participant RunProxy as "io.nats.client.utils.RunProxy"
+    participant Executor as "Executor"
+    participant Socket as "Socket"
+    participant Client as "Client"
+    
+    Server->>RunProxy: runImpl()
+    RunProxy->>Server: server.accept()
+    Server->>Socket: client
+    Executor->>RunProxy: proxy(client)

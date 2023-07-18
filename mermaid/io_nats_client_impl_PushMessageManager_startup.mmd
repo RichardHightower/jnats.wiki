@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for startup method of class io.nats.client.impl.PushMessageManager
+
+    participant sub as NatsJetStreamSubscription
+    participant this as PushMessageManager
+    participant super as superclass
+
+    this ->> super: Call the super.startup method
+    Note right of this: Calls the startup method of the superclass
+
+    this ->> sub: Call the setBeforeQueueProcessor method
+    Note right of this: Sets the beforeQueueProcessor for the subscription
+
+    opt hb
+        this ->> this: Call the initOrResetHeartbeatTimer method
+        Note right of this: Initializes or resets the heartbeat timer
+    end

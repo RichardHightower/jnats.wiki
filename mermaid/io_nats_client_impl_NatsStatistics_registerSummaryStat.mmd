@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram - registerSummaryStat Method
+
+    participant NatsStatistics as NatsStats
+    participant Lock as Lock
+    participant LongSummaryStatistics as Stats
+
+    Note right of NatsStats: A note
+
+    NatsStats->>Lock: lock()
+    Lock-->NatsStats: lock acquired
+    NatsStats->>Stats: stats.accept(value)
+    NatsStats-->>Lock: unlock()

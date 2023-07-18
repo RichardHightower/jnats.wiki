@@ -1,0 +1,48 @@
+sequenceDiagram
+    title UML Sequence Diagram for buildProtocolConnectOptionsString Method
+    
+    participant Options as Options
+    participant URI as URI
+    participant Base64 as Base64
+    
+    Options ->> Options: buildProtocolConnectOptionsString(serverURI, includeAuth, nonce)
+    loop Loop through options
+        alt Connection name is not null
+            Options -> Options: appendOption(connectString, Options.OPTION_NAME, this.connectionName, true, true)
+        end
+        Options -> Options: appendOption(connectString, Options.OPTION_LANG, Nats.CLIENT_LANGUAGE, true, false)
+        Options -> Options: appendOption(connectString, Options.OPTION_VERSION, Nats.CLIENT_VERSION, true, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_PROTOCOL, "1", false, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_VERBOSE, String.valueOf(this.isVerbose()), false, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_PEDANTIC, String.valueOf(this.isPedantic()), false, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_TLS_REQUIRED, String.valueOf(this.isTLSRequired()), false, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_ECHO, String.valueOf(!this.isNoEcho()), false, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_HEADERS, String.valueOf(!this.isNoHeaders()), false, true)
+        Options -> Options: appendOption(connectString, Options.OPTION_NORESPONDERS, String.valueOf(!this.isNoNoResponders()), false, true)
+        alt Include Auth and nonce not null and AuthHandler not null
+            Options -->> Base64: encodeToString(sig)
+            Options -> Options: appendOption(connectString, Options.OPTION_NKEY, nkey, true, true)
+            Options -> Options: appendOption(connectString, Options.OPTION_SIG, encodedSig, true, true)
+            Options -> Options: appendOption(connectString, Options.OPTION_JWT, jwt, true, true)
+        else Include Auth
+            Options -->> URI: createURIForServer(serverURI)
+            URI ->> URI: getRawUserInfo()
+            alt UserInfo exists
+                URI --> URI: uriDecode(userInfo)
+                alt ':' exists in userInfo
+                    URI --> URI: uriDecode(userInfo.substring(0, at))
+                    URI --> URI: uriDecode(userInfo.substring(at + 1))
+                else ':' does not exist in userInfo
+                    URI --> URI: uriDecode(userInfo)
+                end
+                Options -> Options: appendOption(connectString, Options.OPTION_USER, uriUser, true, true)
+            else UserInfo does not exist
+                Options -> Options: appendOption(connectString, Options.OPTION_USER, this.username, true, true)
+            end
+            Options -> Options: appendOption(connectString, Options.OPTION_PASSWORD, uriPass, true, true)
+            Options -> Options: appendOption(connectString, Options.OPTION_AUTH_TOKEN, uriToken, true, true)
+        end
+    end
+    Options -> Options: appendOption(connectString, "}")
+    Options ->> Options: flip()
+    Options -->> Options: return connectString

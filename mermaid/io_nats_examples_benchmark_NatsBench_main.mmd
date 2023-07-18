@@ -1,0 +1,16 @@
+sequenceDiagram
+    title NatsBench.main
+    participant MainClass
+    participant Properties
+    participant NatsBench
+    participant System
+    
+    Note over MainClass: Create args array
+    MainClass->>Properties: Load Properties
+    Properties->>MainClass: Loaded Properties
+    MainClass->>NatsBench: Start NatsBench
+    NatsBench->>System: Print Exception Message
+    NatsBench-->>System: Print Stack Trace
+    NatsBench->>System: Exit with code -1
+    System-->>MainClass: Exit
+    MainClass->>System: Exit with code 0

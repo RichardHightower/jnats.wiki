@@ -1,0 +1,69 @@
+sequenceDiagram
+    title JsonParser.asNumber Sequence Diagram
+
+    participant JsonParser
+    participant val
+    participant initial
+    participant BigDecimal
+    participant retryAsDouble
+    participant d
+    participant ignore
+    participant at1
+    participant at2
+    participant bi
+
+    JsonParser->>val: Call asNumber() with val
+    alt Check initial
+        val->>initial: Get initial character
+        alt Check if decimal notation
+            JsonParser->>JsonParser: Call isDecimalNotation()
+            alt Use BigDecimal
+                JsonParser->>BigDecimal: Create BigDecimal with val
+                alt Check for -0.0
+                    JsonParser->>BigDecimal: Compare with BigDecimal.ZERO
+                    alt Return -0.0
+                        JsonParser-->>BigDecimal: Return JsonValue(-0.0)
+                    else Return bd
+                        JsonParser-->>BigDecimal: Return JsonValue(bd)
+                    end
+                else Parse as double
+                    JsonParser->>BigDecimal: Catch NumberFormatException
+                    JsonParser->>d: Parse val as Double
+                    alt Check for NaN or Infinite
+                        alt Throw JsonParseException
+                            JsonParser-->>JsonParser: Throw JsonParseException
+                        else Return d
+                            JsonParser-->>d: Return JsonValue(d)
+                        end
+                    else Catch NumberFormatException
+                        alt Throw JsonParseException
+                            JsonParser-->>JsonParser: Throw JsonParseException
+                        end
+                    end
+                end
+            else Block items like 00 01
+                alt Check if val starts with '0' followed by a digit
+                    JsonParser->>val: Get second character
+                    alt Throw JsonParseException
+                        JsonParser-->>val: Throw JsonParseException
+                    end
+                else Block items like -00 01
+                    JsonParser-->>val: Get second character
+                    alt Throw JsonParseException
+                        JsonParser-->>val: Throw JsonParseException
+                    end
+                end
+            end
+        else Check if initial is valid BigInteger
+            JsonParser->>bi: Create BigInteger with val
+            alt Check if bit length <= 31
+                JsonParser-->>bi: Return JsonValue(intValue)
+            else Check if bit length <= 63
+                JsonParser-->>bi: Return JsonValue(longValue)
+            else Return bi
+                JsonParser-->>bi: Return JsonValue(bi)
+            end
+        end
+    else Throw JsonParseException
+        JsonParser-->>JsonParser: Throw JsonParseException
+    end

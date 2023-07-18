@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for nextJson method in class io.nats.client.impl.AbstractListReader
+
+    participant Client
+    participant AbstractListReader
+    participant Engine
+
+    Client->AbstractListReader: nextJson(filter)
+    AbstractListReader-->Engine: internalNextJson(filterFieldName, filter)
+    Engine-->AbstractListReader: result
+    AbstractListReader-->Client: result
+
+    Note right of AbstractListReader: Check if filterFieldName is null
+    AbstractListReader->AbstractListReader: throw IllegalArgumentException
+
+    Note over AbstractListReader: Call internalNextJson method
+    
+    Note right of Engine: Perform internalNextJson operation

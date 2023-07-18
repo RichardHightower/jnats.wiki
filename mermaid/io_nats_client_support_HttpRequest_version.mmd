@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for HttpRequest version()
+
+    participant HttpRequest
+    participant IllegalArgumentException
+
+    HttpRequest->>IllegalArgumentException: version is null?
+    alt version is null
+        IllegalArgumentException-->>HttpRequest: throw exception
+    else
+        IllegalArgumentException-->>HttpRequest: return this
+    end

@@ -1,0 +1,27 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsServerPool
+
+    participant NatsServerPool
+    participant NatsUri
+    participant ServerPoolEntry
+    participant Object
+
+    Note right of NatsServerPool: nextServer()
+
+    NatsServerPool->>Object: synchronized
+    Object->>NatsServerPool: listLock
+
+    Note over NatsServerPool: If entryList is not empty
+    NatsServerPool->>ServerPoolEntry: entryList.remove(0)
+    ServerPoolEntry-->>NatsServerPool: entry
+
+    Note over NatsServerPool: Update entry's time
+    NatsServerPool->>entry: entry.lastAttempt = System.currentTimeMillis()
+
+    Note over NatsServerPool: Add entry back to the end of entryList
+    NatsServerPool->>entryList: entryList.add(entry)
+
+    NatsServerPool-->>NatsUri: entry.nuri
+
+    Note over NatsServerPool: If entryList is empty
+    NatsServerPool-->>NatsServerPool: null

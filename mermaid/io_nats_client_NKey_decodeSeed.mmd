@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML Sequence Diagram for decodeSeed Method (io.nats.client.NKey)
+
+    participant Class
+    participant decodeSeed
+    participant DecodedSeed
+    participant Arrays
+    participant IllegalArgumentException
+
+    Class ->> decodeSeed: decodeSeed(seed)
+    decodeSeed ->> decode: decode(seed)
+    decode -> decodeSeed: raw
+    decodeSeed ->> raw: raw[]
+
+    decodeSeed ->> raw: raw[0]
+    Note right of decodeSeed: Masking<br/>with 248
+    raw -->> decodeSeed: b1
+
+    decodeSeed -->> IllegalArgumentException: b1 != PREFIX_BYTE_SEED
+
+    decodeSeed ->> raw: raw[0]
+    decodeSeed ->> raw: raw[1]
+    Note right of decodeSeed: Masking<br/>with 7
+    raw -->> decodeSeed: b2
+
+    decodeSeed -->> IllegalArgumentException: !checkValidPublicPrefixByte(b2)
+
+    decodeSeed ->> raw: raw
+    Note right of decodeSeed: Copying<br/>bytes<br/>from 2 to end
+    raw -->> decodeSeed: dataBytes
+
+    decodeSeed -> DecodedSeed: new DecodedSeed()
+    DecodedSeed -->> retVal: assign prefix
+    DecodedSeed -->> retVal: assign bytes
+    decodeSeed -->> retVal: return retVal

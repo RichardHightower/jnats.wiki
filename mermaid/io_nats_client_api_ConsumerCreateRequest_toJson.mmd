@@ -1,0 +1,12 @@
+sequenceDiagram
+    title toJson Method for Class io.nats.client.api.ConsumerCreateRequest
+    participant ConsumerCreateRequest
+    participant StringBuilder
+    participant JsonUtils
+
+    ConsumerCreateRequest->StringBuilder: beginJson()
+    ConsumerCreateRequest->StringBuilder: addField(sb, STREAM_NAME, streamName)
+    ConsumerCreateRequest->JsonUtils: addField(sb, CONFIG, config)
+    StringBuilder-->>ConsumerCreateRequest: endJson(sb)
+
+    ConsumerCreateRequest-->>ConsumerCreateRequest: return endJson(sb).toString()

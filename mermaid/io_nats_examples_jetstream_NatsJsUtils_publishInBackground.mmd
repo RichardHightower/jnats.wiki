@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant js as JetStream
+    participant msg as Message
+    participant t as Thread
+
+    Note right of t: Create a new thread
+
+    t-->>js: publishInBackground(js, subject, prefix, count, delay)
+    activate t
+
+    loop for each message
+        t->>t: Check if sleep is required
+        alt Delay is greater than 0
+            t-->>t: Sleep for delay milliseconds
+        else Delay is equal to or less than 0
+            Note right of t: No sleep required
+        end
+
+        t->>t: Prepare data and message
+        t->>js: Publish the message
+        activate js
+
+        js-->>t: Message sent
+
+        deactivate js
+    end
+
+    Note right of t: Thread execution complete
+    t-->>t: Return the thread
+
+    deactivate t

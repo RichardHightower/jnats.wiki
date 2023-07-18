@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant NatsConnection
+    participant NatsUri
+    participant ServerInfo
+    participant ByteArrayBuilder
+    participant ProtocolMessage
+    participant CharBuffer
+    participant Exception
+    participant IOException
+
+    NatsConnection->>NatsConnection: sendConnect(nuri)
+
+    alt Get ServerInfo
+        NatsConnection->>ServerInfo: get()
+        ServerInfo-->>NatsConnection: info
+    end
+
+    NatsConnection->>NatsUri: toString()
+    NatsUri-->>NatsConnection: nuriString
+
+    NatsConnection->>CharBuffer: buildProtocolConnectOptionsString(nuriString, true, info.getNonce())
+    CharBuffer-->>NatsConnection: connectOptions
+
+    NatsConnection->>ByteArrayBuilder: append(CONNECT_SP_BYTES)
+    ByteArrayBuilder-->>NatsConnection: bab
+
+    NatsConnection->>ByteArrayBuilder: append(connectOptions)
+    ByteArrayBuilder-->>NatsConnection: bab
+
+    NatsConnection->>ProtocolMessage: new ProtocolMessage(bab)
+    ProtocolMessage-->>NatsConnection: message
+
+    NatsConnection->>NatsConnection: queueInternalOutgoing(message)
+
+    alt Exception Handling
+        NatsConnection->>Exception: throw new IOException("Error sending connect string", exp)
+        Exception-->>IOException: IOException
+    end

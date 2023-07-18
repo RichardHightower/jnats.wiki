@@ -1,0 +1,34 @@
+sequenceDiagram
+    title UML Sequence Diagram for _getMessage method in class io.nats.client.impl.NatsJetStreamManagement
+
+    participant "NatsJetStreamManagement" as A
+    participant "CachedStreamInfo" as B
+    participant "MessageGetRequest" as C
+    participant "String" as D
+    participant "byte[]" as E
+    participant "Message" as F
+    participant "JetStreamApiException" as G
+    participant "Error" as H
+    participant "MessageInfo" as I
+
+    A ->> C: validateNotNull(messageGetRequest, "Message Get Request")
+    A ->> A: getCachedStreamInfo(streamName)
+    A ->> B: getCachedStreamInfo(streamName)
+    B ->> A: csi.allowDirect
+    alt csi.allowDirect is true
+        A ->> D: String.format(JSAPI_DIRECT_GET_LAST, streamName, messageGetRequest.getLastBySubject())
+        A ->> E: null
+        A ->> F: makeRequestResponseRequired(subject, payload, jso.getRequestTimeout())
+        F -->> A: resp.isStatusMessage()
+        alt resp is status message
+            A -->> G: throw new JetStreamApiException(Error.convert(resp.getStatus()))
+        else resp is not status message
+            A ->> I: new MessageInfo(resp, streamName, true)
+        end
+    else csi.allowDirect is false
+        A ->> D: String.format(JSAPI_MSG_GET, streamName)
+        A ->> F: makeRequestResponseRequired(getSubject, messageGetRequest.serialize(), jso.getRequestTimeout())
+        A ->> I: new MessageInfo(resp, streamName, false).throwOnHasError()
+    end
+
+    Note over A: Return result of _getMessage

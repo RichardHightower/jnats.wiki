@@ -1,0 +1,46 @@
+sequenceDiagram
+    participant exArgs
+    participant nc
+    participant jsm
+    participant js
+    participant pullOptions
+    participant sub
+    participant messages
+
+    exArgs->>nc: ExampleArgs.builder("Pull Subscription using primitive No Wait, Use Cases", args, usageString).defaultStream("nowait-uc-stream").defaultSubject("nowait-uc-subject").defaultDurable("nowait-uc-durable").build();
+    nc-->>jsm: Nats.connect(ExampleUtils.createExampleOptions(exArgs.server))
+    jsm-->>exArgs: JetStreamManagement
+    Note right of jsm: Create a JetStreamManagement context.
+    jsm->>jsm: createStreamExitWhenExists(jsm, exArgs.stream, exArgs.subject)
+    jsm->>nc: flush(Duration.ofSeconds(1))
+    jsm->>js: JetStream js = nc.jetStream();
+    js-->>sub: js.subscribe(exArgs.subject, pullOptions)
+    nc-->>nc: flush(Duration.ofSeconds(1))
+    Note left of sub: 0. Initialize the subscription and pull.
+    alt Subscription with no messages
+        sub->>sub: sub.pullNoWait(10)
+        sub-->>messages: readMessagesAck(sub)
+    else Subscription with 10 messages
+        sub->>sub: sub.pullNoWait(10)
+        sub-->>messages: readMessagesAck(sub)
+    end
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)
+    sub->>sub: sub.pullNoWait(10)
+    sub-->>messages: readMessagesAck(sub)

@@ -1,0 +1,18 @@
+sequenceDiagram
+    title Sequence Diagram - toJson() Method for class io.nats.client.api.StreamInfoOptions
+
+    participant Class
+    participant toJsonMethod
+    participant StringBuilder
+    participant sbVariable
+
+    Class->toJsonMethod: toJson()
+
+    toJsonMethod->StringBuilder: beginJson()
+    toJsonMethod->StringBuilder: addField(sb, SUBJECTS_FILTER, subjectsFilter)
+    toJsonMethod->StringBuilder: addFldWhenTrue(sb, DELETED_DETAILS, deletedDetails)
+    toJsonMethod->StringBuilder: return endJson(sb).toString()
+
+    StringBuilder->sbVariable: Assign sb to sbVariable
+
+    toJsonMethod-->Class: Return sbVariable

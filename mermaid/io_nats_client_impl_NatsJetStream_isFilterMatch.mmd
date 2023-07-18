@@ -1,0 +1,43 @@
+sequenceDiagram
+    title UML Sequence Diagram for isFilterMatch Method
+
+    participant NatsJetStream as NatsJS
+    participant String as Str
+    participant IOException as IOE
+    participant JetStreamApiException as JSApiE
+
+    Note right of NatsJS: A method of class io.nats.client.impl.NatsJetStream
+
+    NatsJS->>Str: isFilterMatch(subscribeSubject, filterSubject, stream)
+    activate Str
+
+    Str-->>NatsJS: boolean value
+
+    alt subscribeSubject equals filterSubject
+        NatsJS->>Str: true
+        activate Str
+        Str-->>NatsJS: true
+    else filterSubject is null or empty or equals ">"
+        NatsJS->>Str: nullOrEmpty(filterSubject)
+        activate Str
+        Str-->>NatsJS: boolean value
+
+        alt lookupStreamSubject(stream) returns null
+            NatsJS->>Str: lookupStreamSubject(stream)
+            activate Str
+            Str-->>NatsJS: null
+        else lookupStreamSubject(stream) returns streamSubject
+            NatsJS->>Str: lookupStreamSubject(stream)
+            activate Str
+            Str-->>NatsJS: streamSubject
+
+            alt subscribeSubject equals streamSubject
+                NatsJS->>Str: true
+                activate Str
+                Str-->>NatsJS: true
+            end
+        end
+    end
+
+    NatsJS-->>Str: false
+    deactivate Str

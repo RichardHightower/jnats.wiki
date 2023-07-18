@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for decode method in class io.nats.client.NKey
+    participant Client
+    participant NKey
+    participant Arrays
+    participant IllegalArgumentException
+    Note right of NKey: decode(expectedType, src, safe)
+    Note over NKey,Client: byte[] raw = decode(src)
+    Client->>NKey: decode(src)
+    NKey->>Arrays: Arrays.copyOfRange(raw, 1, raw.length)
+    Arrays-->>NKey: dataBytes
+    NKey->>NKey: type = NKey.Type.fromPrefix(raw[0] & 0xFF)
+    Note over NKey: type == expectedType?
+    NKey-->>NKey: type != expectedType
+    NKey->>IllegalArgumentException: throw IllegalArgumentException
+    IllegalArgumentException-->>Client: "Unexpected type"
+    NKey-->>Client: null
+    NKey-->>Client: dataBytes

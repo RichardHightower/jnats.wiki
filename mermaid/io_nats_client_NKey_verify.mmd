@@ -1,0 +1,34 @@
+sequenceDiagram
+    title Verify method sequence diagram
+    
+    participant NKey
+    participant Signature
+    participant MessageDigest
+    participant EdDSAEngine
+    participant PublicKey
+    participant getKeyPair
+    participant EdDSAPublicKeySpec
+    participant EdDSAPublicKey
+    
+    Note over NKey: verify(input, signature)
+    Note over NKey: privateKeyAsSeed != null?
+    Note over NKey: sKey = getKeyPair().getPublic()
+    Note over NKey: else
+    Note over NKey: encodedPublicKey = getPublicKey()
+    Note over NKey: decodedPublicKey = decode(type, encodedPublicKey, false)
+    Note over NKey: pubKeySpec = new EdDSAPublicKeySpec(decodedPublicKey, NKey.ed25519)
+    Note over NKey: sKey = new EdDSAPublicKey(pubKeySpec)
+    Note over NKey: sgr.initVerify(sKey)
+    Note over NKey: sgr.update(input)
+    Note over NKey: return sgr.verify(signature)
+    
+    NKey->>EdDSAEngine: getInstance(NKey.ed25519.getHashAlgorithm())
+    EdDSAEngine->>MessageDigest: init
+    EdDSAEngine->>MessageDigest: update
+    NKey->>PublicKey: getKeyPair()
+    PublicKey->>+NKey: getPublic
+    NKey->>+EdDSAPublicKeySpec: EdDSAPublicKeySpec(decodedPublicKey, NKey.ed25519)
+    EdDSAPublicKeySpec->>+EdDSAPublicKey: EdDSAPublicKey(pubKeySpec)
+    NKey->>Signature: initVerify(sKey)
+    Signature->>Signature: update(input)
+    NKey->>Signature: verify(signature)

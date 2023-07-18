@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant JsonValueUtils
+    participant JsonValue
+    participant List
+    participant Duration
+    
+    Note right of JsonValueUtils: readNanosList(jsonValue, key, nullIfEmpty)
+    
+    activate JsonValueUtils
+    
+    Note over JsonValueUtils, Duration: list = read(jsonValue, key, v -> listOf(v, vv -> {...}))
+    
+    activate JsonValue
+    activate List
+    activate Duration
+    
+    JsonValue-->JsonValueUtils: jsonValue
+    JsonValueUtils->JsonValue: getLong(vv)
+    JsonValue-->JsonValueUtils: vv
+
+    alt l is null
+        JsonValueUtils-->>Duration: null
+    else l is not null
+        JsonValueUtils-->>Duration: Duration.ofNanos(l)
+    end
+    
+    deactivate JsonValue
+    deactivate Duration
+    
+    List-->JsonValueUtils: list
+    
+    Note over JsonValueUtils, List: return list.size() == 0 && nullIfEmpty ? null : list
+    
+    deactivate List
+    deactivate JsonValueUtils

@@ -1,0 +1,17 @@
+sequenceDiagram
+    title closeSocketImpl for class io.nats.client.impl.NatsConnection
+
+    participant this.currentServer
+    participant this.reader
+    participant this.writer
+    participant this.dataPortFuture
+    participant this.dataPort
+    participant cleanUpPongQueue
+
+    this.currentServer->>this.reader: stop()
+    this.currentServer->>this.writer: stop()
+    this.dataPortFuture->>this.reader: cancel(true)
+    this.dataPort->>this: close()
+    this->>cleanUpPongQueue: cleanUpPongQueue()
+    this.reader->>this.reader: stop()
+    this.writer->>this.writer: stop()

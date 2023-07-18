@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML sequence diagram for method printDiscovery
+
+    participant ServiceExample
+
+    ServiceExample ->> System.out: action + " " + label
+    System.out-->>ServiceExample: Print message
+    
+    ServiceExample -->> ArrayList: objects
+    loop through objects
+        ServiceExample ->> System.out: "  " + o
+        System.out-->>ServiceExample: Print message for o
+    end

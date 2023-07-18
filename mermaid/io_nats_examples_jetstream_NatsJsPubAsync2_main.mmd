@@ -1,0 +1,38 @@
+sequenceDiagram
+    title UML sequence diagram for method main in class io.nats.examples.jetstream.NatsJsPubAsync2
+
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant js as JetStream
+    participant NatsJsUtils
+    participant Helper
+    participant msg as Message
+    participant future as CompletableFuture<PublishAck>
+    participant queue as LinkedBlockingQueue<Helper>
+    participant redo as LinkedBlockingQueue<Helper>
+
+    exArgs->>nc: ExampleArgs.builder()
+    nc->>js: nc.jetStream()
+    nc->>NatsJsUtils: NatsJsUtils.createStreamOrUpdateSubjects()
+    loop x < stop
+        nc->>js: js.publishAsync()
+        js->>h: Publish a message
+        h->>queue: Add to queue
+    end
+    loop ackLatch.getCount() > 0
+        loop redo not empty
+            redo->>js: js.publishAsync()
+            js->>h: Republish message
+            h->>queue: Add to queue
+        end
+        alt future.isDone()
+            future->>pa: future.get()
+            pa->>ackLatch: Count down
+        else
+            h->>queue: Add back to queue
+        end
+    end
+    nc-->>nc: Close connection
+    alt Exception occurs
+        e->>System: e.printStackTrace()
+    end

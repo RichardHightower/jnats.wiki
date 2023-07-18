@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for NatsJetStream.subscribe()
+
+    participant NatsJetStream
+    participant io.nats.client.impl.NatsJetStream
+    participant Dispatcher
+    participant MessageHandler
+    participant PullSubscribeOptions
+    participant JetStreamSubscription
+    participant NatsDispatcher
+
+    NatsJetStream->io.nats.client.impl.NatsJetStream: subscribe(subject, dispatcher, handler, options)
+    io.nats.client.impl.NatsJetStream->Dispatcher: validateNotNull(dispatcher, "Dispatcher")
+    io.nats.client.impl.NatsJetStream->MessageHandler: validateNotNull(handler, "Handler")
+    io.nats.client.impl.NatsJetStream->PullSubscribeOptions: validateNotNull(options, "Pull Subscribe Options")
+    io.nats.client.impl.NatsJetStream->io.nats.client.impl.NatsJetStream: validateSubject(subject, isSubjectRequired(options))
+    io.nats.client.impl.NatsJetStream->io.nats.client.impl.NatsJetStream: createSubscription(subject, null, (NatsDispatcher) dispatcher, handler, false, null, options)
+    io.nats.client.impl.NatsJetStream->JetStreamSubscription: Return created subscription
+
+    Note right of io.nats.client.impl.NatsJetStream: A note

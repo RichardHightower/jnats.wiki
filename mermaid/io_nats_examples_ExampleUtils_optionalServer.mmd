@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for optionalServer Method
+
+    participant ExampleUtils as EU
+    participant String[] as Args
+    participant ExampleArgs as EA
+
+    EU->Args: optionalServer(args, usageString)
+    Args->EA: new ExampleArgs(args, null, usageString)
+    Note right of EA: Create new ExampleArgs<br>with args and usageString
+    alt containedUnknown is true
+        EA-->EU: Return ea
+        Note over EU: Display usage(usageString)
+    else containedUnknown is false
+        EA-->EU: Return ea
+    end

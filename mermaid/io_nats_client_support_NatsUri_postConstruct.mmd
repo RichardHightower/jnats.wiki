@@ -1,0 +1,31 @@
+sequenceDiagram
+    title UML Sequence Diagram for postConstruct method in io.nats.client.support.NatsUri class
+
+    participant NatsUri
+
+    Note right of NatsUri: A note
+
+    NatsUri->>uri.getScheme(): getScheme()
+    uri.getScheme()-->>NatsUri: return scheme
+
+    Note right of NatsUri: isSecure
+    NatsUri->>uri.getScheme(): getScheme()
+    uri.getScheme()-->>NatsUri: return scheme
+    NatsUri->>SECURE_PROTOCOLS: contains(s)
+    SECURE_PROTOCOLS-->>NatsUri: return result
+    NatsUri->>isSecure: isSecure = result
+
+    Note right of NatsUri: isWebsocket
+    NatsUri->>uri.getScheme(): getScheme()
+    uri.getScheme()-->>NatsUri: return scheme
+    NatsUri->>WSS_PROTOCOLS: contains(s)
+    WSS_PROTOCOLS-->>NatsUri: return result
+    NatsUri->>isWebsocket: isWebsocket = result
+
+    Note right of NatsUri: s
+    NatsUri->>uri.getHost(): getHost()
+    uri.getHost()-->>NatsUri: return host
+    NatsUri->>IPV4_RE: matcher(s)
+    IPV4_RE-->>NatsUri: return result
+    s-->>NatsUri: startsWith("[") && endsWith("]")
+    NatsUri->>hostIsIpAddress: hostIsIpAddress = result

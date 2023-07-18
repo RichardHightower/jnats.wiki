@@ -1,0 +1,49 @@
+sequenceDiagram
+    title UML Sequence Diagram for run() method in io.nats.client.impl.NatsConnectionWriter
+
+    participant ConnectionWriter
+    participant NatsMessage
+    participant NatsStatistics
+    participant Options
+    participant NatsConnectionWriter
+
+    ConnectionWriter->>NatsConnectionWriter: run()
+    Note right of ConnectionWriter: Instantiates NatsConnectionWriter
+
+    NatsConnectionWriter-->>ConnectionWriter: dataPortFuture.get()
+
+    Note right of ConnectionWriter: Initialize variables
+    ConnectionWriter->>NatsStatistics: getNatsStatistics()
+    Note over ConnectionWriter, NatsStatistics: stats
+
+    Note right of ConnectionWriter: Set maxAccumulate
+    Note right of ConnectionWriter: Enter while loop
+
+    loop while running
+        alt Reconnect mode
+            ConnectionWriter->>NatsConnectionWriter: reconnectOutgoing.accumulate()
+        else Normal mode
+            ConnectionWriter->>NatsConnectionWriter: outgoing.accumulate()
+        end
+
+        Note right of ConnectionWriter: Check if msg is null
+
+        alt msg is not null
+            ConnectionWriter->>NatsConnectionWriter: sendMessageBatch()
+            ConnectionWriter->>dataPort: send
+
+            ConnectionWriter->>NatsStatistics: update stats
+        else msg is null
+            Note right of ConnectionWriter: Continue loop
+        end
+    end
+
+    opt Exception - IOException, BufferOverflowException
+        ConnectionWriter->>NatsConnectionWriter: handleCommunicationIssue()
+    end
+
+    opt Exception - CancellationException, ExecutionException, InterruptedException
+        Note right of ConnectionWriter: Do nothing
+    end
+
+    ConnectionWriter->>NatsConnectionWriter: set running to false

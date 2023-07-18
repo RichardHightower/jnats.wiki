@@ -1,0 +1,70 @@
+sequenceDiagram
+    title PubSubBenchmark.executeWithLimiter
+
+    participant executeWithLimiter as A
+    participant Nats as B
+    participant CompletableFuture as C
+    participant Connection as D
+    participant Subscription as E
+    participant Message as F
+
+    A->>B: createPayload()
+    A->>B: getSubject()
+    A->>C: CompletableFuture<Void> go
+    A->>C: CompletableFuture<Void> subReady
+    A->>C: CompletableFuture<Void> pubReady
+    A->>C: CompletableFuture<Void> subDone
+    A->>C: CompletableFuture<Void> pubDone
+
+    alt subThread
+        A->>D: Nats.connect(connectOptions)
+        alt subConnect.getStatus() != Connection.Status.CONNECTED
+            throw Exception("Unable to connect") as G
+        else
+            A->>D: subConnect.subscribe(subject)
+            A->>D: defaultFlush(subConnect)
+            A->>D: sub.nextMessage(Duration.ofSeconds(5))
+            alt msg != null
+                count++
+            else
+                throw Exception("No messages within timeout.") as H
+            end
+            A->>D: subConnect.close()
+            A->>C: subDone.complete(null)
+        end
+    else
+        subReady.cancel(true)
+    end
+
+    alt pubThread
+        A->>D: Nats.connect(connectOptions)
+        alt pubConnect.getStatus() != Connection.Status.CONNECTED
+            throw Exception("Unable to connect") as I
+        else
+            A->>D: pubConnect.publish(subject, payload)
+            A->>D: adjustAndSleep(pubConnect)
+            A->>D: pubConnect.flush(Duration.ofSeconds(5))
+            A->>D: pubConnect.close()
+            A->>C: pubDone.complete(null)
+        end
+    else
+        pubReady.cancel(true)
+        A->>C: pubFailed()
+    end
+
+    A->>C: getFutureSafely(subReady)
+    A->>C: getFutureSafely(pubReady)
+
+    alt getException() != null
+        A->>C: go.complete(null)
+        return
+    end
+
+    A->>A: startTiming()
+    A->>C: go.complete(null)
+    A->>C: getFutureSafely(pubDone)
+    A->>C: getFutureSafely(subDone)
+    A->>A: endTiming()
+
+    A->>A: pubThread.join()
+    A->>A: subThread.join()

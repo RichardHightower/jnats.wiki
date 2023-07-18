@@ -1,0 +1,32 @@
+sequenceDiagram
+    title createSubscription for class io.nats.client.impl.NatsConnection
+    participant client as io.nats.client.impl.NatsConnection
+    participant dispatcher as NatsDispatcher
+    participant factory as NatsSubscriptionFactory
+    participant sub as NatsSubscription
+
+    Note right of client: Validates connection state
+    client->>client: isClosed()
+    alt Connection is closed
+        client-->>client: IllegalStateException("Connection is Closed")
+    else Connection is not closed
+        client->>client: isDraining()
+        alt Connection is draining
+            client-->>client: IllegalStateException("Connection is Draining")
+        else Connection is not draining
+            client->>dispatcher: this.inboxDispatcher.get()
+
+            Note right of client: Create NatsSubscription
+            client->>client: getNextSid()
+            client->>factory: factory == null
+            alt factory is null
+                client->>sub: new NatsSubscription()
+            else factory is not null
+                client->>factory: createNatsSubscription()
+                client->>sub: factory.createNatsSubscription()
+            end
+            client->>client: subscribers.put()
+            client->>client: sendSubscriptionMessage()
+            client-->>sub: return sub
+        end
+    end

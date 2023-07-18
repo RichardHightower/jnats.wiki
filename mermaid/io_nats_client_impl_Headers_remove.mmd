@@ -1,0 +1,29 @@
+sequenceDiagram
+    title UML Sequence Diagram - remove method for class io.nats.client.impl.Headers
+
+    participant Headers as H
+    participant Collection as C
+    participant String as S
+
+    H->>C: remove(keys)
+    activate C
+    loop for each key in keys
+        C->>S: key
+        activate S
+        S-->>C
+        deactivate S
+    end
+    C->>H: _remove(key)
+    activate H
+    H-->>C
+    deactivate H
+
+    H->>this: serialized = null
+    activate this
+    this-->>H
+    deactivate this
+
+    C-->>H: return result
+
+    deactivate C
+    deactivate H

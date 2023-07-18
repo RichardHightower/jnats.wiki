@@ -1,0 +1,39 @@
+sequenceDiagram
+    title simpleFetch Method Sequence Diagram
+
+    participant nc as Connection
+    participant js as JetStream
+    participant streamContext
+    participant consumerContext
+    participant fetchConsumeOptions
+    participant consumer
+    participant msg as Message
+
+    Note right of nc: A note
+    Note right of js: A note
+
+    nc->>streamContext: streamContext = nc.streamContext(STREAM)
+    streamContext->>consumerContext: consumerContext = streamContext.createOrUpdateConsumer(ConsumerConfiguration.builder().durable(consumerName).build())
+    alt FetchConsumeOptions
+        consumerContext-->>fetchConsumeOptions: fetchConsumeOptions = FetchConsumeOptions.builder().maxMessages(maxMessages).expiresIn(EXPIRES_SECONDS * 1000).build()
+    end
+    nc-->>nc: printExplanation(label, consumerName, maxMessages)
+
+    alt FetchConsumer
+        consumerContext->>consumer: FetchConsumer consumer = consumerContext.fetch(fetchConsumeOptions)
+        loop Fetching Messages
+            consumer->>msg: Message msg = consumer.nextMessage()
+            opt Messages Received
+                msg->>msg: msg.ack()
+                msg-->>consumer: receivedMessages < maxMessages
+                msg->>consumer: msg = consumer.nextMessage()
+            end
+        end
+    end
+
+    consumer-->>consumer: Close consumer
+    nc-->>nc: printSummary(receivedMessages, elapsed)
+    
+    nc->>nc: Catch JetStreamApiException | IOException
+    nc->>nc: Catch JetStreamStatusCheckedException | IOException | InterruptedException
+    nc->>nc: Catch Exception

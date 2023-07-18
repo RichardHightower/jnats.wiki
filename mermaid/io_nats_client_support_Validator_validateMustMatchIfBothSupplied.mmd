@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateMustMatchIfBothSupplied Method
+
+    participant Validator as io.nats.client.support.Validator
+    participant NatsJetStreamClientError
+
+    Validator->>Validator: validateMustMatchIfBothSupplied(s1, s2, err)
+    Note right of Validator: s1   | s2   || result\n---- | ---- || --------------\nnull | null || valid, null s2\nnull | y    || valid, y s2\nx    | null || valid, x s1\nx    | x    || valid, x s1\nx    | y    || invalid
+    Validator->>Validator: emptyAsNull(s1)
+    Validator->>Validator: emptyAsNull(s2)
+    alt s1 == null
+        Validator->>Validator: return s2
+    else s2 == null or s1.equals(s2)
+        Validator->>Validator: return s1
+    else
+        Validator->>NatsJetStreamClientError: throw err.instance()
+    end

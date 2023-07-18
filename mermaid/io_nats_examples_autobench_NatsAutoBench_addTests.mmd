@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for addTests Method
+
+    participant io.nats.examples.autobench.NatsAutoBench as NB
+    participant List<AutoBenchmark> as ABList
+    participant AutoBenchmarkConstructor as ABC
+
+    Note over NB: Start addTests method
+
+    NB->>+ABList: baseMsgs, maxSize, tests, sizes, msgsMultiple, abc
+    loop for loop i in sizes
+        NB->>+ABList: i
+        ABList->>i: sizes[i]
+        ABList->>msgsMultiple[i]: msgsMultiple[i]
+        ABList-->>ABC: construct(size, msgMult * baseMsgs)
+
+        alt size > maxSize
+            NB->>ABList: break
+        end
+
+        NB-->ABList: add constructed test to tests
+    end
+
+    Note over NB: End addTests method

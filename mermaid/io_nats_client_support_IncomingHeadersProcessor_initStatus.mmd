@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram for initStatus method
+
+    participant io.nats.client.support.IncomingHeadersProcessor as InHeadersProc
+    participant Token
+    participant Status
+
+    InHeadersProc->>Token: initStatus(serialized, len, tSpace)
+    Token-->>InHeadersProc: tCode
+    Token->Token: tVal = new Token(serialized, len, tCode, null)
+    Token->Token: crlf = new Token(serialized, len, tVal, TokenType.CRLF)
+
+    alt If tVal is a space
+        Token->>Token: tVal = new Token(serialized, len, tVal, TokenType.TEXT)
+        Token->Token: crlf = new Token(serialized, len, tVal, TokenType.CRLF)
+    else
+        Token->Token: tVal.mustBe(TokenType.CRLF)
+        Token->Token: crlf = tVal
+    end
+
+    Token->Status: inlineStatus = new Status(tCode, tVal)
+    Status-->>InHeadersProc: return crlf

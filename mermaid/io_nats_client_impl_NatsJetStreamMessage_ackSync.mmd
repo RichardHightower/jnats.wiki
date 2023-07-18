@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram - ackSync method of NatsJetStreamMessage
+
+    participant NatsJetStreamMessage
+    participant Connection
+    participant AckAck
+
+    NatsJetStreamMessage->>NatsJetStreamMessage: ackHasntBeenTermed()
+    alt Ack condition is true
+        NatsJetStreamMessage->>NatsJetStreamMessage: validateDurationRequired(d)
+        NatsJetStreamMessage->>NatsJetStreamMessage: getJetStreamValidatedConnection()
+        NatsJetStreamMessage->>Connection: nc.request(replyTo, AckAck.bytes, d)
+        alt Ack response received
+            Connection-->>NatsJetStreamMessage: response
+        else Ack response not received
+            NatsJetStreamMessage->>TimeoutException: throw TimeoutException("Ack response timed out.")
+        end
+        NatsJetStreamMessage->>NatsJetStreamMessage: lastAck = AckAck
+    end

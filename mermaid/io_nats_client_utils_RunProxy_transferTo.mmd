@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram - transferTo method
+
+    participant from as Socket
+    participant to as Socket
+    participant in as InputStream
+    participant out as OutputStream
+    participant ex as Exception
+    participant System as System
+
+    from->>in: getInputStream()
+    in->>out: read()
+
+    alt ch < 0
+        out->>System: write()
+        Note right of in: end loop
+    else
+        out->>in: write()
+        in->>out: read()
+    end
+
+    Note over ex: Catch Exception
+
+    ex-->>System: printStackTrace()
+
+    Note over System: Print error message

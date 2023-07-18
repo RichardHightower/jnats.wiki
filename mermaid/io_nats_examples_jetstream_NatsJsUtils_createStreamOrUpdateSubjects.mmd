@@ -1,0 +1,63 @@
+sequenceDiagram
+    title createStreamOrUpdateSubjects for class io.nats.examples.jetstream.NatsJsUtils
+
+    participant jsm as JetStreamManagement
+    participant si as StreamInfo
+    participant sc as StreamConfiguration
+
+    jsm->>NatsJsUtils: createStreamOrUpdateSubjects(jsm, streamName, storageType, subjects)
+    activate NatsJsUtils
+
+    NatsJsUtils->>NatsJsUtils: getStreamInfoOrNullWhenNotExist(jsm, streamName)
+    activate NatsJsUtils
+    NatsJsUtils-->>NatsJsUtils: si
+
+    alt si is null
+        NatsJsUtils->>NatsJsUtils: createStream(jsm, streamName, storageType, subjects)
+        activate NatsJsUtils
+        NatsJsUtils-->>NatsJsUtils: si
+    else
+        NatsJsUtils->>NatsJsUtils: si.getConfiguration()
+        activate NatsJsUtils
+        NatsJsUtils-->>NatsJsUtils: sc
+
+        NatsJsUtils->>NatsJsUtils: sc.getSubjects()
+        activate NatsJsUtils
+        NatsJsUtils-->>NatsJsUtils: subjects
+
+        loop check subjects
+            NatsJsUtils->>NatsJsUtils: sc.getSubjects().contains(sub)
+            activate NatsJsUtils
+            NatsJsUtils-->>NatsJsUtils: contains
+            deactivate NatsJsUtils
+
+            alt subject not in configuration
+                NatsJsUtils->>NatsJsUtils: sc.getSubjects().add(sub)
+                activate NatsJsUtils
+                NatsJsUtils-->>NatsJsUtils: updated configuration
+                deactivate NatsJsUtils
+            end
+        end
+
+        alt configuration needs update
+            NatsJsUtils->>NatsJsUtils: StreamConfiguration.builder(sc).subjects(sc.getSubjects()).build()
+            activate NatsJsUtils
+            NatsJsUtils-->>jsm: jsm.updateStream(sc)
+            activate jsm
+            jsm-->>NatsJsUtils: si
+            deactivate jsm
+        else
+            NatsJsUtils->>NatsJsUtils: si.getConfiguration().getSubjects()
+            activate NatsJsUtils
+            NatsJsUtils-->>NatsJsUtils: subjects
+            deactivate NatsJsUtils
+        end
+    end
+
+    NatsJsUtils-->>jsm: si
+    deactivate NatsJsUtils
+
+    Note right of NatsJsUtils: Existing stream was updated?
+    Note left of NatsJsUtils: Existing stream contained subjects?
+
+    jsm-->>NatsJsUtils: si

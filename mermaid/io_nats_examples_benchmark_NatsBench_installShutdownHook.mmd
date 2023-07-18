@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for installShutdownHook() Method
+
+    participant NatsBench as NatsBench
+    participant Runtime as Runtime
+    participant Thread as Thread
+    participant System as System
+
+    NatsBench -> Runtime: addShutdownHook(shutdownHook)
+    
+    Runtime -> NatsBench: shutdownHook = new Thread()
+    loop Loop example
+        Thread -> NatsBench: Run method
+            System -> System: Print "Caught CTRL-C, shutting down gracefully..."
+            NatsBench -> shutdown(set): set(true)
+            System -> System: Print "Sent=<sent>"
+            System -> System: Print "Received=<received>"
+    end

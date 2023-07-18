@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for gatherHeaders method
+
+    participant Reader as io.nats.client.impl.NatsConnectionReader
+    participant Incoming as IncomingHeadersProcessor
+    participant API as io.nats.client.impl.NatsConnectionReader
+
+    Reader->>Reader: gatherHeaders(maxPos)
+    alt msgHeaders position is less than maxPos
+        Reader->>Reader: Copy bytes from buffer to msgHeaders
+    else msgHeaders position is equal to msgHeaders length
+        Reader->>Incoming: Create IncomingHeadersProcessor with msgHeaders
+        note right of Incoming: Set incoming headers
+        Incoming->>API: Notify API
+        Reader->>Reader: Move to next mode
+    else
+        Reader->>API: Throw error
+    end

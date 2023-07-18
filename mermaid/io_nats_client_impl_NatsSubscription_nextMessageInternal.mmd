@@ -1,0 +1,31 @@
+sequenceDiagram
+    title NatsSubscription: nextMessageInternal
+
+    participant NatsSubscription
+    participant Dispatcher
+    participant IncomingQueue
+    participant NatsMessage
+
+    Note right of NatsSubscription: Check if dispatcher is not null
+
+    alt Dispatcher is not null
+        NatsSubscription->>Dispatcher: Thow IllegalStateException
+    else
+        Note right of NatsSubscription: Check if incoming is null
+        alt Incoming is null
+            NatsSubscription->>NatsSubscription: Thow IllegalStateException
+        else
+            NatsSubscription->>IncomingQueue: Pop message with timeout
+            Note right of NatsSubscription: Check if incoming is inactive
+            Note over NatsSubscription,IncomingQueue: Throw IllegalStateException
+            alt Message is not null
+                NatsSubscription->>NatsSubscription: Increment delivered count
+            end
+            Note over NatsSubscription: Check if unsub limit reached
+            Note over NatsSubscription: Invalidate connection
+            NatsSubscription->>NatsMessage: Return message
+        end
+    end
+
+    Note over NatsSubscription,Dispatcher: IllegalStateException
+    Note over NatsSubscription,IncomingQueue: IllegalStateException

@@ -1,0 +1,35 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsJetStreamSubscription - _nextUnmanaged
+    participant Subs
+    participant A
+    participant B
+    participant C
+    participant D
+    Note right of Subs: A note
+    Subs->>A: Synchronous call
+    A->>B: Invoke nextMessageInternal with Duration of timeLeftNanos
+    B-->>A: Message
+    A->>C: Invoke manager.manage(msg)
+    C-->>A: MESSAGE
+    A-->>Subs: Return msg
+    alt manager.manage(msg) = MESSAGE
+        Subs->>B: Return msg
+    else manager.manage(msg) = STATUS_TERMINUS
+        alt expectedPullSubject == null || expectedPullSubject.equals(msg.getSubject())
+            Subs-->D: Return null
+        else
+            B->>D: Return null
+        end
+    else manager.manage(msg) = STATUS_ERROR
+        alt expectedPullSubject == null || expectedPullSubject.equals(msg.getSubject())
+            Subs-->>D: Throw JetStreamStatusException
+        else
+            B-->>D: Throw JetStreamStatusException
+        end
+    end
+    Subs->>A: Synchronous call
+    A->>B: Update timeLeftNanos
+    B-->>A: Message
+    A->>C: Go to next iteration
+    C-->>A: Next iteration
+    A-->>Subs: Return null

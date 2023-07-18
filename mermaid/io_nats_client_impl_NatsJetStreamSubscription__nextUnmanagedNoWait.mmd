@@ -1,0 +1,22 @@
+sequenceDiagram
+    title Sequence Diagram for _nextUnmanagedNoWait method
+
+    participant Subs as io.nats.client.impl.NatsJetStreamSubscription
+
+    Subs->>Subs: while (true)
+    Subs->>Subs: Message msg = nextMessageInternal(null)
+    Subs-->>Subs: if (msg == null)
+    Subs->>Subs: switch(manager.manage(msg))
+    Subs->>Subs: case MESSAGE
+    Subs-->>Subs: return msg
+    Subs->>Subs: case STATUS_TERMINUS
+    Subs-->>Subs: if (expectedPullSubject == null or expectedPullSubject equals msg.getSubject())
+    Subs-->>Subs: return null
+    Subs->>Subs: break
+    Subs->>Subs: case STATUS_ERROR
+    Subs-->>Subs: if (expectedPullSubject == null or expectedPullSubject equals msg.getSubject())
+    Subs-->>Subs: throw new JetStreamStatusException(msg.getStatus(), this)
+    Subs->>Subs: break
+    Subs->>Subs: // Check again
+    Subs->>Subs: // 1. Any STATUS_HANDLED
+    Subs->>Subs: // 2. STATUS_TERMINUS or STATUS_ERRORS that aren't for expected pullSubject

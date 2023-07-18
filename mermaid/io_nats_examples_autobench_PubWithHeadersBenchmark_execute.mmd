@@ -1,0 +1,57 @@
+sequenceDiagram
+    participant PubWithHeadersBenchmark
+    participant Options
+    participant Nats
+    participant Headers
+    participant NUID
+    participant Connection
+    participant NatsMessage
+    
+    PubWithHeadersBenchmark->Options: execute(Options connectOptions)
+    Options->NUID: getMessageSize()
+    NUID->Options: msize
+    Options->PubWithHeadersBenchmark: msize
+    
+    loop While headersSize < 4
+        Options->NUID: headersSize
+        NUID->Options: headersSize
+        Options->PubWithHeadersBenchmark: headersSize
+    end
+    
+    PubWithHeadersBenchmark->NUID: getMessageSize()
+    NUID->PubWithHeadersBenchmark: headersSize
+    PubWithHeadersBenchmark->NUID: Math.max(0, msize - headersSize)
+    NUID->PubWithHeadersBenchmark: msize
+    PubWithHeadersBenchmark->Headers: byte[] payload
+    PubWithHeadersBenchmark->StringBuilder: new StringBuilder()
+    
+    loop While sb.length() < headersSize
+        StringBuilder->NUID: NUID.nextGlobal()
+        NUID->StringBuilder: sb
+        StringBuilder->PubWithHeadersBenchmark: sb.length()
+    end
+    
+    PubWithHeadersBenchmark->StringBuilder: sb.substring(0, headersSize - 3)
+    PubWithHeadersBenchmark->PubWithHeadersBenchmark: getSubject()
+    
+    PubWithHeadersBenchmark->Nats: Nats.connect(connectOptions)
+    Nats-->PubWithHeadersBenchmark: nc
+    PubWithHeadersBenchmark->Connection: startTiming()
+    
+    loop For i in 0 to getMessageCount()
+        Connection-->PubWithHeadersBenchmark: nc
+        PubWithHeadersBenchmark->Publication: nc.publish(NatsMessage.builder().subject(subject).data(payload).headers(new Headers().put("hdr", headerValue)).build())
+        Publication->Headers: new Headers().put("hdr", headerValue)
+        Headers-->Publication: headerValue
+        Publication->NatsMessage: NatsMessage.builder().subject(subject).data(payload).headers(new Headers().put("hdr", headerValue)).build()
+        NatsMessage-->Publication: NatsMessage.builder().subject(subject).data(payload).headers(new Headers().put("hdr", headerValue)).build()
+    end
+    
+    PubWithHeadersBenchmark->Connection: defaultFlush(nc)
+    
+    PubWithHeadersBenchmark->Connection: endTiming()
+    Connection-->PubWithHeadersBenchmark: nc
+    
+    Connection->Nats: nc.close()
+    
+    PubWithHeadersBenchmark->IOException: setException(ex)

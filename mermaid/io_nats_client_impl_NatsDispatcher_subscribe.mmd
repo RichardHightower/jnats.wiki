@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for method subscribe in class io.nats.client.impl.NatsDispatcher
+    participant NatsDispatcher
+    participant MessageHandler
+    NatsDispatcher->>MessageHandler: subscribe(subject, queueName, handler)
+    alt Subject is null or empty
+        NatsDispatcher->>IllegalArgumentException: throw exception
+    else if QueueName is null or empty
+        NatsDispatcher->>IllegalArgumentException: throw exception
+    else if MessageHandler is null
+        NatsDispatcher->>IllegalArgumentException: throw exception
+    else
+        NatsDispatcher->>NatsDispatcher: subscribeImplCore(subject, queueName, handler)
+        NatsDispatcher-->>MessageHandler: return Subscription
+    end

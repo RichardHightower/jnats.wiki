@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for method create() in class io.nats.client.impl.NatsKeyValue
+    participant API
+    participant Consumer
+    participant NatsKeyValue
+    Note over API, Consumer: Communication through JetStream
+    NatsKeyValue->API: validateNonWildcardKvKeyRequired(key)
+    API->>Consumer: JetStreamApiException
+    Consumer-->NatsKeyValue: handle JetStreamApiException
+    NatsKeyValue->>NatsKeyValue: update(key, value, 0)
+    Note over NatsKeyValue: Check if last operation is PUT
+    NatsKeyValue-->>API: long value
+    opt Error handling
+        NatsKeyValue->>NatsKeyValue: _get(key)
+        Note over NatsKeyValue: Check if last operation is DELETE or PURGE
+        alt Last operation is not PUT
+            Note over NatsKeyValue: Call update()
+            NatsKeyValue->>NatsKeyValue: update(key, value, kve.getRevision())
+        else Last operation is PUT
+        end
+    end
+    Note over NatsKeyValue, API: Communication through JetStream
+    API-->>Consumer: JetStreamApiException
+    Consumer-->NatsKeyValue: handle JetStreamApiException
+    NatsKeyValue->>NatsKeyValue: throw e

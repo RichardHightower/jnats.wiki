@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant A as io.nats.client.impl.ParseTesting
+    participant SystemOut as System.out
+    participant NumberFormat as NumberFormat.getInstance()
+    participant TestRunner
+    participant TestMethod1
+    participant TestMethod2
+    participant TestMethod3
+    participant TestMethod4
+    participant TestMethod5
+    
+    A->>+SystemOut: println("###")
+    A->>+SystemOut: printf("### Running parse tests with %s msgs.\n", NumberFormat.getInstance().format(iterations))
+    A->>+SystemOut: println("###")
+    A->>+TestRunner: runTest(iterations, "+OK")
+    A->>+TestRunner: runTest(iterations, "PONG")
+    A->>+TestRunner: runTest(iterations, "INFO " + infoJson)
+    A->>+TestRunner: runTest(iterations, "MSG longer.subject.abitlikeaninbox 22 longer.replyto.abitlikeaninbox 234")
+    A->>+TestRunner: runTest(iterations, "-ERR some error with spaces in it")
+    TestRunner->>TestMethod1: runTest(iterations, "+OK")
+    TestRunner->>TestMethod2: runTest(iterations, "PONG")
+    TestRunner->>TestMethod3: runTest(iterations, "INFO " + infoJson)
+    TestRunner->>TestMethod4: runTest(iterations, "MSG longer.subject.abitlikeaninbox 22 longer.replyto.abitlikeaninbox 234")
+    TestRunner->>TestMethod5: runTest(iterations, "-ERR some error with spaces in it")

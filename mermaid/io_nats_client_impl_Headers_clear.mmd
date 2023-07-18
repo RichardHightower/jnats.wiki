@@ -1,0 +1,11 @@
+sequenceDiagram
+    title Sequence Diagram for Method clear() in class io.nats.client.impl.Headers
+
+    participant Headers
+    participant valuesMap
+    participant lengthMap
+
+    Headers->>valuesMap: clear()
+    Headers->>lengthMap: clear()
+    Headers->>Headers: set dataLength = 0
+    Headers->>Headers: set serialized = null

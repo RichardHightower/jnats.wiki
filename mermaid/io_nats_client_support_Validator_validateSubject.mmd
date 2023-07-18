@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateSubject()
+    participant Validator
+    participant Caller
+
+    Caller->>Validator: validateSubject(subject, label, required, cantEndWithGt)
+    alt subject is empty
+        Validator-->>Caller: IllegalArgumentException
+    else
+        Validator-->>Caller: null
+    end
+    alt subject is not empty
+        Validator-->>Caller: subject.split()
+        loop for each segment in segments
+            alt segment is ">"
+                alt cantEndWithGt is false or segment is not the last segment
+                    Validator-->>Caller: IllegalArgumentException
+                end
+            else segment is not "*"
+                alt segment is not printable
+                    Validator-->>Caller: IllegalArgumentException
+                end
+            end
+        end
+        Validator-->>Caller: subject
+    end

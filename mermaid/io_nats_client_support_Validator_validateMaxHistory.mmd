@@ -1,0 +1,13 @@
+sequenceDiagram
+    title io.nats.client.support.Validator.validateMaxHistory
+
+    participant Validator
+    participant IllegalArgumentException
+    participant int
+
+    Validator->>Validator: validateMaxHistory(max)
+    alt max < 1 || max > MAX_HISTORY_PER_KEY
+        Validator->>IllegalArgumentException: throw IllegalArgumentException
+    else
+        Validator->>int: return max
+    end

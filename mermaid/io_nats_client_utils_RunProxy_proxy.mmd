@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram - Proxy Method
+    participant RunProxy as "io.nats.client.utils.RunProxy"
+    participant Socket as "Socket"
+    participant executor as "Executor"
+    participant remote as "Socket"
+    Note right of RunProxy: Create the proxy method
+    RunProxy->>Socket: handshake(client)
+    Socket-->>RunProxy: remote
+    alt If remote is not null
+        RunProxy->>executor: transferTo(remote, client, \"remote -> client\")
+        RunProxy->>executor: transferTo(client, remote, \"client -> remote\")
+    else
+        Note left of Socket: Print error message
+    end

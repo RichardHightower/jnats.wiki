@@ -1,0 +1,65 @@
+sequenceDiagram
+    title UML Sequence Diagram for readStringListIgnoreEmpty() Method
+
+    participant jsonValue as "JsonValue"
+    participant key as "String"
+    participant jv as "JsonValue"
+    participant v as "String"
+
+    Note over jsonValue: Input Parameter
+
+    jsonValue->>JsonUtils: read(jsonValue, key, v -> listOf(v, jv -> { ... }))
+
+    Note over JsonUtils: Static Method
+
+    activate JsonUtils
+
+    Note right of JsonUtils: Local Variables
+
+    jv->>jv: Check if jv.string != null
+
+    alt jv.string != null
+        jv-->>jv: Trim jv.string
+
+        jv->>jv: Check if trimmed string length > 0
+
+        alt trimmed string length > 0
+            jv-->>jv: Return trimmed string
+
+            jv->>jv: Return null
+        end
+    else jv.string == null
+        jv->>jv: Return null
+    end
+
+    deactivate JsonUtils
+
+    Note over jsonValue: Return Value
+
+    jsonValue-->>JsonValueUtils: List<String>
+
+    Note over JsonValueUtils: Class
+
+    JsonResponse-->jsonValue: Call readStringListIgnoreEmpty(jsonValue, key)
+
+    Note over JsonResponse: Class
+
+    jsonValue-->>jsonValue: Check if string != null
+
+    alt string != null
+        jsonValue-->>jsonValue: Trim string
+
+        jsonValue-->>jsonValue: Check if trimmed string length > 0
+
+        alt trimmed string length > 0
+            jsonValue-->>jsonValue: Return trimmed string
+
+            jsonValue-->>jsonValue: Return null
+        end
+    else string == null
+        jsonValue-->>jsonValue: Return null
+    end
+
+    Note over jsonValue: Return Value
+
+    jsonValue-->>JsonResponse: List<String>

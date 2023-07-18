@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram: _getLast() method in io.nats.client.impl.NatsFeatureBase
+    participant Client
+    participant NatsFeatureBase
+    participant JetStreamApiException
+    participant MessageInfo
+    participant IOException
+    NatsFeatureBase->Client: _getLast(subject)
+    Client->>JetStreamApiException: getLastMessage(streamName, subject)
+    JetStreamApiException->>NatsFeatureBase: getLastMessage(streamName, subject)
+    alt JetStreamApiException.getApiErrorCode() == JS_NO_MESSAGE_FOUND_ERR
+        NatsFeatureBase->Client: return null
+    else
+        NatsFeatureBase->JetStreamApiException: throw jsae
+    end
+    JetStreamApiException->IOException: throws IOException
+    JetStreamApiException->JetStreamApiException: throws JetStreamApiException
+    JetStreamApiException->>NatsFeatureBase: throws JetStreamApiException
+    alt JetStreamApiException.getApiErrorCode() == JS_NO_MESSAGE_FOUND_ERR
+        NatsFeatureBase->Client: return null
+    else
+        NatsFeatureBase->JetStreamApiException: throw jsae
+    end
+    NatsFeatureBase->Client: return MessageInfo

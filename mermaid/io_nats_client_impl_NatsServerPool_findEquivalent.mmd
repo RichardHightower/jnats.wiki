@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for findEquivalent method
+    
+    participant io.nats.client.impl.NatsServerPool
+    participant List<NatsUri>
+    participant NatsUri
+    
+    io.nats.client.impl.NatsServerPool ->> List<NatsUri>: findEquivalent(list, toFind)
+    List<NatsUri> ->> NatsUri: get(i)
+    NatsUri ->> NatsUri: equivalent(toFind)
+    NatsUri -->> List<NatsUri>: return i
+    List<NatsUri]-->> io.nats.client.impl.NatsServerPool: return -1

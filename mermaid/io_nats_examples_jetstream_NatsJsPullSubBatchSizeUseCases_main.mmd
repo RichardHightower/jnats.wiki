@@ -1,0 +1,64 @@
+sequenceDiagram
+    participant main
+    participant ExampleArgs
+    participant Connection
+    participant Nats
+    participant JetStreamManagement
+    participant JetStream
+    participant PullSubscribeOptions
+    participant System
+    participant JetStreamSubscription
+    participant List
+
+    main->>ExampleArgs: call builder method
+    ExampleArgs->>ExampleUtils: call createExampleOptions method
+    ExampleUtils->>Nats: call connect method with example options
+    Nats->>Connection: create Connection
+    main->>JetStreamManagement: call jetStreamManagement method with Connection
+    Note right of JetStreamManagement: A note
+    JetStreamManagement-->>main: return JetStreamManagement context
+    main->>JetStream: call jetStream method with Connection
+    JetStream-->>main: return JetStream context
+    main->>PullSubscribeOptions: call builder method
+    PullSubscribeOptions-->>main: return PullSubscribeOptions
+    main->>System: print message
+    main->>JetStream: call subscribe method with subject and pullOptions
+    JetStream-->>main: return JetStreamSubscription
+    main->>Connection: call flush method with duration 
+    Connection-->>main: return flushed connection
+    main->>JetStreamSubscription: call pull method with batch size
+    JetStreamSubscription-->>main: return pulled messages
+    main->>System: print message
+    main->>JetStream: call publish method with subject and messages
+    JetStream-->>main: return JetStream context
+    main->>JetStreamSubscription: call readMessagesAck method
+    JetStreamSubscription-->>main: return list of messages
+    main->>System: print message
+    main->>System: print message with size of messages
+    main->>JetStream: call publish method with subject and messages
+    JetStream-->>main: return JetStream context
+    main->>JetStreamSubscription: call readMessagesAck method
+    JetStreamSubscription-->>main: return list of messages
+    main->>System: print message
+    main->>System: print message with size of messages
+    main->>JetStreamSubscription: call readMessagesAck method
+    JetStreamSubscription-->>main: return list of messages
+    main->>System: print message
+    main->>JetStreamSubscription: call pull method with batch size
+    JetStreamSubscription-->>main: return pulled messages
+    main->>JetStreamSubscription: call readMessagesAck method
+    JetStreamSubscription-->>main: return list of messages
+    main->>System: print message
+    main->>JetStreamManagement: call deleteStream method with stream
+    JetStreamManagement-->>main: stream deleted
+    main->>RuntimeException: handle exception
+    note over RuntimeException: Synchronous pull calls, including raw calls, fetch, \niterate and reader can throw JetStreamStatusException
+    RuntimeErrorException->>System: print exception
+    main->>JetStreamApiException: handle exception
+    main->>IOException: handle exception
+    main->>TimeoutException: handle exception
+    main->>InterruptedException: handle exception
+    JetStreamApiException->>System: print exception
+    IOException->>System: print exception
+    TimeoutException->>System: print exception
+    InterruptedException->>System: print exception

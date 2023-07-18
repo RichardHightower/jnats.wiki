@@ -1,0 +1,69 @@
+sequenceDiagram
+    participant A as "io.nats.examples.jetstream.NatsJsPushSubDeliverSubject"
+    participant ExampleArgs as "ExampleArgs"
+    participant nc as "Connection"
+    participant jsm as "JetStreamManagement"
+    participant exArgs as "ExampleArgs"
+    participant js as "JetStream"
+    participant cc as "ConsumerConfiguration"
+    participant pso as "PushSubscribeOptions"
+    participant jsSub as "JetStreamSubscription"
+    participant coreSub as "Subscription"
+    participant msg as "Message"
+
+    A->ExampleArgs: invoke builder method
+    ExampleArgs-->A: return ExampleArgs object
+    A->ExampleUtils: invoke createExampleOptions method
+    ExampleUtils-->A: return example options
+    A->nc: invoke connect method
+    nc-->A: return Connection object
+    A->nc: invoke jetStreamManagement method
+    nc-->jsm: return JetStreamManagement object
+    A->exArgs: access stream property
+    exArgs-->A: return stream name
+    A->cc: invoke builder method
+    cc-->A: return ConsumerConfiguration object
+    A->pso: invoke builder method
+    pso-->A: return PushSubscribeOptions object
+    A->jsSub: invoke subscribe method
+    jsSub-->A: return JetStreamSubscription object
+    A->nc: invoke flush method
+    nc-->A: flush successful
+    A->coreSub: invoke subscribe method
+    coreSub-->A: return Subscription object
+    A->js: invoke publish method
+    js-->A: publish successful
+    A->jsSub: invoke nextMessage method
+    jsSub-->A: return Message object
+    A->msg: assign message object
+    A->msg: invoke ack method
+    A->coreSub: invoke nextMessage method
+    coreSub-->A: return Message object
+    A->msg: assign message object
+    A->msg: invoke ack method
+    A->coreSub: invoke nextMessage method
+    coreSub-->A: return null
+    A->cc: invoke builder method
+    cc-->A: return ConsumerConfiguration object
+    A->pso: invoke builder method
+    pso-->A: return PushSubscribeOptions object
+    A->jsSub: invoke subscribe method
+    jsSub-->A: return JetStreamSubscription object
+    A->nc: invoke flush method
+    nc-->A: flush successful
+    A->coreSub: invoke subscribe method
+    coreSub-->A: return Subscription object
+    A->js: invoke publish method
+    js-->A: publish successful
+    A->jsSub: invoke nextMessage method
+    jsSub-->A: return Message object
+    A->msg: assign message object
+    A->coreSub: invoke nextMessage method
+    coreSub-->A: return Message object
+    A->msg: assign message object
+    A->msg: invoke ack method
+    A->coreSub: invoke nextMessage method
+    coreSub-->A: return null
+    A->jsm: invoke deleteStream method
+
+    title Class: io.nats.examples.jetstream.NatsJsPushSubDeliverSubject

@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for initSub Method
+    participant ConsumerBase as io.nats.client.impl.NatsMessageConsumerBase
+    participant NatsJetStreamPullSubscription as NatsJetStreamPullSubscription
+    participant PullMessageManager as PullMessageManager
+    participant sub as NatsJetStreamPullSubscription
+    Note right of ConsumerBase: Method body execution starts
+    ConsumerBase->>sub: assign sub parameter to 'sub' variable
+    alt lastConsumerInfo is null
+        ConsumerBase->>sub: call getConsumerInfo on 'sub'
+        Note over ConsumerBase: Retrieve lastConsumerInfo
+        ConsumerBase->>lastConsumerInfo: assign result to 'lastConsumerInfo' variable
+    end
+    ConsumerBase->>sub: access sub.manager
+    sub->>PullMessageManager: assign sub.manager to 'pmm' variable
+    Note left of ConsumerBase: Method body execution completes

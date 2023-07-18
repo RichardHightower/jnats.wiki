@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram: drainAlreadyBuffered
+
+    participant Client as C
+    participant Subscription as S
+    participant MessageManager as MM
+
+    C->>S: drainAlreadyBuffered(batchSize)
+    note over S: List<Message> drainAlreadyBuffered(int batchSize)
+    S->>+MM: nextMessageInternal(null)
+    MM-->>-S: msg
+    S->>+MM: manage(msg)
+    MM-->>-S: ManageResult
+    alt msg == null
+        note over S: No more messages in queue\nReturn messages
+        S->>+C: Return messages
+    else ManageResult == MESSAGE
+        S->>MM: add msg to messages
+        S->>C: Add msg to messages
+        alt messages.size() == batchSize
+            note over S: Messages reached batchSize\nReturn messages
+            S->>+C: Return messages
+        end
+    end
+    S->>+MM: nextMessageInternal(null)
+    MM-->>-S: msg
+    S->>C: Try again

@@ -1,0 +1,36 @@
+sequenceDiagram
+    title NatsServerPool.initialize
+    participant "NatsServerPool" as pool
+    participant "Options" as opts
+    participant "ListLock" as lock
+    participant "ArrayList" as list
+    participant "NatsUri" as nuri
+    participant "ServerPoolEntry" as entry
+    
+    pool->lock: Acquire lock
+    pool->opts: Set options
+    opts->pool: Return options
+    
+    loop Process NatsServerUris
+        opts->nuri: Get NatsUri
+        nuri->list: Get nuri
+        list->list: Iterate through entryList
+        entry->nuri: Get nuri
+        nuri->entry: Compare nuri
+        alt nuri found
+            entry-->nuri: nuri is found
+        else nuri not found
+            entry->pool: Create new ServerPoolEntry
+            entry->list: Add entry to entryList
+            opt Set defaultScheme
+                entry->nuri: Get scheme
+                nuri-->entry: Return scheme
+                entry->list: Set defaultScheme
+            end
+        end
+    end
+    
+    list->pool: Return entryList
+    
+    pool->pool: afterListChanged()
+    pool-->lock: Release lock

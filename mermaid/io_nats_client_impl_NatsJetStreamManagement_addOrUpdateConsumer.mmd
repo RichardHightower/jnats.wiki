@@ -1,0 +1,16 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsJetStreamManagement
+
+    participant ExternalClient
+    participant NatsJetStreamManagement
+    participant ConsumerConfiguration
+
+    ExternalClient->>NatsJetStreamManagement: addOrUpdateConsumer(streamName, config)
+    NatsJetStreamManagement->>NatsJetStreamManagement: validateStreamName(streamName, true)
+    NatsJetStreamManagement->>NatsJetStreamManagement: validateNotNull(config, "Config")
+    NatsJetStreamManagement->>NatsJetStreamManagement: _createConsumer(streamName, config)
+    NatsJetStreamManagement-->>ExternalClient: ConsumerInfo
+
+    Note right of NatsJetStreamManagement: Add or update consumer
+    
+    Note over NatsJetStreamManagement: validateStreamName\nvalidateNotNull\n_createConsumer

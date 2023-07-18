@@ -1,0 +1,33 @@
+sequenceDiagram
+    title UML Sequence Diagram for _addStrings method
+
+    participant JsonUtils as JsonUtils
+    participant StringBuilder as sb
+    participant List as strings
+    participant Function as function
+
+    Note right of JsonUtils: A note
+
+    JsonUtils->>sb: Synchronous message: _addStrings(sb, fname, strings)
+    activate sb
+    sb->>JsonUtils: Synchronous response message
+    deactivate sb
+    
+    JsonUtils->>strings: Synchronous message: _addList(sb, fname, strings, function)
+    loop loop example
+        strings->>strings: Loop message
+        Note over strings: for each string in strings
+        activate strings
+        strings->>function: Synchronous message: function(sbs, s)
+        activate function
+        function->>sb: Synchronous message: sb.append(Q)
+        activate sb
+        sb->>JsonUtils: Synchronous message: jsonEncode(sb, s)
+        activate JsonUtils
+        JsonUtils->>sb: Synchronous message: sb.append(Q)
+        deactivate JsonUtils
+        sb->>function: Synchronous response message
+        deactivate sb
+        deactivate function
+        deactivate strings
+    end

@@ -1,0 +1,80 @@
+sequenceDiagram
+    title NatsObjectStore Sequence Diagram
+
+    participant Validator
+    participant ObjectMeta
+    participant InputStream
+    participant OsLinkNotAllowOnPut
+    participant NUID
+    participant Digester
+    participant byte[]
+    participant Arrays
+    participant ObjectInfo
+    participant bucketName
+    participant JetStreamApiException
+    participant NoSuchAlgorithmException
+    participant js
+    participant chunkSubject
+    participant chunkSize
+    participant DEFAULT_CHUNK_SIZE
+    participant red
+    participant inputStream
+    participant buffer
+    participant payload
+    participant JetStreamApiException
+    participant NoSuchAlgorithmException
+    participant jsm
+    participant streamName
+    participant PurgeOptions
+
+    Note over NatsObjectStore: put(meta, inputStream)
+
+    NatsObjectStore-->>Validator: validateNotNull(meta, "ObjectMeta")
+    NatsObjectStore-->>Validator: validateNotNull(meta.getObjectName(), "ObjectMeta name")
+    NatsObjectStore-->>Validator: validateNotNull(inputStream, "InputStream")
+    alt meta.getObjectMetaOptions().getLink() != null
+        NatsObjectStore-->>OsLinkNotAllowOnPut: throw instance()
+    else
+        NatsObjectStore-->>NUID: nextGlobal()
+        NatsObjectStore-->>chunkSubject: pubSubChunkSubject(nuid)
+        NatsObjectStore-->>chunkSize: meta.getObjectMetaOptions().getChunkSize()
+        alt chunkSize <= 0
+            NatsObjectStore-->>DEFAULT_CHUNK_SIZE: chunkSize = DEFAULT_CHUNK_SIZE
+        else
+            NatsObjectStore-->>Validator: chunkSize <= 0
+        end
+
+        NatsObjectStore-->>Digester: new Digester()
+
+        NatsObjectStore-->>byte[]: buffer = new byte[chunkSize]
+
+        NatsObjectStore-->>byte[]: red = inputStream.read(buffer)
+        loop while red != -1
+            NatsObjectStore-->>byte[]: payload
+            alt red == buffer.length
+                NatsObjectStore-->>Arrays: payload = buffer
+            else
+                NatsObjectStore-->>Arrays: payload = Arrays.copyOfRange(buffer, 0, red)
+            end
+
+            NatsObjectStore-->>Digester: digester.update(payload)
+
+            NatsObjectStore-->>js: js.publish(chunkSubject, payload)
+
+            NatsObjectStore-->>byte[]: chunks++
+            NatsObjectStore-->>byte[]: totalSize += red
+
+            NatsObjectStore-->>byte[]: red = inputStream.read(buffer)
+        end
+
+        NatsObjectStore-->>ObjectInfo: publishMeta(ObjectInfo.builder(bucketName, meta).size(totalSize).chunks(chunks).nuid(nuid).chunkSize(chunkSize).digest(digester.getDigestEntry()).build())
+    end
+
+    NatsObjectStore-->JetStreamApiException: catch IOException | JetStreamApiException | NoSuchAlgorithmException e
+    alt ignore
+        NatsObjectStore-->>jsm: jsm.purgeStream(streamName, PurgeOptions.subject(rawChunkSubject(nuid)))
+    end
+
+    NatsObjectStore-->IOException: throw e
+
+    NatsObjectStore-->>inputStream: finally inputStream.close()

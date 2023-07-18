@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - _getStreamInfo
+    participant NatsJetStreamImpl
+    participant StreamInfoReader
+    participant Message
+    participant StreamInfo
+
+    NatsJetStreamImpl->StreamInfoReader: _getStreamInfo(streamName, options)
+    StreamInfoReader->NatsJetStreamImpl: hasNext()
+    loop Get StreamInfo
+        StreamInfoReader->StreamInfoReader: nextJson(options)
+        StreamInfoReader->NatsJetStreamImpl: makeRequestResponseRequired(subj, json, requestTimeout)
+        NatsJetStreamImpl->Message: makeRequestResponseRequired(subj, json, requestTimeout)
+        Message->StreamInfoReader: resp
+        StreamInfoReader->StreamInfoReader: process(resp)
+        StreamInfoReader->StreamInfoReader: hasNext()
+    end
+    StreamInfoReader->NatsJetStreamImpl: getStreamInfo()
+    NatsJetStreamImpl->NatsJetStreamImpl: cacheStreamInfo(streamName, streamInfo)
+    NatsJetStreamImpl->StreamInfo: cacheStreamInfo(streamName, streamInfo)

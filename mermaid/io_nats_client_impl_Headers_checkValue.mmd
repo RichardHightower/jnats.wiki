@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for checkValue method
+
+    participant io.nats.client.impl.Headers as Headers
+
+    Note right of Headers: Check the value
+
+    Headers->Headers: val.chars()
+
+    loop For each character in the value
+        Headers->Headers: Check printable character
+
+        alt If character is less than 32 or not equal to 9
+            Headers->Headers: Throw IllegalArgumentException
+        else If character is greater than 126
+            Headers->Headers: Throw IllegalArgumentException
+        end
+    end

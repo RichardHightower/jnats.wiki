@@ -1,0 +1,37 @@
+sequenceDiagram
+    title UML sequence diagram for method main in class io.nats.examples.NatsReply
+
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant latch as CountDownLatch
+    participant counter as AtomicInteger
+    participant d as Dispatcher
+    participant msg as Message
+
+    exArgs->exArgs: Set args
+
+    loop Message processing
+        exArgs-->nc: Create connection
+        nc->latch: Create latch
+        nc->>counter: Create counter
+        nc->d: Create dispatcher
+        d-->nc: Set callback
+        d->nc: Subscribe to subject
+        nc->>nc: Flush connection
+        loop Message reception
+            d-->>msg: Receive message
+            msg->msg: Extract headers
+            alt If headers exist
+                msg-->>msg: Print headers
+            else If headers do not exist
+                Note right of msg: No headers exist
+            end
+            msg-->>msg: Print subject and data
+            msg->nc: Publish reply
+            latch-->>latch: Decrement count
+        end
+        nc->nc: Close dispatcher
+        nc-->nc: Close connection
+    end
+
+    exArgs-->exArgs: Catch exception

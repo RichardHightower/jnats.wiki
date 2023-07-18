@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for reSubscribe method in NatsDispatcher
+    
+    participant io.nats.client.impl.NatsDispatcher as ND
+    participant NatsSubscription as NS
+    participant connection as Connection
+    participant MessageHandler as MH
+    
+    Note right of ND: Creates a new NatsDispatcher object
+    
+    ND->>connection: reSubscribe(sub, subject, queueName)
+    connection-->>ND: sid
+    
+    ND->>ND: Add sid to subscriptionsWithHandlers
+    ND->>ND: Add sid with handler in subscriptionHandlers
+    
+    ND->>ND: Return sid

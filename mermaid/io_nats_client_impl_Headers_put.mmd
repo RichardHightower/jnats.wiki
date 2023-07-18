@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram - Class: io.nats.client.impl.Headers
+    participant Headers
+    participant Map
+    participant List
+    participant String
+    Headers->>Map: put(map)
+    loop for each key in map.keySet()
+        Headers->>String: key
+        String->>Map: get(key)
+        Map->>Headers: put(key, map.get(key))
+    end
+    Headers-->>Map: return this

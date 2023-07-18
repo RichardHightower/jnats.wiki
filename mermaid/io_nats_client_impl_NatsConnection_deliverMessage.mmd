@@ -1,0 +1,40 @@
+sequenceDiagram
+    title UML Sequence Diagram for deliverMessage method in class io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant NatsMessage
+    participant NatsSubscription
+    participant NatsDispatcher
+    participant NatsConsumer
+    participant MessageQueue
+
+    NatsConnection->>NatsMessage: this.needPing.set(false)
+    NatsConnection->>NatsConnection: this.statistics.incrementInMsgs()
+    NatsConnection->>NatsConnection: this.statistics.incrementInBytes(msg.getSizeInBytes())
+    NatsConnection->>NatsSubscription: subscribers.get(msg.getSID())
+    Note over NatsSubscription: sub is not null
+    
+    alt sub is not null
+        NatsSubscription->>NatsMessage: msg.setSubscription(sub)
+        NatsSubscription->>NatsDispatcher: sub.getNatsDispatcher()
+        alt d is null
+            NatsDispatcher->>NatsConsumer: sub
+        else d is not null
+            NatsDispatcher-->>NatsQueue: sub.getMessageQueue()
+        end
+        NatsConsumer->>MessageQueue: sub.getMessageQueue()
+        alt c has reached pending limits
+            Note over NatsConnection: Increment dropped count
+            Note over NatsConsumer: Increment dropped count
+            alt c is not marked slow
+                Note over NatsConsumer: Mark c as slow
+                NatsConnection->>NatsConsumer: processSlowConsumer(c)
+            end
+        else q is not null
+            Note over NatsConsumer: Mark c as not slow
+            NatsSubscription->>NatsMessage: sub.getBeforeQueueProcessor().apply(msg)
+            Note over NatsConsumer: Push msg to q if allowed
+            NatsConsumer->>MessageQueue: q.push(msg)
+        end
+    end
+    Note left of NatsSubscription: sub is null (no subscriber)

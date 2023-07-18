@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for toJson method of class io.nats.client.api.MessageDeleteRequest
+
+    participant MessageDeleteRequest
+    participant StringBuilder
+    participant sb
+    participant sequence
+
+    MessageDeleteRequest->>StringBuilder: beginJson()
+    StringBuilder->>sb: assignment
+    MessageDeleteRequest->>sb: addField(SEQ, sequence)
+    MessageDeleteRequest->>MessageDeleteRequest: isNoErase()?
+    MessageDeleteRequest->>sb: addField(NO_ERASE, true)
+    MessageDeleteRequest->>StringBuilder: endJson(sb)
+    StringBuilder->>MessageDeleteRequest: return endJson(sb).toString()

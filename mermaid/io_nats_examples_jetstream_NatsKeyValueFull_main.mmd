@@ -1,0 +1,127 @@
+sequenceDiagram
+    participant main as io.nats.examples.jetstream.NatsKeyValueFull
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant kvm as KeyValueManagement
+    participant kvc as KeyValueConfiguration
+    participant kvs as KeyValueStatus
+    participant kv as KeyValue
+    participant BYTE_KEY
+    participant STRING_KEY
+    participant LONG_KEY
+    participant NOT_FOUND
+    participant entry as KeyValueEntry
+    participant kve as KeyValueEntry
+    participant exp as Exception
+    
+    main->exArgs: Create exArgs
+    exArgs->ExampleArgs: builder()
+    ExampleArgs-->exArgs: exArgs
+    main->Nats: connect()
+    Nats-->nc: nc
+    main->ExampleUtils: createExampleOptions()
+    ExampleUtils-->main: options
+    main->nc: createExampleOptions()
+    main->nc: keyValueManagement()
+    nc-->kvm: kvm
+    main->KeyValueConfiguration: builder()
+    KeyValueConfiguration-->kvc: kvc
+    exArgs->kvc: name
+    exArgs->kvc: description
+    exArgs->kvc: maxHistoryPerKey
+    exArgs->kvc: storageType
+    main->kvm: create(kvc)
+    kvm-->kvs: kvs
+    main->System: println(kvs)
+    main->nc: keyValue(exArgs.bucket)
+    nc-->kv: kv
+    main->System: println("1. Put")
+    main->kv: put(BYTE_KEY, "Byte Value 1".getBytes())
+    kv-->LONG_KEY: seq
+    main->System: println("Revision number should be 1, got " + seq)
+    main->kv: put(STRING_KEY, "String Value 1")
+    kv-->LONG_KEY: seq
+    main->System: println("Revision number should be 2, got " + seq)
+    main->kv: put(LONG_KEY, 1)
+    kv-->LONG_KEY: seq
+    main->System: println("Revision number should be 3, got " + seq)
+    main->System: println("2. Get Value (Bytes)")
+    main->kv: get(BYTE_KEY)
+    kv-->entry: bvalue
+    main->System: println(BYTE_KEY + " from getValue: " + new String(bvalue))
+    main->kv: get(STRING_KEY)
+    kv-->entry: bvalue
+    main->System: println(STRING_KEY + " from getValue: " + new String(bvalue))
+    main->kv: get(LONG_KEY)
+    kv-->entry: bvalue
+    main->System: println(LONG_KEY + " from getValue: " + new String(bvalue))
+    main->System: println("3. Get String Value")
+    main->kv: get(BYTE_KEY)
+    kv-->entry: svalue
+    main->System: println(BYTE_KEY + " from getValueAsString: " + svalue)
+    main->kv: get(STRING_KEY)
+    kv-->entry: svalue
+    main->System: println(STRING_KEY + " from getValueAsString: " + svalue)
+    main->kv: get(LONG_KEY)
+    kv-->entry: svalue
+    main->System: println(LONG_KEY + " from getValueAsString: " + svalue)
+    main->System: println("4. Get Long Value")
+    main->kv: get(LONG_KEY)
+    kv-->entry: lvalue
+    main->System: println(LONG_KEY + " from getValueAsLong: " + lvalue)
+    main->kv: getStringValue(STRING_KEY)
+    main->System: println(STRING_KEY + " value is not a long!")
+    main->System: println("5. Get Entry")
+    main->kv: get(BYTE_KEY)
+    kv-->entry: entry
+    main->System: println(BYTE_KEY + " entry: " + entry)
+    main->kv: get(STRING_KEY)
+    kv-->entry: entry
+    main->System: println(STRING_KEY + " entry: " + entry)
+    main->kv: get(LONG_KEY)
+    kv-->entry: entry
+    main->System: println(LONG_KEY + " entry: " + entry)
+    main->System: println("6. Delete a key")
+    main->kv: delete(BYTE_KEY)
+    main->kv: get(BYTE_KEY)
+    kv-->kve: kve
+    main->System: println("Deleted key, result of get should be null: " + kve)
+    main->System: println("7. Keys does not exist")
+    main->kv: get(NOT_FOUND)
+    kv-->kve: kve
+    main->System: println("Entry for " + NOT_FOUND + " should be null: " + kve)
+    main->System: println("8.1 Update values")
+    main->kv: put(BYTE_KEY, "Byte Value 2".getBytes())
+    kv-->LONG_KEY: seq
+    main->System: println("Revision number should be 5, got " + seq)
+    main->kv: put(STRING_KEY, "String Value 2")
+    kv-->LONG_KEY: seq
+    main->System: println("Revision number should be 6, got " + seq)
+    main->kv: put(LONG_KEY, 2)
+    kv-->LONG_KEY: seq
+    main->System: println("Revision number should be 7, got " + seq)
+    main->System: println("8.2 Values after update")
+    main->kv: get(BYTE_KEY)
+    kv-->entry: svalue
+    main->System: println(BYTE_KEY + " from getValueAsString: " + svalue)
+    main->kv: get(STRING_KEY)
+    kv-->entry: svalue
+    main->System: println(STRING_KEY + " from getValueAsString: " + svalue)
+    main->kv: get(LONG_KEY)
+    kv-->entry: lvalue
+    main->System: println(LONG_KEY + " from getValueAsLong: " + lvalue)
+    main->kvm: getStatus(exArgs.bucket)
+    kvm-->kvs: kvs
+    main->System: println(kvs)
+    main->KeyValueConfiguration: builder(kvs.getConfiguration())
+    KeyValueConfiguration-->kvc: kvc
+    exArgs->kvc: description + "-changed"
+    exArgs->kvc: maxHistoryPerKey
+    main->kvm: update(kvc)
+    kvm-->kvs: kvs
+    main->System: println("9.2 Bucket after update")
+    main->System: println(kvs)
+    main->System: println("9.3 Delete")
+    main->kvm: delete(exArgs.bucket)
+    JVM->System: System.out.println("Bucket was not found!")
+    JVM->exp: printStackTrace()

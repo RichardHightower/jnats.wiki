@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram: humanBytes Method
+
+    participant AutoBenchmark
+    participant Math
+    participant String
+
+    AutoBenchmark->Math: log(bytes)
+    Math->Math: Divide by log(base)
+    Math->Math: Get exponent (exp)
+    Math->AutoBenchmark: Return exp
+
+    AutoBenchmark->AutoBenchmark: exp - 1
+    AutoBenchmark->String: Get pre[index] + post
+    String->AutoBenchmark: Return units
+
+    AutoBenchmark->AutoBenchmark: bytes / (base^exp)
+    AutoBenchmark->String: Format bytes and units
+    String->AutoBenchmark: Return formatted string
+
+    AutoBenchmark->AutoBenchmark: Return formatted string

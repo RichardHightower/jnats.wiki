@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML sequence diagram for nullOrEmpty method
+
+    participant Validator
+
+    Validator->>Validator: nullOrEmpty(s: String)
+    Note over Validator: Check if the string is null or empty
+
+    alt s is null or empty
+        Validator-->>Validator: Return true
+    else s is not null or empty
+        Validator-->>Validator: Return false
+    end

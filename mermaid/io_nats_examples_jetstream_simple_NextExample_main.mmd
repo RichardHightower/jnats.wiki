@@ -1,0 +1,34 @@
+sequenceDiagram
+    title main method for class io.nats.examples.jetstream.simple.NextExample
+    participant A as Class: io.nats.examples.jetstream.simple.NextExample
+    participant B as Class: Options
+    participant C as Class: Connection
+    participant D as Class: JetStream
+    participant E as Class: StreamContext
+    participant F as Class: ConsumerContext
+    participant G as Class: Thread
+    participant H as Class: Message
+    A->>B: create options
+    B->>C: connect with options
+    C->>D: create JetStream
+    D->>C: get JetStreamManagement
+    C->>D: createOrReplaceStream with JetStreamManagement
+    C->>D: get stream context
+    D->>E: create or update consumer with stream context
+    note left of E: stream context created
+    E->>F: create or update consumer
+    note left of F: consumer context created
+    A->>G: create thread
+    G->>G: sleep for 2000ms
+    G->>D: publish message
+    D-->>F: get next message
+    F-->>H: message received
+    H->>F: acknowledge message
+    F->>D: get next message
+    alt m is not null
+        F-->>H: message received
+        H->>F: acknowledge message
+        F->>D: get next message
+    else m is null
+        F->>D: get next message
+    end

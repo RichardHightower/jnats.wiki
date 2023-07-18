@@ -1,0 +1,55 @@
+sequenceDiagram
+  title UML Sequence Diagram for _fetch method in class io.nats.client.impl.NatsJetStreamPullSubscription
+  
+  participant NSubscription as Subscription
+  participant NMessage as Message
+  participant NManager as Manager
+  participant NJetStreamPullSubscription as PullSubscription
+  participant NJetStreamStatusException as StatusException
+  
+  Note right of NSubscription: Create Subscription object
+  Note right of NMessage: Create Message object
+  Note right of NManager: Create Manager object
+  Note right of PullSubscription: Create Pull Subscription object
+  
+  NSubscription ->> PullSubscription: _fetch(batchSize, maxWaitMillis)
+  PullSubscription ->> NManager: _pull(PullRequestOptions, false, null)
+  Note over NManager: process _pull method
+  
+  NManager ->> NSubscription: Synchronous response
+  
+  Loop until batchLeft > 0 and timeLeftNanos > 0
+    NSubscription ->> NMessage: nextMessageInternal(Duration)
+    Note over NMessage: process nextMessageInternal method
+    
+    alt Manager manages the message
+      NMessage ->> NManager: Synchronous message
+      NManager ->> NSubscription: Response message
+    else Manager ignores the message
+      Note over NSubscription: normal timeout
+      break
+    end
+    
+    Note over NSubscription: update batchLeft and timeLeftNanos
+    
+  NSubscription ->> PullSubscription: Return messages
+  
+  Note left of PullSubscription: Another note
+  
+  NManager ->> NMessage: Synchronous message
+  NMessage -->> NSubscription: Asynchronous response
+
+  alt Terminate with status
+    Note over NSubscription: Check if the status applies
+    NSubscription ->> PullSubscription: Return messages
+  else Error status
+    Note over NSubscription: Check if the status applies
+    NSubscription ->> NJetStreamStatusException: Throw exception
+  end
+  
+  Note over NSubscription: Handle other cases
+  
+  NManager ->> NMessage: Synchronous message
+  NMessage -->> NSubscription: Asynchronous response
+  
+  Note over NSubscription: Final return messages

@@ -1,0 +1,37 @@
+sequenceDiagram
+    title resolveHostToIps for class io.nats.client.impl.NatsServerPool
+
+    participant ServerPool as ServerPool
+    participant Options as Options
+    participant InetAddress as InetAddress
+    participant List as List
+    participant Collections as Collections
+    participant ThreadLocalRandom as ThreadLocalRandom
+
+    Note right of ServerPool: A note
+
+    ServerPool -> Options: Check isNoResolveHostnames()
+    Options -> ServerPool: Return isNoResolveHostnames()
+
+    alt isNoResolveHostnames() returns true
+        ServerPool ->> ServerPool: Return empty list
+        ServerPool ->> ServerPool: Return null
+    else
+        ServerPool -> ServerPool: Create empty results list
+        ServerPool ->> InetAddress: getAllByName(host)
+        InetAddress -->> ServerPool: Return addresses
+        loop for each address in addresses
+            InetAddress ->> List: Add hostAddress to results
+        end
+        ServerPool ->> ServerPool: Return null
+        alt results size is zero
+            ServerPool ->> ServerPool: Return null
+        else
+            alt results size is more than one and isNoRandomize() is false
+                ServerPool ->> Collections: Shuffle results
+            else
+                ServerPool ->> ServerPool: Do nothing
+            end
+            ServerPool ->> ServerPool: Return results
+        end
+    end

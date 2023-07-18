@@ -1,0 +1,52 @@
+sequenceDiagram
+    title io.nats.client.impl.ErrorListenerLoggerImpl.supplyMessage()
+    participant "ErrorListenerLoggerImpl" as EL
+    participant "Connection" as C
+    participant "Consumer" as CS
+    participant "Subscription" as S
+    participant "JetStreamSubscription" as JS
+  
+    Note right of EL: Create StringBuilder\nwith label
+
+    alt conn != null
+        EL->>C: Get ServerInfo from Connection
+        alt si != null
+            C->>SI: Get ClientId
+            SI-->>C: Return ClientId
+            EL->>SI: Append ClientId to StringBuilder
+        else si == null
+            EL-->>C: Do Nothing
+        end
+    else conn == null
+        EL-->>C: Do Nothing
+    end
+
+    alt consumer != null
+        EL->>CS: Get hashCode
+        CS-->>EL: Return hashCode
+        EL->>CS: Append hashCode to StringBuilder
+    else consumer == null
+        EL-->>CS: Do Nothing
+    end
+
+    alt sub != null
+        EL->>S: Get hashCode
+        S-->>EL: Return hashCode
+        EL->>S: Append hashCode to StringBuilder
+        alt sub instanceof JetStreamSubscription
+            EL->>JS: Get ConsumerName
+            JS-->>EL: Return ConsumerName
+            EL->>JS: Append ConsumerName to StringBuilder
+        else sub is not JetStreamSubscription
+            EL-->>JS: Do Not Append ConsumerName
+        end
+    else sub == null
+        EL-->>S: Do Nothing
+    end
+
+    loop for each pair in pairs
+        EL->>EL: Get pair
+        EL->>EL: Append pair to StringBuilder
+    end
+
+    EL-->>EL: Return StringBuilder as String

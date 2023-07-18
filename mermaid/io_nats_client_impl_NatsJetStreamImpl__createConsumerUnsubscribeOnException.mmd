@@ -1,0 +1,27 @@
+sequenceDiagram
+
+    title UML Sequence Diagram - createConsumerUnsubscribeOnException
+
+    participant NatsJetStreamImpl as NSI
+    participant NatsJetStreamSubscription as NSS
+    participant ConsumerInfo as CI
+
+    Note right of NSI: A note
+
+    NSI ->> CI: _createConsumer(stream, cc)
+    CI -->> NSI: ConsumerInfo object
+
+    NSI ->> NSS: setConsumerName(ci.getName())
+
+    alt Exception occurred
+        NSI ->> NSS: sub.getDispatcher() == null
+        NSS -->> NSI: unsubscribe()
+    else
+        NSI ->> NSS: sub.getDispatcher().unsubscribe(sub)
+    end
+
+    NSI ->> NSI: Throw exception
+
+    Note over NSI, NSS: Throw exception to the user
+
+    NSI -->> NSS: IOException/JetStreamApiException

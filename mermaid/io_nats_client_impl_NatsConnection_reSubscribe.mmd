@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for reSubscribe() method
+
+    participant NatsConnection
+    participant NatsSubscription
+    participant subscribers
+
+    NatsConnection->>this: reSubscribe(sub, subject, queueName)
+    opt getNextSid()
+        this->>NatsConnection: getNextSid()
+        NatsConnection-->>this: sid
+    end
+    this->>NatsConnection: sendSubscriptionMessage(sid, subject, queueName, false)
+    this->>subscribers: subscribers.put(sid, sub)
+    NatsConnection-->>this: sid

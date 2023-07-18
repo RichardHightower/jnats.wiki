@@ -1,0 +1,29 @@
+sequenceDiagram
+    title Class: io.nats.examples.autobench.ThrottledBenchmark - Method: execute
+
+    participant ThrottledBenchmark
+    participant Options
+    participant Consumer
+    participant API
+
+    Note right of ThrottledBenchmark: Start execution
+    loop While true
+        ThrottledBenchmark->Options: Reset parameters
+        ThrottledBenchmark->Options: Set pubFailed to false
+        ThrottledBenchmark->Options: Reset sent count
+        ThrottledBenchmark->Options: Reset state
+
+        ThrottledBenchmark->Options: Execute with limiter
+        alt Exception is null or pubFailed is true
+            ThrottledBenchmark->Options: Exit loop
+        else
+            ThrottledBenchmark->Options: Get current pub rate
+            ThrottledBenchmark->Options: Calculate target pub rate
+
+            alt Target pub rate is less than 500
+                ThrottledBenchmark->Options: Exit loop
+            else
+                ThrottledBenchmark->Options: Continue loop
+            end
+        end
+    end

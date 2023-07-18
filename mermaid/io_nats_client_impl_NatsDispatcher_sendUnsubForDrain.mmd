@@ -1,0 +1,12 @@
+sequenceDiagram
+    title Sequence Diagram for sendUnsubForDrain method
+    participant NatsDispatcher as NatsDispatcher
+    participant Map as SubscriptionsUsingDefaultHandler
+    participant Map as SubscriptionsWithHandlers
+    participant Connection as Connection
+
+    NatsDispatcher ->> SubscriptionsUsingDefaultHandler: forEach(id, sub)
+    SubscriptionsUsingDefaultHandler ->> Connection: sendUnsub(sub, -1)
+    
+    NatsDispatcher ->> SubscriptionsWithHandlers: forEach(sid, sub)
+    SubscriptionsWithHandlers ->> Connection: sendUnsub(sub, -1)

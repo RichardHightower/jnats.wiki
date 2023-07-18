@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for toJson method in class io.nats.client.api.ObjectLink
+
+    participant "ObjectLink" as OL
+    participant "StringBuilder" as SB
+    participant "JsonUtils" as JU
+
+    OL->SB: beginJson()
+    SB->JU: addField(BUCKET, bucket)
+    SB->JU: addField(NAME, objectName)
+    OL-->SB: endJson(sb)
+    Note left of OL: Return JSON String

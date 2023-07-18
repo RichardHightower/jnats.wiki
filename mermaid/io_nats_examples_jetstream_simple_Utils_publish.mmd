@@ -1,0 +1,20 @@
+sequenceDiagram
+    title Publish Sequence Diagram
+    participant Utils
+    participant JetStream
+    participant System
+    participant Exception
+
+    Utils-->JetStream: publish(js, subject, messageText, count)
+    alt count > 0
+        loop x = 1 to count
+            Utils->>JetStream: publish(subject, messageBytes)
+                JetStream->>System: Publish message
+            JetStream-->>Utils: Success response
+        end
+
+    else
+        Utils->>System.err: println("Fatal error, publish failure.")
+        Utils->>System: exit(-1)
+            System-->Exception: Exception triggered
+    end

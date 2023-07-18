@@ -1,0 +1,27 @@
+sequenceDiagram
+    title publishSyncInternal for class io.nats.client.impl.NatsJetStream
+
+    participant Client
+    participant NatsJetStream
+    participant Connection
+    participant Message
+    participant PublishAck
+
+    Client->>NatsJetStream: publishSyncInternal(subject, headers, data, options)
+    Note right of NatsJetStream: A note
+
+    NatsJetStream-->>Connection: publishInternal(subject, null, merged, data)
+
+    alt jso.isPublishNoAck()
+        Connection-->>NatsJetStream: null
+    else
+        alt options == null
+            Connection-->>NatsJetStream: makeInternalRequestResponseRequired(subject, merged, data, jso.getRequestTimeout(), CancelAction.COMPLETE)
+        else
+            Connection-->>NatsJetStream: makeInternalRequestResponseRequired(subject, merged, data, options.getStreamTimeout(), CancelAction.COMPLETE)
+        end
+
+        Connection-->>NatsJetStream: processPublishResponse(resp, options)
+        NatsJetStream-->>PublishAck: return
+
+    end

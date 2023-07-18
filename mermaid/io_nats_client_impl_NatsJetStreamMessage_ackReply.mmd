@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram - ackReply for io.nats.client.impl.NatsJetStreamMessage
+
+    participant NatsJetStreamMessage as NSM
+    participant Connection as Conn
+
+    Note right of NSM: Method call
+    NSM->>NSM: ackReply(ackType, delayNanos)
+
+    alt Ack has not been terminated
+        NSM->>NSM: getJetStreamValidatedConnection()
+        NSM->>Conn: publish(replyTo, ackType.bodyBytes(delayNanos))
+        Conn-->>NSM: Ack response
+        NSM->>NSM: lastAck = ackType
+    end

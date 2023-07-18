@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - io.nats.client.api.ConsumerConfiguration.normalize()
+
+    participant Class
+    participant ConsumerConfiguration
+
+    Class->ConsumerConfiguration: normalize(l:Long, min:int)
+    alt l == null
+        ConsumerConfiguration-->Class: null
+    else l < min
+        ConsumerConfiguration-->Class: INTEGER_UNSET
+    else l > Integer.MAX_VALUE
+        ConsumerConfiguration-->Class: Integer.MAX_VALUE
+    else
+        ConsumerConfiguration-->Class: l.intValue()
+    end

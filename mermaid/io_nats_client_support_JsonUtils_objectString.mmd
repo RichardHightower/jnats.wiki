@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - objectString method
+    
+    participant JsonUtils as Util
+    participant Object as obj
+    participant String as name
+    
+    Util->>Util: Check if object is null
+    Util-->>Util: Convert object to string
+    
+    alt Object is null
+        Util->>name: Concatenate name and "null"
+    else Object is not null
+        Util->>obj: Convert object to string
+        Util->>name: Concatenate name and object string
+    end
+    
+    Util-->>Util: Return object string
+    
+    Note right of Util: Deprecated method

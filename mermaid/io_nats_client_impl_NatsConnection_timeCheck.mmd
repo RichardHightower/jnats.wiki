@@ -1,0 +1,45 @@
+sequenceDiagram
+    title UML Sequence Diagram for timeCheck method in io.nats.client.impl.NatsConnection
+
+    participant NatsConnection as NC
+    participant System as S
+    participant TimeoutException as TE
+    
+    NC->S: Invoke timeCheck(trace, endNanos, message)
+    activate NC
+    
+    NC->S: Call System.nanoTime()
+    activate S
+    S-->NC: Return now
+    deactivate S
+    
+    NC->S: Calculate remaining = endNanos - now
+    Note over NC: remaining = endNanos - now
+    
+    NC->NC: Check trace
+    alt trace is true
+        NC->S: Calculate seconds = remaining / 1_000_000_000.0
+        activate S
+        S-->NC: Return seconds
+        deactivate S
+        
+        NC->NC: Prepare message with seconds
+        NC->NC: Call _trace(message)
+        activate NC
+        Note right of NC: A note
+        
+        alt remaining < 0
+            NC->TE: Throw TimeoutException("connection timed out")
+        else
+            NC->NC: Return remaining
+        end
+    else
+        NC->NC: Check remaining < 0
+        alt remaining < 0
+            NC->TE: Throw TimeoutException("connection timed out")
+        else
+            NC->NC: Return remaining
+        end
+    end
+    
+    deactivate NC

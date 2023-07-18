@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram for stop() method in io.nats.client.impl.NatsConnectionReader
+    participant NatsConnectionReader
+    participant Future
+    participant dataPort
+    participant IOException
+
+    activate NatsConnectionReader
+
+    NatsConnectionReader->NatsConnectionReader: set running to false
+    NatsConnectionReader->>dataPort: shutdownInput()
+    Note over NatsConnectionReader: Ignore IOException
+
+    activate dataPort
+    deactivate dataPort
+
+    NatsConnectionReader->>Future: return stopped
+
+    deactivate NatsConnectionReader

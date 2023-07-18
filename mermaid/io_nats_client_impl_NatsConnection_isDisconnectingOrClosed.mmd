@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram: isDisconnectingOrClosed for io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant Status
+    participant statusLock
+
+    NatsConnection->statusLock: lock()
+
+    Note over NatsConnection, statusLock: Check if connection is closed or disconnecting
+
+    NatsConnection->>Status: Access status variable
+    Status-->>NatsConnection: Return status value
+
+    NatsConnection->>statusLock: Unlock statusLock
+    statusLock-->>NatsConnection: Status lock released
+
+    NatsConnection->>Status: Access disconnecting variable
+    Status-->>NatsConnection: Return disconnecting value
+
+    NatsConnection->>statusLock: Unlock statusLock
+    statusLock-->>NatsConnection: Status lock released
+
+    NatsConnection-->>Status: Return boolean value
+
+    Note over NatsConnection: Result: true if status is CLOSED or disconnecting
+
+    NatsConnection->statusLock: Lock statusLock
+
+    NatsConnection-->>statusLock: Return boolean value

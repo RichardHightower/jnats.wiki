@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram for readMessagesAck method
+
+    participant sub as JetStreamSubscription
+    participant msg as Message
+    participant utils as NatsJsUtils
+    participant System
+    participant messages as List<Message>
+
+    Note over sub, msg: verbose is false
+
+    sub->>msg: nextMessage(nextMessageTimeout)
+    alt msg is not null
+        msg-->messages: add(msg)
+        msg-->msg: ack()
+        msg->>sub: nextMessage(nextMessageTimeout)
+    else msg is null
+        sub->>System: println()
+    end
+
+    sub->>utils: return messages

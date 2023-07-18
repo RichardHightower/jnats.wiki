@@ -1,0 +1,40 @@
+sequenceDiagram
+  title UML Sequence Diagram for finishConstruct method
+
+  participant NatsMessage as NatsMessage
+  participant ByteArrayBuilder as ByteArrayBuilder
+
+  Note right of NatsMessage: A note
+
+  activate NatsMessage
+  activate ByteArrayBuilder
+
+  NatsMessage->>NatsMessage: Calculate replyToLen
+  NatsMessage->>NatsMessage: Calculate headerLen
+  NatsMessage->>NatsMessage: Calculate headerAndDataLen
+  NatsMessage->>ByteArrayBuilder: Initialize ByteArrayBuilder
+  NatsMessage->>ByteArrayBuilder: Append protocol bytes
+  NatsMessage->>ByteArrayBuilder: Append subject bytes
+  NatsMessage->>ByteArrayBuilder: Append replyTo bytes
+  NatsMessage->>ByteArrayBuilder: Append headerLen bytes
+  NatsMessage->>ByteArrayBuilder: Append payload length bytes
+  NatsMessage->>NatsMessage: Set protocolBab
+  NatsMessage->>NatsMessage: Set controlLineLength
+  NatsMessage->>NatsMessage: Calculate sizeInBytes
+
+  deactivate ByteArrayBuilder
+
+
+
+  loop Loop example
+    alt Alternative example
+      NatsMessage->>ByteArrayBuilder: Append Option 1
+    else Option 2
+      break when the booking process fails
+        NatsMessage->>NatsMessage: Show failure to Consumer
+      end
+    end
+    NatsMessage->>ByteArrayBuilder: Append Loop message
+  end
+
+  deactivate NatsMessage

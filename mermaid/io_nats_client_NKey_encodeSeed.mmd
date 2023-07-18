@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant ClassNKey as NKey
+    participant ClassType as Type
+    participant ClassIOException as IOException
+    participant ClassIllegalArgumentException as IllegalArgumentException
+    participant ClassByteArrayOutputStream as ByteArrayOutputStream
+    participant ClassByteBuffer as ByteBuffer
+    participant ClassByteOrder as ByteOrder
+
+    Note right of ClassNKey: A note
+
+    ClassNKey->>ClassType: call encodeSeed(static)
+    ClassIOException-->>ClassNKey: throw Exception
+    ClassIllegalArgumentException-->>ClassNKey: throw Exception
+    ClassNKey->>ClassByteArrayOutputStream: create object
+    ClassNKey->>src: call length()
+    alt length is not equal to ED25519_PRIVATE_KEYSIZE and ED25519_SEED_SIZE
+        ClassIllegalArgumentException-->>ClassNKey: throw Exception
+    else
+        ClassByteArrayOutputStream-->>ClassNKey: write b1
+        ClassByteArrayOutputStream-->>ClassNKey: write b2
+        ClassNKey->>src: call write()
+        ClassNKey->>ClassByteArrayOutputStream: call toByteArray()
+        ClassByteArrayOutputStream-->>ClassNKey: return byte array
+        ClassByteArrayOutputStream->>ClassByteBuffer: create object
+        ClassByteBuffer-->>ClassByteOrder: call allocate()
+        ClassByteBuffer-->>ClassByteOrder: call order()
+        ClassByteBuffer-->>ClassByteOrder: call putShort()
+        ClassByteOrder-->>ClassByteBuffer: return byte array
+        ClassByteBuffer-->>ClassNKey: return byte array
+        ClassByteArrayOutputStream-->>ClassNKey: call write()
+        ClassByteArrayOutputStream-->>ClassNKey: call toByteArray()
+        ClassByteArrayOutputStream-->>ClassNKey: return byte array
+    end
+    ClassNKey->>ClassByteArrayOutputStream: call toByteArray()
+    ClassByteArrayOutputStream-->>ClassNKey: return byte array
+    ClassNKey->>ClassNKey: call base32Encode()
+    ClassNKey->>ClassNKey: call removePaddingAndClear()
+    Note left of ClassNKey: Another note

@@ -1,0 +1,11 @@
+sequenceDiagram
+    title UML Sequence Diagram - withMask Method
+
+    participant io.nats.client.support.WebsocketFrameHeader as Header
+    participant Class
+
+    Class -> Header: withMask(maskingKey)
+    Note right of Header: Set mask to true
+    Note over Header: Set maskingKey to maskingKey
+    Note over Header: Set maskingKeyOffset to 0
+    Header -->> Class: return instance of WebsocketFrameHeader

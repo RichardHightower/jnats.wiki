@@ -1,0 +1,59 @@
+sequenceDiagram
+    title FetchMessagesExample
+
+    participant mainClass as io.nats.examples.jetstream.simple.FetchMessagesExample
+    participant Options
+    participant Connection as nc
+    participant JetStreamManagement as jsm
+    participant JetStream as js
+    participant String
+    participant int
+    participant Nats
+
+    Note right of mainClass: Entry point of the program
+    mainClass->Options: Create options with server
+    mainClass->Nats: Connect with options
+    Nats-->mainClass: Return the connection
+
+    mainClass->jsm: Get JetStreamManagement from connection
+    jsm-->mainClass: Return JetStreamManagement
+
+    mainClass->js: Get JetStream from connection
+    js-->mainClass: Return JetStream
+
+    mainClass->jsm: Call createOrReplaceStream method
+    jsm-->mainClass: Stream created/replaced
+
+    mainClass->js: Call publish method with subject and messages
+    js-->mainClass: Messages published
+
+    mainClass->String: "A", 20
+    mainClass->nc: Call simpleFetch method with parameters
+    nc->js: Call pull method with subject and max messages
+    js-->nc: Messages fetched
+    nc-->mainClass: Fetched messages
+
+    mainClass->String: "B", 10
+    mainClass->nc: Call simpleFetch method with parameters
+    nc->js: Call pull method with subject and max messages
+    js-->nc: Messages fetched
+    nc-->mainClass: Fetched messages
+
+    mainClass->String: "C", 40
+    mainClass->nc: Call simpleFetch method with parameters
+    nc->js: Call pull method with subject and max messages
+    js-->nc: Messages fetched
+    nc-->mainClass: Fetched messages
+
+    mainClass->String: "D", 40
+    mainClass->nc: Call simpleFetch method with parameters
+    nc->js: Call pull method with subject and max messages
+    js-->nc: No messages available
+    nc-->mainClass: No messages fetched
+
+    Note right of mainClass: Exception handling
+    mainClass->>String: IOException
+    mainClass-->>mainClass: Handle IOException
+
+    mainClass->>int: InterruptedException
+    mainClass-->>mainClass: Handle InterruptedException

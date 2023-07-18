@@ -1,0 +1,52 @@
+sequenceDiagram
+    title ParseTesting.runTest() Sequence Diagram
+    participant ParseTesting
+    participant Pattern
+    participant ByteBuffer
+    participant CharBuffer
+    participant StandardCharsets
+    participant Arrays
+    participant NumberFormat
+    participant System
+    
+    ParseTesting-->>Pattern: Compile(" ")
+    ParseTesting-->>ByteBuffer: Allocate(32 * 1024)
+    ByteBuffer-->>StandardCharsets: Encode(serverMessage)
+    StandardCharsets-->>ByteBuffer: Flip()
+    ByteBuffer-->>CharBuffer: Decode(protocolBuffer)
+    CharBuffer-->>StandardCharsets: Decode(protocolBuffer)
+    StandardCharsets-->>CharBuffer: Rewind()
+    
+    CharBuffer-->>ParseTesting: toString()
+    ParseTesting->>System: printf("### Parsing server string: %s\n", serverMessage)
+    System-->>ParseTesting: println("### Old and new versions are equal: " + newOk)
+    System-->>ParseTesting: println("### Old and op-aware versions are equal: " + protoOk)
+    System-->>ParseTesting: exit(-1)
+    ParseTesting-->>NumberFormat: getInstance().format(...)
+    System-->>ParseTesting: printf("### raw utf8 decode/sec.\n")
+    ParseTesting-->>StandardCharsets: Decode(protocolBuffer)
+    ParseTesting-->>ByteBuffer: Rewind()
+    ParseTesting-->>NumberFormat: getInstance().format(...)
+    System-->>ParseTesting: printf("### old parses/sec.\n")
+    ParseTesting-->>StandardCharsets: Decode(protocolBuffer)
+    StandardCharsets-->>ParseTesting: Decode(protocolBuffer)
+    ParseTesting-->>ByteBuffer: Rewind()
+    ParseTesting-->>NumberFormat: getInstance().format(...)
+    System-->>ParseTesting: printf("### new parses/sec.\n")
+    ParseTesting-->>StandardCharsets: Decode(protocolBuffer)
+    StandardCharsets-->>ParseTesting: Decode(protocolBuffer)
+    ParseTesting-->>CharBuffer: splitCharBuffer(...)
+    CharBuffer-->>StandardCharsets: Decode(protocolBuffer)
+    StandardCharsets-->>ParseTesting: Decode(protocolBuffer)
+    ParseTesting-->>ByteBuffer: Rewind()
+    ParseTesting-->>NumberFormat: getInstance().format(...)
+    System-->>ParseTesting: printf("### op-aware parses/sec.\n")
+    ParseTesting-->>CharBuffer: splitCharBuffer(...)
+    ParseTesting-->>StandardCharsets: Decode(protocolBuffer)
+    StandardCharsets-->>ParseTesting: Decode(protocolBuffer)
+    ParseTesting-->>CharBuffer: grabProtocol(...)
+    CharBuffer-->>ParseTesting: grabNext(...) [Loop]
+    ParseTesting-->>ByteBuffer: Rewind()
+    ParseTesting-->>NumberFormat: getInstance().format(...)
+    System-->>ParseTesting: printf("### op-aware parses/sec.\n")
+    System-->>ParseTesting: println()

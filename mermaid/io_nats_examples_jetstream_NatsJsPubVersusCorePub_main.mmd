@@ -1,0 +1,47 @@
+sequenceDiagram
+    participant main
+    participant exArgs
+    participant nc
+    participant js
+    participant NatsJsUtils
+    participant Nats
+    participant msg
+    participant pa
+    participant sub
+
+    main->>exArgs: ExampleArgs.builder()
+    main->>exArgs: .defaultStream("js-or-core-stream")
+    main->>exArgs: .defaultSubject("js-or-core-subject")
+    main->>exArgs: .build()
+    main->>nc: Nats.connect(ExampleUtils.createExampleOptions(exArgs.server))
+    main->>js: nc.jetStream()
+    main->>NatsJsUtils: NatsJsUtils.createStreamExitWhenExists(nc, exArgs.stream, exArgs.subject)
+    main->>nc: .publish(exArgs.subject, "regular-message".getBytes(StandardCharsets.UTF_8))
+    main->>msg: NatsMessage.builder()
+    main->>msg: .subject(exArgs.subject)
+    main->>msg: .data("js-message", StandardCharsets.UTF_8)
+    main->>msg: .build()
+    main->>js: js.publish(msg)
+    main->>System.out: System.out.println(pa)
+    main->>js: js.subscribe(exArgs.subject)
+    main->>nc: .flush(Duration.ofSeconds(5))
+    main->>msg: sub.nextMessage(Duration.ofSeconds(1))
+    msg-->>main: msg.ack()
+    main->>System.out: System.out.println("Received Data: " + new String(msg.getData()) + "\n " + msg.metaData())
+    main->>msg: sub.nextMessage(Duration.ofSeconds(1))
+    msg-->>main: msg.ack()
+    main->>System.out: System.out.println("Received Data: " + new String(msg.getData()) + "\n " + msg.metaData())
+    main->>nc: .jetStreamManagement().deleteStream(exArgs.stream)
+    main->>Exception: e.printStackTrace()
+
+    Note right of main: Create ExampleArgs\nwith default stream\nand default subject
+    Note right of main: Connect to Nats\nand create JetStream context
+    Note right of main: Create stream if not exists\nusing NatsJsUtils
+    Note right of main: Publish a regular message\nusing Nats connection
+    Note right of main: Publish a JetStream message\nusing JetStream context
+    Note right of main: Subscribe to JetStream subject
+    Note right of main: Receive and process\nthe first message
+    Note right of main: Receive and process\nthe second message
+    Note right of main: Delete the stream
+
+    title UML Sequence Diagram for method main

@@ -1,0 +1,45 @@
+sequenceDiagram
+    title UML Sequence Diagram - deliverReply method for class io.nats.client.impl.NatsConnection
+
+    participant msg as Message
+    participant options as Options
+    participant f as NatsRequestCompletableFuture
+    participant statistics as Statistics
+
+    msg->>options: isOldRequestStyle()
+    options-->>msg: oldStyle
+
+    msg->>msg: getSubject()
+    msg->>this: getResponseToken()
+    msg-->>msg: subject, token
+
+    alt f != null
+        msg->>this: getSID(), token
+        this->>responsesAwaiting: remove(key)
+        responsesAwaiting-->>this: f
+        alt advancedTracking
+            this->>responsesRespondedTo: put(key, f)
+            responsesRespondedTo-->>this: f
+        end
+        statistics->this: decrementOutstandingRequests()
+
+        alt msg.isStatusMessage() && msg.getStatus().getCode() == 503
+            f->>f: getCancelAction()
+            f-->>msg: CancelAction
+            alt COMPLETE
+                f->>f: complete(msg)
+            else REPORT
+                f->>f: completeExceptionally(new JetStreamStatusException(msg.getStatus()))
+            end
+        else
+            f->>f: complete(msg)
+        end
+        
+        statistics->this: incrementRepliesReceived()
+    else if !oldStyle && !subject.startsWith(mainInbox)
+        alt advancedTracking && responsesRespondedTo.get(key) != null
+            statistics->this: incrementDuplicateRepliesReceived()
+        else
+            statistics->this: incrementOrphanRepliesReceived()
+        end
+    end

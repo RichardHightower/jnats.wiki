@@ -1,0 +1,79 @@
+sequenceDiagram
+    title io.nats.examples.benchmark.NatsBench2.runTest Method
+
+    participant runTest as io.nats.examples.benchmark.NatsBench2
+    participant starter as CompletableFuture<Boolean>
+    participant subReady as Phaser
+    participant finisher as Phaser
+    participant errorQueue
+    participant error
+
+    runTest->subReady: register()
+    runTest->finisher: register()
+    runTest->sent: set(0)
+    runTest->received: set(0)
+    runTest->bench: new Benchmark(title)
+
+    loop for subCount times
+        runTest->subReady: register()
+        runTest->finisher: register()
+        runTest->Thread: new Thread(new SyncSubWorker(starter, subReady, finisher, numMsgs, size, secure), "Sub-" + i)
+        Thread->starter: start()
+    end
+
+    runTest->subReady: arriveAndAwaitAdvance()
+
+    alt errorQueue is not empty
+        errorQueue->error: take()
+        runTest->System.err: printf(error.getMessage())
+        runTest->error: printStackTrace()
+        runTest->RuntimeException: throw new RuntimeException(error)
+    else
+        runTest->System.out: println("Starting subscribers, time to run the publishers somewhere ...")
+    end
+
+    alt pubCount is not 0
+        runTest->remaining: this.numMsgs
+        runTest->perPubMsgs: this.numMsgs / pubCount
+
+        loop for pubCount times
+            runTest->finisher: register()
+
+            alt i is equal to numPubs - 1
+                runTest->perPubMsgs: remaining
+            end
+
+            alt subCount is equal to 0
+                runTest->Thread: new Thread(new PubWorker(starter, finisher, perPubMsgs, size, secure), "Pub-" + i)
+            else
+                runTest->Thread: new Thread(new PubWorker(starter, finisher, perPubMsgs, size, secure), "Pub-" + i)
+            end
+
+            runTest->remaining: remaining - perPubMsgs
+        end
+    end
+
+    runTest->starter: complete(Boolean.TRUE)
+
+    runTest->finisher: arriveAndAwaitAdvance()
+
+    alt errorQueue is not empty
+        errorQueue->error: take()
+        runTest->System.err: printf("Error running test [%s]\n", error.getMessage())
+        runTest->System.err: printf("Latest test sent = %d\n", sent.get())
+        runTest->System.err: printf("Latest test received = %d\n", received.get())
+        runTest->Runtime.getRuntime(): removeShutdownHook(shutdownHook)
+        runTest->RuntimeException: throw new RuntimeException(error)
+    else
+        alt subCount is equal to 1 and pubCount is greater than 0 and sent is not equal to received
+            runTest->System.out: println("#### Error - sent and received are not equal " + sent.get() + " != " + received.get())
+        end
+        
+        runTest->bench: close()
+
+        alt csv is true
+            runTest->System.out: println(bench.csv())
+        else
+            runTest->System.out: println(bench.report())
+        end
+    end

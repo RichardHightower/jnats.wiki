@@ -1,0 +1,95 @@
+sequenceDiagram
+    title UML Sequence Diagram for drain method
+    participant A as io.nats.client.impl.NatsConnection
+    participant B as NatsSubscription
+    participant C as NatsConsumer
+    participant D as NatsDispatcher
+    participant E as NatsDispatcher
+    participant F as CompletableFuture<Boolean>
+    participant G as HashSet<NatsSubscription>
+    participant H as HashSet<NatsConsumer>
+    participant I as NatsDispatcher
+    participant J as CompletableFuture<Boolean>
+    participant K as Instant
+    participant L as HashSet<NatsConsumer>
+    
+    A->>A: check if isClosing or isClosed
+    alt isClosing/ isClosed
+        A->A: throw IllegalStateException
+    else
+        A->>A: acquire statusLock
+        activate A
+        A->A: check if isDraining
+        alt isDraining
+            A->A: return draining.get()
+        else
+            A->>A: set new CompletableFuture to draining
+        end
+        deactivate A
+        
+        A->>A: get draining from draining
+        activate A
+        A->A: get pureSubscribers
+        A->A: remove subscribers with dispatchers
+        A->A: get consumers
+        A->A: get inboxer
+        alt inboxer is not null
+            A->A: add inboxer to consumers
+        end
+        A->>B: markDraining with draining
+        A->>B: sendUnsubForDrain
+        A->>C: markDraining with draining
+        A->>C: sendUnsubForDrain
+        A->>D: markDraining with draining
+        A->>D: sendUnsubForDrain
+        A->>E: markDraining with draining
+        A->>E: sendUnsubForDrain
+        A->>F: start flush with timeout
+        alt flush fails
+            A->A: close connection
+            A->A: throw exception
+        end
+        A->>C: markUnsubedForDrain
+        A->>I: markUnsubedForDrain
+        A->>D: markUnsubedForDrain
+        A->>B: markUnsubedForDrain
+        A->>E: markUnsubedForDrain
+        A->F: check if consumers are drained
+        alt consumers size is 0
+            A->F: complete tracker with true
+        else
+            A->>A: set blockPublishForDrain to true
+            A->F: flush with zero timeout
+            alt timeout is null or zero
+                A->A: flush with zero duration
+            else
+                A->F: calculate newTimeout
+                A->A: flush with newTimeout
+            end
+            alt consumers are drained
+                A->F: complete tracker with true
+            else
+                A->>K: get current Instant
+                alt timeout is null or zero
+                    A->K: calculate passed duration
+                    A->A: flush with zero duration
+                else
+                    A->K: calculate passed duration
+                    A->A: calculate newTimeout
+                    A->A: flush with newTimeout
+                end
+                alt consumers size is 0
+                    A->F: complete tracker with true
+                else
+                    A->>A: sleep for 1 millisecond
+                    deactivate A
+                    A->>A: get current Instant
+                    activate A
+                end
+            end
+        end
+        A->A: close connection
+        A->F: complete tracker with false
+        deactivate A
+    end
+    A->>F: return tracker

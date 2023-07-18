@@ -1,0 +1,105 @@
+sequenceDiagram
+    title NatsConnection.connect Sequence Diagram
+
+    participant App
+    participant NatsConnection
+
+    App->NatsConnection: connect(reconnectOnConnect)
+
+    Note over NatsConnection: Check if servers provided
+    alt No servers provided
+        NatsConnection-->App: IllegalArgumentException
+    else
+        Note over NatsConnection: Initialize variables
+        NatsConnection->NatsConnection: set lastError to empty string
+        NatsConnection-->App: timeTrace("starting connect loop")
+
+        Note over NatsConnection: Initialize variables
+        NatsConnection->NatsConnection: Set failList to empty set
+        NatsConnection->NatsConnection: Set keepGoing to true
+        NatsConnection->NatsConnection: Set first to null
+        NatsConnection->NatsConnection: Set cur to null
+
+        loop while keepGoing and cur is not null
+            Note over NatsConnection: Check if first is null
+            alt first is null
+                NatsConnection->NatsConnection: Set first to cur
+            else
+                Note over NatsConnection: Check if cur equals first
+                alt cur equals first
+                    NatsConnection->NatsConnection: break
+                end
+            end
+
+            Note over NatsConnection: Get next server from serverPool
+            NatsConnection->NatsConnection: serverPool.nextServer()
+            
+            Note over NatsConnection: Resolve hostnames
+            NatsConnection->NatsConnection: resolveHost(cur)
+            
+            Note over NatsConnection: Loop through resolvedList
+            loop while resolvedList size is greater than 0
+                Note over NatsConnection: Check if connection is closed
+                NatsConnection->NatsConnection: isClosed()
+                alt connection is closed
+                    NatsConnection->NatsConnection: Set keepGoing to false
+                else
+                    Note over NatsConnection: Initialize variables
+                    NatsConnection->NatsConnection: Set connectError to empty string
+                    NatsConnection-->App: timeTrace("setting status to connecting")
+                    NatsConnection->NatsConnection: updateStatus(Status.CONNECTING)
+                    NatsConnection-->App: timeTrace("trying to connect to cur")
+
+                    Note over NatsConnection: Get resolved from resolvedList
+                    NatsConnection->NatsConnection: resolvedList.remove(0)
+
+                    Note over NatsConnection: Try to connect
+                    NatsConnection->NatsConnection: tryToConnect(cur, resolved, System.nanoTime())
+
+                    Note over NatsConnection: Check if connected
+                    NatsConnection->NatsConnection: isConnected()
+                    alt connected
+                        NatsConnection->NatsConnection: serverPool.connectSucceeded(cur)
+                        NatsConnection->NatsConnection: Set keepGoing to false
+                    else
+                        Note over NatsConnection: Set status to disconnected
+                        NatsConnection->NatsConnection: updateStatus(Status.DISCONNECTED)
+                        NatsConnection->NatsConnection: failList.add(cur)
+                        NatsConnection->NatsConnection: serverPool.connectFailed(cur)
+
+                        Note over NatsConnection: Check for authentication error
+                        NatsConnection->NatsConnection: isAuthenticationError(connectError.get())
+
+                        alt authentication error
+                            NatsConnection->NatsConnection: serverAuthErrors.put(resolved, err)
+                        end
+                    end
+                end
+            end
+        end
+
+        Note over NatsConnection: Check if not connected and not closed
+        NatsConnection->NatsConnection: !isConnected() && !isClosed()
+        alt reconnectOnConnect is true
+            NatsConnection-->App: timeTrace("trying to reconnect on connect")
+            NatsConnection->NatsConnection: reconnect()
+        else
+            NatsConnection-->App: timeTrace("connection failed, closing to cleanup")
+            NatsConnection->NatsConnection: close()
+
+            Note over NatsConnection: Check for authentication error
+            NatsConnection->NatsConnection: isAuthenticationError(connectError.get())
+            alt authentication error
+                NatsConnection-->>App: AuthenticationException
+            else
+                NatsConnection-->>App: IOException
+            end
+        end
+
+    end
+
+    opt trace is true
+        NatsConnection-->App: timeTrace("connect complete in seconds")
+    end
+
+    App->NatsConnection: end of method

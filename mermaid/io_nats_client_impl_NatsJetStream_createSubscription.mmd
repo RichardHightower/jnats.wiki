@@ -1,0 +1,79 @@
+sequenceDiagram
+    title createSubscription for class io.nats.client.impl.NatsJetStream
+
+    participant "Class" as C
+    participant "NatsJetStream" as NJ
+    participant "NatsDispatcher" as ND
+    participant "MessageHandler" as MH
+
+    C->>+NJ: createSubscription(subject, queueName, dispatcher, userHandler, isAutoAck, pushSubscribeOptions, pullSubscribeOptions)
+    activate NJ
+        NJ->>NJ: Prepare for all the validation
+        alt isPullMode
+            NJ->>NJ: Check if options are non-null
+            NJ->>NJ: Set variables for pull mode
+            NJ->>NJ: Validate deliverGroup and deliverSubject are not supplied
+        else
+            NJ->>NJ: Set variables for push mode
+            NJ->>NJ: Check if maxPullWaiting, maxBatch, and maxBytes are set
+            NJ->>NJ: Validate deliverGroup and deliverSubject if both are supplied
+            NJ->>NJ: Validate if ordered is allowed on queues
+            NJ->>NJ: Validate if dispatcher is null and pendingMessageLimit/pendingByteLimit are not default
+        end
+
+        NJ->>NJ: Check if heartbeat is valid for pull and queue modes
+        NJ->>NJ: Lookup stream if not provided
+        NJ->>NJ: Lookup consumer info if consumerName is not null
+        alt Consumer exists
+            NJ->>NJ: Check if user-sent version is different than server's version
+            NJ->>NJ: Validate deliverSubject based on mode
+            NJ->>NJ: Validate if existing consumer is queue or not
+            NJ->>NJ: Validate deliverGroup matches requested qgroup
+            NJ->>NJ: Check if filter subject matches
+            NJ->>NJ: Set inboxDeliver as server's deliverSubject
+        else
+            NJ->>+NJ: Check if bind is true
+            end
+        end
+
+        alt isPullMode or inboxDeliver is null
+            NJ->>NJ: Create inbox for pull mode or if inboxDeliver is null
+        else
+            NJ->>NJ: Use inboxDeliver as fnlInboxDeliver
+        end
+
+        alt Consumer does not exist
+            NJ->>NJ: Create settledServerCC based on userCC and fnlInboxDeliver
+            NJ->>NJ: Set consumerName as null
+        else
+            NJ->>NJ: Use serverCC as settledServerCC
+            NJ->>NJ: Use consumerName as settledConsumerName
+        end
+
+        alt isPullMode
+            NJ->>NJ: Create mm using pullMessageManagerFactory
+            NJ->>+NJ: Create sub using NatsJetStreamPullSubscription
+            end
+        else
+            NJ->>NJ: Create mm using pushMessageManagerFactory
+            NJ->>+NJ: Create sub using NatsJetStreamSubscription and set pending limits if dispatcher is null
+            end
+        end
+
+        alt dispatcher is null
+            NJ->>+NJ: Create subscription using createSubscription method from connection
+            end
+        else
+            NJ->>+ND: Subscribe using JetStream subscription from dispatcher
+            activate ND
+            ND->>NJ: Create async message handler using mm, userHandler, isAutoAck, and settledServerCC
+            deactivate ND
+            end
+
+        alt consumerName is null
+            NJ->>NJ: Create consumer and unsubscribe on exception
+            end
+        end
+
+    deactivate NJ
+    C->>-NJ: Return sub

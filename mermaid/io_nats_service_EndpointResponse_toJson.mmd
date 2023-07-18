@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for toJson method
+
+    participant io.nats.service.EndpointResponse as ER
+    participant StringBuilder as SB
+    participant JsonUtils as JU
+
+    ER->SB: beginJson()
+
+    ER->>JU: addField(NAME, name)
+    ER->>JU: addField(SUBJECT, subject)
+    ER->>JU: addFieldWhenGtZero(NUM_REQUESTS, numRequests)
+    ER->>JU: addFieldWhenGtZero(NUM_ERRORS, numErrors)
+    ER->>JU: addFieldWhenGtZero(PROCESSING_TIME, processingTime)
+    ER->>JU: addFieldWhenGtZero(AVERAGE_PROCESSING_TIME, averageProcessingTime)
+    ER->>JU: addField(LAST_ERROR, lastError)
+    ER->>JU: addField(DATA, data)
+    ER->>JU: addField(STARTED, started)
+
+    SB->ER: endJson(sb)
+
+    ER->>ER: toString()
+
+    Note right of ER: Return JSON string

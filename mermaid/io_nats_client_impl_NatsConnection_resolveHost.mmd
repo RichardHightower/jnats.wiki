@@ -1,0 +1,35 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsConnection
+    participant resolveHost as Method
+    participant nuri as NatsUri
+    participant serverPool as ServerPool
+    participant ips as List<String>
+    participant ip as String
+    participant results as List<NatsUri>
+    participant u as URISyntaxException
+    
+    resolveHost->>nuri: hostIsIpAddress()
+    Note right of resolveHost: Check if the host is an IP address
+    nuri-->>resolveHost: isIpAddress
+    
+    alt isIpAddress is false
+        resolveHost->>serverPool: resolveHostToIps(nuri.getHost())
+        serverPool-->>resolveHost: ips
+        Note right of resolveHost: Let the pool resolve it
+        alt ips is not null
+            loop for each ip in ips
+                resolveHost-->>nuri: reHost(ip)
+                nuri-->>resolveHost: modified NatsUri
+            end
+        else 
+            Note over resolveHost: Empty list
+            resolveHost-->>results: add(nuri)
+        end
+    else
+        Note over resolveHost: Empty list
+        resolveHost-->>results: add(nuri)
+    end
+    
+    resolveHost-->>results: return results
+    
+    Note left of resolveHost: END

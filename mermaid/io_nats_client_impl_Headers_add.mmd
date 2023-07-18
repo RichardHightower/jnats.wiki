@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for Headers.add() Method
+
+    participant Headers
+    participant Arrays
+    participant List
+    
+    Headers->>Arrays: Check if values is not null
+    Arrays->>Headers: Return List values
+    
+    alt values are not null
+        Headers->>Headers: Call _add() method
+        Headers-->>Headers: Return this
+        
+        alt _add() method implementation
+            Headers->>List: Convert values to List
+            List->>List: Add values to List
+            List-->>Headers: Return updated List
+        end
+    else
+        Headers-->>Headers: Return this
+    end
+
+    Headers-->>Headers: Return this

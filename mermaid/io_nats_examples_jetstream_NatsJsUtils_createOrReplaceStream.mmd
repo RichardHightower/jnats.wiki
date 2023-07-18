@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for createOrReplaceStream method
+
+    participant jsm as JetStreamManagement
+    participant NatsJsUtils as io.nats.examples.jetstream.NatsJsUtils
+    participant sc as StreamConfiguration
+    participant si as StreamInfo
+
+    NatsJsUtils->jsm: deleteStream(streamName)
+
+    Note right of jsm: Catch and ignore exception
+
+    NatsJsUtils->>sc: StreamConfiguration.builder()
+    NatsJsUtils->>sc: .name(streamName)
+    NatsJsUtils->>sc: .storageType(storageType)
+    NatsJsUtils->>sc: .subjects(subjects)
+    NatsJsUtils->>sc: .build()
+
+    NatsJsUtils->>jsm: addStream(sc)
+
+    jsm-->>si: StreamInfo
+
+    Note right of jsm: Print stream details
+
+    NatsJsUtils->>NatsJsUtils: return si

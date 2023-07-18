@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant main as io.nats.examples.jetstream.NatsJsPullSubExpiresIn
+    
+    main->ExampleArgs: create example arguments
+    Note right of ExampleArgs: A note
+    ExampleArgs->Connection: connect to NATS
+    Connection->JetStreamManagement: create JetStreamManagement context
+    JetStreamManagement->createStreamExitWhenExists: create stream
+    Note right of createStreamExitWhenExists: A note
+    createStreamExitWhenExists->JetStream: create JetStream context
+    JetStream-->publishInBackground: publish messages
+    Note right of publishInBackground: A note
+    publishInBackground->PullSubscribeOptions: set pull options
+    PullSubscribeOptions->JetStream: subscribe to subject
+    JetStream->JetStreamSubscription: create JetStreamSubscription
+    JetStreamSubscription-->nc: flush connection
+    Note right of nc: A note
+    loop pull and process messages
+        JetStreamSubscription->sub: pull expires in
+        sub-->m: get next message
+        Note right of m: A note
+        Note left of sub: Another note
+        alt message is JetStream
+            m-->sub: process message
+            sub-->m: ack message
+        else other messages
+            loop get other messages
+                sub-->m: get next message
+                Note right of m: A note
+            end
+        end
+        opt delete stream
+            JetStreamManagement-->exArgs: delete stream
+        end
+    end
+    main->RuntimeException: handle exception
+    RuntimeException->System.err: print error
+    JetStreamApiException|IOException|TimeoutException|InterruptedException->System.err: print error

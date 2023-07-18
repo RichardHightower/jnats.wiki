@@ -1,0 +1,72 @@
+sequenceDiagram
+    participant MessageQueueBenchmark
+    participant NatsMessage
+    participant System
+    participant MessageQueue
+    participant ProtocolMessage
+    participant CompletableFuture
+    participant Thread
+
+    MessageQueueBenchmark->>System: Printing benchmark info
+    MessageQueueBenchmark->>System: Running benchmarks with {msgCount} messages
+    MessageQueueBenchmark->>System: Warmed up ...
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for warming up
+    MessageQueueBenchmark->>MessageQueue: Pushing warm messages into message queue
+    MessageQueueBenchmark-->>MessageQueue: Confirmation of warm messages pushed
+    MessageQueueBenchmark->>System: Starting tests ...
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for push operations
+    MessageQueueBenchmark->>System: Starting push tests
+    MessageQueueBenchmark->>MessageQueue: Pushing messages into message queue
+    MessageQueueBenchmark-->>MessageQueue: Confirmation of messages pushed
+    MessageQueueBenchmark->>System: Total time to perform push operations
+    MessageQueueBenchmark->>System: Calculating ops/sec for push operations
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for popnow operations
+    MessageQueueBenchmark->>System: Starting popnow tests
+    MessageQueueBenchmark->>MessageQueue: Performing popnow operations from message queue
+    MessageQueueBenchmark-->>MessageQueue: Confirmation of popnow operations performed
+    MessageQueueBenchmark->>System: Total time to perform popnow operations
+    MessageQueueBenchmark->>System: Calculating ops/sec for popnow operations
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for accumulate operations
+    MessageQueueBenchmark->>System: Starting accumulate tests
+    MessageQueueBenchmark->>MessageQueue: Pushing messages into accumulate message queue
+    MessageQueueBenchmark-->>MessageQueue: Confirmation of messages pushed into accumulate message queue
+    MessageQueueBenchmark->>MessageQueue: Accumulating messages from message queue
+    MessageQueueBenchmark-->>MessageQueue: Confirmation of accumulate operations performed
+    MessageQueueBenchmark->>System: Total time to perform accumulate operations
+    MessageQueueBenchmark->>System: Calculating ops/sec for accumulate operations
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for push/pop with timeout operations
+    MessageQueueBenchmark->>System: Starting push/pop with timeout tests
+    MessageQueueBenchmark->>Thread: Creating pusher thread
+    MessageQueueBenchmark-->>Thread: Confirmation of pusher thread created
+    MessageQueueBenchmark->>Thread: Creating popper thread
+    MessageQueueBenchmark-->>Thread: Confirmation of popper thread created
+    MessageQueueBenchmark->>Thread: Starting pusher and popper threads
+    MessageQueueBenchmark-->>CompletableFuture: Completion of go
+    MessageQueueBenchmark->>Thread: Waiting for pusher and popper threads to complete
+    MessageQueueBenchmark-->>Thread: Confirmation of pusher and popper threads completed
+    MessageQueueBenchmark->>System: Total time to perform push/pop with timeout operations
+    MessageQueueBenchmark->>System: Calculating ops/sec for push/pop with timeout operations
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for push/popnow operations
+    MessageQueueBenchmark->>System: Starting push/popnow tests
+    MessageQueueBenchmark->>Thread: Creating pusher thread
+    MessageQueueBenchmark-->>Thread: Confirmation of pusher thread created
+    MessageQueueBenchmark->>Thread: Creating popper thread
+    MessageQueueBenchmark-->>Thread: Confirmation of popper thread created
+    MessageQueueBenchmark->>Thread: Starting pusher and popper threads
+    MessageQueueBenchmark-->>CompletableFuture: Completion of go2
+    MessageQueueBenchmark->>Thread: Waiting for pusher and popper threads to complete
+    MessageQueueBenchmark-->>Thread: Confirmation of pusher and popper threads completed
+    MessageQueueBenchmark->>System: Total time to perform push/popnow operations
+    MessageQueueBenchmark->>System: Calculating ops/sec for push/popnow operations
+    MessageQueueBenchmark->>MessageQueue: Creating message queue for push/accumulate operations
+    MessageQueueBenchmark->>System: Starting push/accumulate tests
+    MessageQueueBenchmark->>Thread: Creating pusher thread
+    MessageQueueBenchmark-->>Thread: Confirmation of pusher thread created
+    MessageQueueBenchmark->>Thread: Creating popper thread
+    MessageQueueBenchmark-->>Thread: Confirmation of popper thread created
+    MessageQueueBenchmark->>Thread: Starting pusher and popper threads
+    MessageQueueBenchmark-->>CompletableFuture: Completion of go3
+    MessageQueueBenchmark->>Thread: Waiting for pusher and popper threads to complete
+    MessageQueueBenchmark-->>Thread: Confirmation of pusher and popper threads completed
+    MessageQueueBenchmark->>System: Total time to perform push/accumulate operations
+    MessageQueueBenchmark->>System: Calculating ops/sec for push/accumulate operations

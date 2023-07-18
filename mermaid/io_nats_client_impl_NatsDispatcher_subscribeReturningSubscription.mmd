@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram for method subscribeReturningSubscription
+
+    participant NatsDispatcher
+    participant IllegalArgumentException
+    participant NatsSubscription
+    participant String
+
+    NatsDispatcher ->> String: check if subject is null or empty
+    alt Subject is null or empty
+        Note right of String: Throw IllegalArgumentException
+        String ->> IllegalArgumentException: "Subject is required in subscribe"
+        IllegalArgumentException -->> NatsDispatcher: Throw exception
+    else Subject is not null or empty
+        NatsDispatcher ->> NatsSubscription: Call subscribeImplCore method
+        NatsSubscription -->> NatsDispatcher: Return NatsSubscription object
+    end
+
+    NatsDispatcher ->> NatsSubscription: Return NatsSubscription object

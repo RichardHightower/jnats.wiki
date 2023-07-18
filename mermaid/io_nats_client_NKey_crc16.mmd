@@ -1,0 +1,78 @@
+sequenceDiagram
+    title CRC16 Method Sequence Diagram - io.nats.client.NKey
+
+    participant NKey
+    participant crc16table
+    participant bytes
+    participant b
+    participant crc
+
+    Note over NKey: Method crc16
+
+    NKey->>crc16table: Access crc16table
+
+    loop For each byte in bytes
+        Note over NKey: For loop
+
+        NKey->>bytes: Access bytes
+        bytes-->>NKey: Return byte
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+        
+        NKey->>crc16table: Access crc16table
+        crc16table-->>NKey: Return crc16table
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+
+        NKey->>crc16table: Access crc16table
+        crc16table-->>NKey: Return crc16table
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+        
+        NKey->>crc16table: Access crc16table
+        crc16table-->>NKey: Return crc16table
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+        
+        NKey->>crc16table: Access crc16table
+        crc16table-->>NKey: Return crc16table
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+
+        NKey->>b: Access b
+        b-->>NKey: Return b
+
+        NKey->>crc: Access crc
+        crc-->>NKey: Return crc
+    end
+
+    NKey->>crc: Return crc

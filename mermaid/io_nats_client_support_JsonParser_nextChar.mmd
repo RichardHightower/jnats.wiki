@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram: nextChar() method
+
+    participant JsonParser
+    participant caller
+
+    caller->>JsonParser: nextChar()
+
+    alt Check if end of JSON string
+        caller->>JsonParser: idx == len?
+        activate JsonParser
+        JsonParser-->>caller: false
+    else
+        caller->>JsonParser: current = json[idx++]
+        activate JsonParser
+        JsonParser-->>caller: current
+    end
+
+    caller->>JsonParser: return current
+    activate JsonParser
+    JsonParser-->>caller: current

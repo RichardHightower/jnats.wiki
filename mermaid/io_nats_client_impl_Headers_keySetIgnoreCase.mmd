@@ -1,0 +1,17 @@
+sequenceDiagram
+    title keySetIgnoreCase Method for class io.nats.client.impl.Headers
+
+    participant Headers
+    participant HashSet
+    participant Set
+    participant valuesMap
+    participant Collections
+
+    Headers->valuesMap: keySet()
+    valuesMap->HashSet: keySet()
+    alt Loop through keys
+        HashSet->set: addElement()
+        set-->HashSet: return
+    end
+    Set-->Collections: unmodifiableSet()
+    Collections-->Headers: return

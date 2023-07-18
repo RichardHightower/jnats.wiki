@@ -1,0 +1,32 @@
+sequenceDiagram
+    title io.nats.client.impl.ParseTesting: grabNextAsSubsequence
+    participant buffer as CharBuffer
+    participant ParseTesting
+    buffer -->> ParseTesting: grabNextAsSubsequence(buffer)
+    ParseTesting ->> buffer: buffer.hasRemaining()
+    buffer -->> ParseTesting: boolean
+    alt buffer has remaining
+        ParseTesting ->> buffer: buffer.position()
+        buffer -->> ParseTesting: int start
+        loop while buffer has remaining
+            ParseTesting ->> buffer: buffer.get()
+            buffer -->> ParseTesting: char c
+            alt c is space
+                ParseTesting ->> buffer: buffer.position()
+                buffer -->> ParseTesting: int end
+                ParseTesting ->> buffer: buffer.position(start)
+                buffer -->> ParseTesting: -
+                ParseTesting ->> buffer: buffer.subSequence(0, end - start - 1)
+                buffer -->> ParseTesting: CharBuffer slice
+            end
+        end
+        ParseTesting ->> buffer: buffer.position(start)
+        buffer -->> ParseTesting: -
+        ParseTesting ->> buffer: buffer.subSequence(0, buffer.remaining())
+        buffer -->> ParseTesting: CharSequence retVal
+        ParseTesting ->> buffer: buffer.position(buffer.limit())
+        buffer -->> ParseTesting: -
+        ParseTesting -->> buffer: retVal
+    else buffer does not have remaining
+        ParseTesting -->> buffer: null
+    end

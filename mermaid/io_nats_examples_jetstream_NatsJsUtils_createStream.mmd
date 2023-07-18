@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant jsm as JetStreamManagement
+    participant NatsJsUtils as io.nats.examples.jetstream.NatsJsUtils
+    participant sc as StreamConfiguration
+    participant si as StreamInfo
+    
+    jsm->NatsJsUtils: createStream(jsm, streamName, storageType, subjects)
+    NatsJsUtils->sc: StreamConfiguration.builder().name(streamName).storageType(storageType).subjects(subjects).build()
+    Note right of sc: Create StreamConfiguration object
+    
+    NatsJsUtils->jsm: jsm.addStream(sc)
+    jsm->si: Add or use an existing stream
+    
+    Note over NatsJsUtils: Print stream creation details
+    NatsJsUtils->console: System.out.printf("Created stream '%s' with subject(s) %s\n", streamName, si.getConfiguration().getSubjects())
+    
+    NatsJsUtils->si: return si

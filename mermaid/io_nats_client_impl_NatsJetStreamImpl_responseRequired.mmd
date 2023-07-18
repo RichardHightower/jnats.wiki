@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram - responseRequired()
+
+    participant NatsJetStreamImpl
+    participant Message
+    participant IOException
+
+    Note over NatsJetStreamImpl: Method call
+
+    alt respMessage is null
+        NatsJetStreamImpl->IOException: throw IOException
+        IOException-->>NatsJetStreamImpl: Exception thrown
+    else
+        NatsJetStreamImpl->Message: respMessage
+        Note over NatsJetStreamImpl: Check if respMessage is null
+
+        alt respMessage is not null
+            NatsJetStreamImpl->>Message: return respMessage
+            Message-->>NatsJetStreamImpl: respMessage returned
+        else
+            NatsJetStreamImpl->IOException: throw IOException
+            IOException-->>NatsJetStreamImpl: Exception thrown
+        end
+    end

@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram - sign() Method
+
+    participant ExampleAuthHandler
+    participant nkey
+
+    Note right of ExampleAuthHandler: A note
+    ExampleAuthHandler->>nkey: sign(nonce)
+    alt Exception caught
+        nkey-->>ExampleAuthHandler: null
+    else Successful execution
+        nkey-->>ExampleAuthHandler: byte[]
+    end

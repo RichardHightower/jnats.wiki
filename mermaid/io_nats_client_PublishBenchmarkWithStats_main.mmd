@@ -1,0 +1,38 @@
+sequenceDiagram
+    title Publish Benchmark with Stats
+    participant io.nats.client.PublishBenchmarkWithStats as PBWS
+    participant CountDownLatch as Latch
+    participant CompletableFuture as Starter
+    participant System.out as SystemOut
+    participant NatsOptions as Options
+    participant NatsConnection as Connection
+    participant Thread as Thread
+
+    PBWS->SystemOut: Print "###"
+    PBWS->SystemOut: Print "### Running publish benchmark with {number of totalMessages} {messageSize} byte messages across {number of threads} threads."
+    PBWS->SystemOut: Print "###"
+    PBWS->SystemOut: Print Overall Statistics
+
+
+    PBWS->Options: Create options
+    Options-->NatsConnection: Create connection
+
+    PBWS->Latch: Create latch
+
+    PBWS->Starter: Create starter
+    Starter-->>Thread: Complete starter
+
+    PBWS->Thread: Create and start threads
+    PBWS->Thread: Wait for starter
+    Thread->Connection: Publish messages
+    Thread->Connection: Flush messages
+    Thread->Latch: Count down
+
+    PBWS->Latch: Wait for threads to complete
+
+    Connection->PBWS: Close connection
+
+    PBWS->SystemOut: Print "### Total time to perform {number of totalMessages} operations was {total time} ms, {time per operation} ns/op"
+    PBWS->SystemOut: Print "### This is equivalent to {msg per second} msg/sec"
+    PBWS->SystemOut: Print "### Each operation consists of a publish of a msg of size {messageSize}"
+    PBWS->SystemOut: Print "### {number of threads} thread(s) were used"

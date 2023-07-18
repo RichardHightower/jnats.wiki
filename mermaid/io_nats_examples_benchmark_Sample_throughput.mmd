@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for throughput() method
+    
+    participant Sample
+    
+    Sample->>Sample: duration()
+    alt duration() == 0
+        Sample-->>Sample: return 0
+    else
+        Sample->>Sample: msgBytes
+        Sample->>Sample: duration()
+        Sample-->>Sample: BILLION
+        Sample->>Sample: duration() / BILLION
+        Sample->>Sample: msgBytes / (duration() / BILLION)
+        Sample-->>Sample: return (double)
+    end

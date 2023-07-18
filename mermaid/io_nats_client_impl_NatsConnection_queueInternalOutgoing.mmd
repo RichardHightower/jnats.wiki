@@ -1,0 +1,14 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsConnection: queueInternalOutgoing()
+
+    participant this.options as options
+    participant msg as NatsMessage
+    participant this.writer as Writer
+
+    this.options-->>msg: getMaxControlLine()
+    alt Control line length is too long
+        msg-->>this.options: getControlLineLength()
+        this.options-->>this: throw new IllegalArgumentException("Control line is too long")
+    else Control line length is within limit
+        msg-->>this.writer: queueInternalMessage(msg)
+    end

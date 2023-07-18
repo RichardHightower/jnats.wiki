@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for isDrained() method
+
+    participant NatsConnection as io.nats.client.impl.NatsConnection
+    participant CompletableFuture as CompletableFuture<Boolean>
+
+    Note over NatsConnection: isDrained()
+    NatsConnection->CompletableFuture: get the draining tracker
+    alt tracker is not null and tracker is true
+        NatsConnection->CompletableFuture: get the tracker value
+        CompletableFuture-->>NatsConnection: true
+        NatsConnection->Boolean: return true
+    else
+        opt tracker is null or tracker is false
+            NatsConnection->Boolean: return false
+        end
+    end

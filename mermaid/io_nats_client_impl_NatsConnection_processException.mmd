@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram for processException
+
+    participant NatsConnection as NatsConnection
+    participant Exception as Exception
+    participant CallbackRunner as CallbackRunner
+    participant Options as Options
+    participant ErrorListener as ErrorListener
+    participant ThisStatistics as ThisStatistics
+    
+    Note over NatsConnection, ThisStatistics: Increment Exception Count
+    
+    alt CallbackRunner is not shutdown
+        alt Execute Callback
+            alt Execute ErrorListener
+                NatsConnection->>Options: Retrieve Error Listener
+                Options->>ErrorListener: exceptionOccurred
+            else ErrorListener execution failed
+                ThisStatistics->>ThisStatistics: Increment Exception Count
+            end
+        else RejectedExecutionException
+            Note right of CallbackRunner: Shutdown or timing issue
+        end
+    else CallbackRunner is shutdown
+        Note right of CallbackRunner: Skip execution
+    end

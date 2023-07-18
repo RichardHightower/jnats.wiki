@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram - exitIfStreamNotExists
+  
+    participant "io.nats.examples.jetstream.NatsJsUtils" as Utils
+    participant "Connection" as Conn
+    participant "String" as StreamName
+    participant "IOException" as IOEx
+    participant "JetStreamApiException" as JSEx
+    participant "System" as Sys
+    
+    Utils->>Utils: exitIfStreamNotExists(nc, streamName)
+    alt Stream does not exist
+        Utils->>Utils: streamExists(nc, streamName)
+        Utils-->>Conn: Connection streamExists()
+        alt Stream not found
+            Utils->>Sys: System.out.println()
+            Sys-->>Utils: -
+            Utils->>Sys: System.exit()
+        else Stream found 
+            Utils-->>Conn: Connection streamExists()
+        end
+    else Stream exists
+        Utils-->>Conn: Connection streamExists()
+    end

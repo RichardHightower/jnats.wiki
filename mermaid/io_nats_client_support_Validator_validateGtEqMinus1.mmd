@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram - validateGtEqMinus1
+
+    participant Validator
+    participant IllegalArgumentException
+    participant l
+    participant label
+
+    Validator->>l: validateGtEqMinus1(l, label)
+    alt l < -1
+        Validator->IllegalArgumentException: throw exception
+    else
+        Validator->>l: return l
+    end
+
+    IllegalArgumentException->>Validator: receive exception
+
+    Note over Validator: Validation complete

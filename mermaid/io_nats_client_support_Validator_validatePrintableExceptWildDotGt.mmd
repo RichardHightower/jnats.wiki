@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for validatePrintableExceptWildDotGt
+
+    participant Validator
+    participant String
+    participant boolean
+    participant IllegalArgumentException
+    participant Supplier
+    participant _validate
+
+    Validator->String: validatePrintableExceptWildDotGt(s, label, required)
+    String->Validator: _validate(s, required, label, Supplier)
+    Validator->String: notPrintableOrHasWildGtDot(s)
+    alt If not printable or has wild characters
+        Validator->IllegalArgumentException: throw IllegalArgumentException
+    else If printable and does not have wild characters
+        Validator->String: return s
+    end

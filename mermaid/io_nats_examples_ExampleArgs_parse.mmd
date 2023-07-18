@@ -1,0 +1,55 @@
+sequenceDiagram
+    title ExampleArgs.parse() Sequence Diagram
+
+    participant ExampleArgs
+    participant Trail
+    participant Object
+    participant System
+
+    Note right of ExampleArgs: A note
+
+    ExampleArgs->>ExampleArgs: parse(args, trail, usageString)
+    activate ExampleArgs
+
+    alt args is not null
+        ExampleArgs->>Object: handleKeyedArg(arg, args[x])
+        activate Object
+        alt x is not at end of args
+            ExampleArgs-->>ExampleArgs: ++x
+            activate ExampleArgs
+        else
+            ExampleArgs->>System: usageThenExit(usageString)
+            activate System
+        end
+
+        ExampleArgs->>ExampleArgs: lastKey = arg
+        activate ExampleArgs
+
+    else
+        alt trail is null
+            ExampleArgs->>ExampleArgs: handleKeyedArg(lastKey, arg)
+            activate ExampleArgs
+        else
+            ExampleArgs->>Trail: handleTrailingArg(trail, arg)
+            activate Trail
+            ExampleArgs->>ExampleArgs: lastKey = null
+            activate ExampleArgs
+        end
+    end
+
+    ExampleArgs-->>System: usageThenExit(usageString)
+    deactivate System
+    Note over ExampleArgs: Catch exception
+    
+    alt Exception occurred
+        ExampleArgs->>System.err: "Exception while processing command line arguments: " + e + "\n"
+        activate System.err
+
+        ExampleArgs->>System: usageThenExit(usageString)
+        activate System
+    end
+
+    deactivate System
+    deactivate Trail
+    deactivate Object
+    deactivate ExampleArgs

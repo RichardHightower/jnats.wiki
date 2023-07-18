@@ -1,0 +1,48 @@
+sequenceDiagram
+    title UML Sequence Diagram for mapEquals method
+
+    participant JsonUtils as "io.nats.client.support.JsonUtils"
+    participant map1 as "Map<String, String>"
+    participant map2 as "Map<String, String>"
+
+    JsonUtils->>map1: Check if map1 is null
+    alt map1 is null
+        note right of map1: map1 is null
+        JsonUtils-->>map2: Check if map2 is null
+        alt map2 is null
+            note right of map2: map2 is null
+            JsonUtils-->>JsonUtils: Return true
+        else map2 is not null
+            note right of map2: map2 is not null
+            JsonUtils-->>JsonUtils: Return false
+        end
+    else map1 is not null
+        note right of map1: map1 is not null
+        JsonUtils-->>map2: Check if map2 is null
+        alt map2 is null
+            note right of map2: map2 is null
+            JsonUtils-->>JsonUtils: Return false
+        else map2 is not null
+            note right of map2: map2 is not null
+            JsonUtils->>map1: Check if map1 and map2 have the same size
+            alt map1 and map2 have different sizes
+                note right of map1: map1 and map2 have different sizes
+                JsonUtils-->>JsonUtils: Return false
+            else map1 and map2 have the same size
+                note right of map1: map1 and map2 have the same size
+                JsonUtils->>map1: Iterate through all keys in map1
+                loop for each key in map1
+                    note over JsonUtils, map1: Get value for current key
+                    JsonUtils->>map2: Get value for corresponding key in map2
+                    alt values are not equal
+                        note right of map2: Values for current key are not equal
+                        JsonUtils-->>JsonUtils: Return false
+                    else values are equal
+                        note right of map2: Values for current key are equal
+                        JsonUtils->>map1: Move to the next key in map1
+                    end
+                end
+                JsonUtils-->>JsonUtils: Return true
+            end
+        end
+    end

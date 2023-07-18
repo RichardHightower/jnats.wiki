@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram - makeRequestResponseRequired
+
+    participant NatsJetStreamImpl
+    participant Message
+    participant IOException
+
+    NatsJetStreamImpl->>Message: makeRequestResponseRequired(subject, bytes, timeout)
+    activate NatsJetStreamImpl
+
+    alt Exception: InterruptedException
+        NatsJetStreamImpl-->>IOException: throw IOException
+        activate IOException
+        NatsJetStreamImpl->>IOException: e
+        deactivate NatsJetStreamImpl
+    else
+        NatsJetStreamImpl->>Message: responseRequired(conn.request(prependPrefix(subject), bytes, timeout))
+        activate Message
+        NatsJetStreamImpl->>Message: conn.request(prependPrefix(subject), bytes, timeout)
+        Message-->>NatsJetStreamImpl: Request
+        deactivate Message
+        NatsJetStreamImpl-->>Message: return responseRequired
+        activate NatsJetStreamImpl
+    end
+    
+    deactivate NatsJetStreamImpl
+    deactivate IOException

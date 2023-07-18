@@ -1,0 +1,40 @@
+sequenceDiagram
+    title io.nats.client.support.WebsocketInputStream - readHeader
+
+    participant Client
+    participant WebsocketInputStream
+
+    Client->>WebsocketInputStream: readHeader()
+
+    Note right of WebsocketInputStream: A note
+
+    WebsocketInputStream->WebsocketInputStream: len = 0
+
+    loop While len < 2
+        WebsocketInputStream->>WebsocketInputStream: in.read(buffer, len, 2 - len)
+        WebsocketInputStream-->>Client: result
+
+        alt If result < 0
+            WebsocketInputStream-->>Client: return false
+        else
+            WebsocketInputStream->WebsocketInputStream: len += result
+        end
+    end
+
+    WebsocketInputStream->WebsocketInputStream: headerSize = WebsocketFrameHeader.size(buffer, 0)
+
+    alt If headerSize > 2
+        loop While len < headerSize
+            WebsocketInputStream->>WebsocketInputStream: in.read(buffer, len, headerSize - len)
+            WebsocketInputStream-->>Client: result
+
+            alt If result < 0
+                WebsocketInputStream-->>Client: return false
+            else
+                WebsocketInputStream->WebsocketInputStream: len += result
+            end
+        end
+    end
+
+    WebsocketInputStream->WebsocketInputStream: header.write(buffer, 0, headerSize)
+    WebsocketInputStream-->>Client: true

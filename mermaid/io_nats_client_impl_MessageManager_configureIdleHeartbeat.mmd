@@ -1,0 +1,31 @@
+sequenceDiagram
+    title UML Sequence Diagram - configureIdleHeartbeat
+
+    participant MM as MessageManager
+    participant SL as stateChangeLock
+
+    Note over MM: Method Call
+
+    MM->SL: Lock stateChangeLock
+    activate SL
+
+    MM-->>MM: Calculate idleHeartbeatSetting and alarmPeriodSetting
+
+    MM->MM: Check idleHeartbeatSetting value
+    alt idleHeartbeatSetting > 0
+        MM->MM: Check if configMessageAlarmTime < idleHeartbeatSetting
+        alt configMessageAlarmTime < idleHeartbeatSetting
+            MM->MM: Calculate alarmPeriodSetting
+        else
+            MM->MM: Use configMessageAlarmTime as alarmPeriodSetting
+        end
+        MM->MM: Set hb to true
+    else
+        MM->MM: Set alarmPeriodSetting to 0
+        MM->MM: Set hb to false
+    end
+
+    deactivate SL
+    MM-->>SL: Release stateChangeLock
+
+    Note over MM: Method End

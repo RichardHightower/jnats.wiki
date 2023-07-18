@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - calculateLength (io.nats.client.api.KeyValueEntry)
+
+    participant KeyValueEntry
+    participant Headers
+    participant ClientAPI
+    participant String
+
+    KeyValueEntry->>Headers: Check if value is null
+    Headers-->>KeyValueEntry: Return first header value (hlen) or null
+    KeyValueEntry->>Headers: Parse hlen to Long
+
+    KeyValueEntry->>String: Check if value is null
+    String-->>KeyValueEntry: Return length of value
+
+    KeyValueEntry->>ClientAPI: Return value length

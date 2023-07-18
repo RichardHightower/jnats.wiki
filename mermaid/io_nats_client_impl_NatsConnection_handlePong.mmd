@@ -1,0 +1,23 @@
+sequenceDiagram
+    title handlePong() Sequence Diagram
+
+    participant Reader
+    participant NatsConnection
+    participant CompletableFuture
+    participant pongQueue
+
+    Reader->>NatsConnection: handlePong()
+
+    alt PongFuture Not Null
+        NatsConnection->>pongQueue: pollFirst()
+        pongQueue-->>NatsConnection: pongFuture
+
+        alt pongFuture Complete
+            NatsConnection->>pongFuture: complete(Boolean.TRUE)
+            pongFuture-->>NatsConnection: Completion confirmation
+        else pongFuture Not Complete
+            NatsConnection-->>Reader: No action
+        end
+    else PongFuture Null
+        NatsConnection-->>Reader: No action
+    end

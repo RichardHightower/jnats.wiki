@@ -1,0 +1,37 @@
+sequenceDiagram
+    title LatencyBenchmark.calcMedian() Method
+
+    participant LatencyBenchmark as "io.nats.examples.autobench.LatencyBenchmark"
+    participant measurements as "List<Long>"
+    participant size as "int"
+    participant middle as "int"
+    participant low as "double"
+    participant high as "double"
+
+    LatencyBenchmark->>measurements: get size
+    measurements-->>LatencyBenchmark: return size
+    LatencyBenchmark->>size: assign size
+    
+    LatencyBenchmark->>measurements: sort
+    measurements-->>LatencyBenchmark: sorted measurements
+    
+    LatencyBenchmark->>size: get middle
+    size->>middle: calculate middle index
+    
+    alt If size % 2 == 1
+        LatencyBenchmark->>measurements: get middle element
+        measurements-->>LatencyBenchmark: return middle element
+        
+    else
+        LatencyBenchmark->>measurements: get lower half element
+        measurements-->>LatencyBenchmark: return lower half element
+        LatencyBenchmark->>middle: convert to double
+        middle->>low: get lower half value
+        middle->>high: get upper half value
+        LatencyBenchmark->>low: divide lower half value by 2
+        LatencyBenchmark->>high: divide upper half value by 2
+        low-->>LatencyBenchmark: return lower half value divided by 2
+        high-->>LatencyBenchmark: return upper half value divided by 2
+        LatencyBenchmark->>high: add low and high
+        high-->>LatencyBenchmark: return sum
+    end

@@ -1,0 +1,18 @@
+sequenceDiagram
+    title Sequence Diagram for Error.convert method
+
+    participant Error as "io.nats.client.api.Error"
+    participant Status as "io.nats.client.api.Status"
+
+    Error->Status: getCode()
+    Note right of Status: Get the status code
+    
+    alt status.getCode() == 404
+        Error->>Error: return JsNoMessageFoundErr
+    else status.getCode() == 408
+        Error->>Error: return JsBadRequestErr
+    else
+        Error->Status: getMessage()
+        Note right of Status: Get the status message
+        Error->>Error: create new Error
+    end

@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram for Method discoverOne
+
+    participant Discovery as "io.nats.service.Discovery"
+    participant Service as "Service"
+    participant conn as "Conn"
+    participant Message as "Message"
+
+    Discovery->>Service: String action, String serviceName, String serviceId
+    Service->>Discovery: String subject = Service.toDiscoverySubject(action, serviceName, serviceId)
+    Discovery->>conn: String subject, null, Duration.ofMillis(maxTimeMillis)
+    conn-->>Discovery: Message m
+    alt m != null
+        Discovery->>Message: getData()
+    else m == null
+        Discovery->>Service: null
+    end

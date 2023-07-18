@@ -1,0 +1,26 @@
+sequenceDiagram
+    title Method: csvLines for class io.nats.examples.benchmark.Benchmark
+
+    participant Benchmark
+    participant SampleGroup
+    participant StringBuilder
+    participant Sample
+
+    Benchmark->>SampleGroup: getSamples()
+    loop for each Sample in Samples
+        Benchmark->>StringBuilder: append line
+        StringBuilder->>Sample: getJobMsgCnt()
+        Sample->>StringBuilder: append jobMsgCnt
+        StringBuilder->>Sample: rate()
+        Sample->>StringBuilder: append rate
+        StringBuilder->>Sample: throughput()
+        Sample->>StringBuilder: append throughput
+        StringBuilder->>Sample: getMsgCnt()
+        Sample->>StringBuilder: append msgCnt
+        StringBuilder->>Sample: getMsgBytes()
+        Sample->>StringBuilder: append msgBytes
+        StringBuilder->>Sample: duration()
+        Sample->>StringBuilder: append duration
+    end
+
+    StringBuilder->>Benchmark: toString()

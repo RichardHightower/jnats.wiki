@@ -1,0 +1,29 @@
+sequenceDiagram
+    title Sequence diagram for main method in io.nats.examples.jetstream.NatsJsPullSubIterate
+
+    participant ExArgs as ExampleArgs
+    participant nc as Connection
+    participant jsm as JetStreamManagement
+    participant js as JetStream
+    participant cc as ConsumerConfiguration
+    participant pullOptions as PullSubscribeOptions
+    participant sub as JetStreamSubscription
+    participant red as red
+    participant iter as Iterator<Message>
+    participant m as Message
+    
+    ExArgs->>nc: ExampleArgs.builder()
+    nc->>jsm: Connection.jetStreamManagement()
+    nc->>js: Connection.jetStream()
+    js->>nc: JetStream.publishInBackground()
+    js->>sub: JetStream.subscribe()
+    
+    loop Iteration loop
+        iter->>sub: sub.iterate()
+        iter->>m: iter.next()
+        m->>m: m.ack()
+        red-->>red: red++
+    end
+    jsm-->>nc: JetStreamManagement.deleteStream()
+
+    nc-->>jsm: Connection.close()

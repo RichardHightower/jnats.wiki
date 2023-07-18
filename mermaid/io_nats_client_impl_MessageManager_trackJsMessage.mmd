@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram - trackJsMessage Method
+
+    participant MessageManager as MM
+    participant Message as Msg
+    participant NatsJetStreamMetaData as Meta
+
+    MM->MM: trackJsMessage(msg)
+    activate MM
+
+    MM->MM: synchronized (stateChangeLock)
+    MM->Msg: metaData()
+    activate Msg
+    Msg-->MM: meta
+    deactivate Msg
+
+    MM->>Meta: streamSequence()
+    activate Meta
+    Meta-->>MM: lastStreamSeq
+    deactivate Meta
+
+    MM->>MM: lastConsumerSeq++
+    MM-->>MM: return
+
+    deactivate MM

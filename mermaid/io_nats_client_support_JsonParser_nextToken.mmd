@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram for the nextToken() method
+
+    participant JsonParser as J
+    participant Token as T
+
+    Note over J, T: Method execution
+
+    J->>J: peekToken()
+    J->>T: get next token index
+    T->>J: next token index
+    J->>J: update current index
+    J->>J: update next index
+    J->>J: update previous token
+    J->>J: update current token
+    J->>J: update next token
+    J->>J: return current token
+
+    Note over J, T: Method completion

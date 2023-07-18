@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram - nextMessage
+    participant NatsFetchConsumer
+    participant Message
+    participant InterruptedException
+    participant JetStreamStatusCheckedException
+    NatsFetchConsumer->>InterruptedException: throws
+    NatsFetchConsumer->>JetStreamStatusCheckedException: throws
+    NatsFetchConsumer->>System: startNanos = System.nanoTime()
+    NatsFetchConsumer->>System: (maxWaitNanos - (System.nanoTime() - startNanos)) / 1_000_000
+    NatsFetchConsumer->>pmm: pmm.pendingMessages
+    NatsFetchConsumer->>pmm: pmm.trackingBytes
+    NatsFetchConsumer->>sub: sub._nextUnmanagedNoWait(pullSubject)
+    NatsFetchConsumer->>sub: sub._nextUnmanaged(timeLeftMillis, pullSubject)
+    sub-->>NatsFetchConsumer: Message
+    NatsFetchConsumer-->>JetStreamStatusCheckedException: JetStreamStatusCheckedException
+    NatsFetchConsumer-->>InterruptedException: InterruptedException
+    NatsFetchConsumer-->>NatsFetchConsumer: null

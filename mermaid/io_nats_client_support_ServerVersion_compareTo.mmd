@@ -1,0 +1,54 @@
+sequenceDiagram
+    title UML sequence diagram for compareTo method of class io.nats.client.support.ServerVersion
+
+    participant this as "this"
+    participant o as "o"
+    participant major as "major"
+    participant minor as "minor"
+    participant patch as "patch"
+    participant extra as "extra"
+
+    Note right of this: A note
+
+    this->>major: compareTo(o)
+    major-->>this: c
+
+    alt c == 0
+        this->>minor: compareTo(o)
+        minor-->>this: c
+
+        alt c == 0
+            this->>patch: compareTo(o)
+            patch-->>this: c
+
+            alt c == 0
+                Note over this, o: Check if extra is null
+
+                this->>extra: compareTo(o)
+                extra-->>this: c
+
+                alt extra == null
+                    alt o.extra == null
+                        this-->>o: c = 0
+                    else
+                        this-->>o: c = 1
+                    end
+                else
+                    alt o.extra == null
+                        this-->>o: c = -1
+                    else
+                        this->>extra: compareTo(o)
+                        extra-->>this: c
+                    end
+                end
+            else
+                this-->>o: c
+            end
+        else
+            this-->>o: c
+        end
+    else
+        this-->>o: c
+    end
+
+    this-->>return: c

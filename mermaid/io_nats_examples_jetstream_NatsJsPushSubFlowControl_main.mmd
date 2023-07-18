@@ -1,0 +1,60 @@
+sequenceDiagram
+    participant main as io.nats.examples.jetstream.NatsJsPushSubFlowControl
+    participant exArgs as ExampleArgs
+    participant flowControlMessagesProcessed as AtomicInteger
+    participant el as ErrorListener
+    participant nc as Connection
+    participant jsm as JetStreamManagement
+    participant js as JetStream
+    participant cc as ConsumerConfiguration
+    participant pso as PushSubscribeOptions
+    participant sub as JetStreamSubscription
+    participant msg as Message
+
+    main->exArgs: Create ExampleArgs object
+    exArgs-->main: Return ExampleArgs object
+
+    main->flowControlMessagesProcessed: Increment AtomicInteger
+    Note right of main: Define ErrorListener
+
+    main->nc: Connect to NATS server
+    nc-->main: Return Connection object
+
+    main->jsm: Create JetStreamManagement object
+    jsm-->main: Return JetStreamManagement object
+
+    main->jsm: Create stream if it does not exist
+    jsm-->main: Return created stream
+
+    main->nc: Create JetStream object
+    js-->main: Return JetStream object
+
+    main->cc: Create ConsumerConfiguration object
+    cc-->main: Return ConsumerConfiguration object
+
+    main->pso: Create PushSubscribeOptions object
+    pso-->main: Return PushSubscribeOptions object
+
+    main->js: Subscribe to subject with PushSubscribeOptions
+    js-->main: Return JetStreamSubscription object
+    main->nc: Flush connection
+
+    Note over main: Publish messages
+    loop 1000 times
+        main->js: Publish message
+    end
+
+    main->sub: Get nextMessage
+    sub-->main: Return Message or null
+    main->msg: Acknowledge message
+    msg-->main: Acknowledged message
+
+    main->sub: Get nextMessage
+    sub-->main: Return Message or null
+    main->msg: Acknowledge message
+    msg-->main: Acknowledged message
+
+    main->sub: Unsubscribe
+    main->nc: Flush connection
+
+    main->jsm: Delete stream

@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for start method in class io.nats.client.impl.NatsConnectionReader
+
+    participant NatsConnectionReader
+    participant Future
+    participant DataPort
+    participant Executor
+
+    Note over NatsConnectionReader: Start method\n(method to be called)
+
+    NatsConnectionReader->DataPort: set dataPortFuture
+    NatsConnectionReader->running: set running to true
+    NatsConnectionReader->Executor: submit this to executor
+
+    Note right of NatsConnectionReader: Callback method
+
+    Executor->NatsConnectionReader: call this method
+    NatsConnectionReader->DataPort: set stopped to true
+
+    Note right of NatsConnectionReader: End of start method

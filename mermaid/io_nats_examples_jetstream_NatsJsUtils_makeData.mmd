@@ -1,0 +1,34 @@
+sequenceDiagram
+    title UML Sequence Diagram for makeData method
+    
+    participant io.nats.examples.jetstream.NatsJsUtils as Class
+    
+    activate Class
+    
+    Class->>Class: makeData(prefix, msgSize, verbose, x)
+    
+    alt msgSize == 0
+        Class-->>Class: return null
+    else
+        Class-->>Class: create text
+        activate Class
+        Class->>Class: print text
+        deactivate Class
+        
+        Class-->>Class: create data
+        activate Class
+        Class-->>Class: check msgSize
+        deactivate Class
+        
+        alt msgSize > data.length
+            Class-->>Class: create larger
+            activate Class
+            Class-->>Class: copy data to larger
+            deactivate Class
+            Class-->>Class: set data to larger
+        end
+        
+        Class-->>Class: return data
+    end
+    
+    deactivate Class

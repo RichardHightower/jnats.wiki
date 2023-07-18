@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram for append method in class io.nats.client.support.ByteArrayBuilder
+
+    participant Caller
+    participant ByteArrayBuilder
+
+    Caller->ByteArrayBuilder: append(bab)
+
+    activate ByteArrayBuilder
+    ByteArrayBuilder-->>Caller: return this
+
+    deactivate ByteArrayBuilder
+
+    note over ByteArrayBuilder: Check if bab is not null and length > 0
+    ByteArrayBuilder->>ByteArrayBuilder: append(bab.buffer.array(), 0, bab.length())
+
+    activate ByteArrayBuilder
+
+    ByteArrayBuilder-->>ByteArrayBuilder: return this
+
+    deactivate ByteArrayBuilder
+
+    ByteArrayBuilder-->>Caller: return this

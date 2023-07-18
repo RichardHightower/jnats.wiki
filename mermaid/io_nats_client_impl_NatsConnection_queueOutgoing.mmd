@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence diagram for queueOutgoing method in class io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant NatsMessage
+    participant IllegalArgumentException
+    
+    NatsConnection->>NatsMessage: Call queueOutgoing
+    Note right of NatsConnection: Validate<br>control line length
+    NatsMessage-->>IllegalArgumentException: Control line<br>is too long
+    IllegalArgumentException-->>NatsConnection: Throw exception
+    Note right of NatsConnection: Queue message<br>to writer
+    NatsConnection->>NatsMessage: Call queue
+    alt Queue success
+        NatsMessage-->>NatsConnection: Return true
+    else Queue failure
+        NatsConnection->>Options: Call getErrorListener
+        Options-->>IllegalArgumentException: messageDiscarded
+    end

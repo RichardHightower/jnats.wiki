@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram: process() method for class io.nats.client.impl.StreamInfoReader
+
+    participant "StreamInfoReader" as A
+    participant "Message" as B
+    participant "ListRequestEngine" as C
+    participant "StreamInfo" as D
+
+    A->B: process(Message msg) throws JetStreamApiException
+    A-->C: engine = new ListRequestEngine(msg)
+    A-->D: si = new StreamInfo(msg)
+    alt streamInfo is null
+        A-->D: streamInfo = si
+    else
+        A-->D: streamInfo.getStreamState().getSubjects().addAll(si.getStreamState().getSubjects())
+    end

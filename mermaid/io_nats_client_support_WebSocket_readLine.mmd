@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram for readLine method
+
+    participant in as WebSocket
+    participant io as InputStream
+    participant buf as byte[]
+
+    Note right of in: A note
+
+    in->>io: read()
+    io-->>in: ch
+
+    Note over buf, in: Loop example
+    loop Loop gathering bytes
+        alt ch is -1
+            in-->>io: -1
+            Note over buf: Premature EOF
+            io-->>buf: return new String(buffer, 0, offset, StandardCharsets.ISO_8859_1)
+        else ch is '\n'
+            in-->>io: '\n'
+            buf-->>buf: remove '\r'
+            io-->>buf: return new String(buffer, 0, offset, StandardCharsets.ISO_8859_1)
+        else
+            buf-->>buf: check offset < buffer.length
+            buf->>buf: buffer[offset++] = (byte) ch
+        end
+
+    end
+
+    buf-->>buf: return null

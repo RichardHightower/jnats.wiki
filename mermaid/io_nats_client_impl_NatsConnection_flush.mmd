@@ -1,0 +1,30 @@
+sequenceDiagram
+    title Flush Method Sequence Diagram
+    participant A as io.nats.client.impl.NatsConnection
+    participant B as this
+    participant C as API
+    participant D as Consumer
+    Note right of B: A note
+    A->>B: waitForConnectOrClose(timeout)
+    B-->>A: isClosed()
+    alt isClosed() is true
+        A->>B: throw TimeoutException("Attempted to flush while closed")
+    end
+    B-->>A: timeout = Duration.ZERO
+    A->>B: sendPing()
+    B-->>A: waitForIt = null
+    alt waitForIt == null
+        B-->A: return
+    end
+    B-->>A: nanos = timeout.toNanos()
+    alt nanos > 0
+        B-->>A: nanos -= waitTime.toNanos()
+        alt nanos <= 0
+            B-->>A: nanos = 1
+        end
+        A->>B: waitForIt.get(nanos, TimeUnit.NANOSECONDS)
+    else
+        A->>B: waitForIt.get()
+    end
+    B-->>A: statistics.incrementFlushCounter()
+    Note left of B: Another note

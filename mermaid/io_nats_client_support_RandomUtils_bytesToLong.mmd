@@ -1,0 +1,13 @@
+sequenceDiagram
+  title UML Sequence Diagram for bytesToLong Method
+
+  participant io.nats.client.support.RandomUtils as Utils
+  participant ByteBuffer as Buffer
+
+  Utils->Buffer: allocate(Long.SIZE)
+  Utils->Buffer: put(bytes)
+  Utils->Buffer: flip()
+  Utils->Buffer: getLong()
+  Buffer-->>Utils: long value
+
+  Note over Buffer, Utils: bytesToLong Method

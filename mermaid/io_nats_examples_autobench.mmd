@@ -1,0 +1,92 @@
+---
+title: Package io.nats.examples.autobench
+---
+
+classDiagram
+
+class NatsAutoBench{
+    -static final String usageString
+    -static int[] sizes
+    -static long[] msgsMultiple
+    -static int[] msgsDivider
+    -static int[] roundSize
+}
+
+class AutoBenchmarkConstructor
+
+class AutoBenchmarkRoundSizeConstructor
+
+class ReqReplyBenchmark{
+    -boolean file
+    -long roundSize
+}
+
+class JsSubBenchmark{
+    -boolean file
+    -long roundSize
+}
+
+class JsPubAsyncRoundsBenchmark{
+    -boolean file
+    -long roundSize
+}
+
+class PubSubBenchmark{
+    -String lcsv
+}
+
+class LatencyBenchmark{
+    -FileOutputStream lcsvOut
+    -List<Long> allPayloadSizes
+    -List<List<Long>> allMeasurements
+    -ArrayList<Long> measurements
+    -String lcsv
+}
+
+class PubDispatchBenchmark{
+    -String lcsv
+}
+
+class JsPubBenchmark{
+    -Map<String, String> SAVED_STREAMS
+    -Map<String, String> SAVED_SUBJECTS
+    -boolean file
+    -boolean sync
+    -boolean saveForSub
+}
+
+class ThrottledBenchmark{
+    -long targetPubRate
+    -boolean pubFailed
+    -AtomicLong sent
+}
+
+class PubWithHeadersBenchmark{
+    -String lcsv
+}
+
+class PubBenchmark{
+    -String lcsv
+}
+
+class AutoBenchmark{
+    -String name
+    -long messageSize
+    -long messageCount
+    -AtomicLong start
+    -long runtimeNanos
+    -Exception exception
+}
+
+AutoBenchmark <-- ReqReplyBenchmark: implements
+AutoBenchmark <-- JsSubBenchmark: implements
+AutoBenchmark <-- JsPubAsyncRoundsBenchmark: implements
+AutoBenchmark <-- LatencyBenchmark: implements
+AutoBenchmark <-- JsPubBenchmark: implements
+AutoBenchmark <-- PubWithHeadersBenchmark: implements
+AutoBenchmark <-- PubBenchmark: implements
+AutoBenchmark <-- ThrottledBenchmark: implements
+NatsAutoBench --> AutoBenchmarkConstructor
+NatsAutoBench --> AutoBenchmarkRoundSizeConstructor
+PubSubBenchmark <-- ThrottledBenchmark: extends
+PubDispatchBenchmark <-- ThrottledBenchmark: extends

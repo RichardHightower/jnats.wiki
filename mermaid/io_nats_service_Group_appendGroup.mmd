@@ -1,0 +1,16 @@
+sequenceDiagram
+    title "UML Sequence Diagram: appendGroup Method"
+    participant "io.nats.service.Group" as G
+    participant "Group" as L
+    participant "Group" as N
+    
+    Note over G: Call appendGroup(Group group)
+    G->>L: Set last = this
+    loop Until last.next != null
+        L->>L: Iterate through linked list
+        L->>N: Set last = last.next
+    end
+    L->>N: Set last.next = group
+    L->>G: Return this
+    
+    Note over G: End of appendGroup method

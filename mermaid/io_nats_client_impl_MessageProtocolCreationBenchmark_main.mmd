@@ -1,0 +1,53 @@
+sequenceDiagram
+    title MessageProtocolCreationBenchmark
+
+    participant Main
+    participant NatsMessage
+    participant ProtocolMessage
+
+    Main->NatsMessage: warmup loop
+    loop (1,000,000 times)
+        NatsMessage->NatsMessage: create message
+    end
+
+    Main->NatsMessage: benchmark loop
+    loop (50,000,000 times)
+        NatsMessage->NatsMessage: create message
+    end
+    
+    Main->NatsMessage: benchmark loop
+    loop (50,000,000 times)
+        NatsMessage->NatsMessage: create message
+    end
+    
+    Main->ProtocolMessage: benchmark loop
+    loop (50,000,000 times)
+        ProtocolMessage->ProtocolMessage: create message
+    end
+
+    Note right of Main: Calculate and print results
+
+    Main-->>NatsMessage: Display warmup result
+    Main-->>NatsMessage: Display result for non-utf8 messages
+    Main-->>NatsMessage: Display result for utf8 messages
+    Main-->>ProtocolMessage: Display result for protocol messages
+
+    Note over NatsMessage, ProtocolMessage: Measure time to create messages
+
+    NatsMessage-->>NatsMessage: Calculate time for non-utf8 messages
+    NatsMessage-->>NatsMessage: Calculate time for utf8 messages
+    ProtocolMessage-->>ProtocolMessage: Calculate time for protocol messages
+
+    Main-->>NatsMessage: Display time for non-utf8 messages
+    Main-->>NatsMessage: Display time for utf8 messages
+    Main-->>ProtocolMessage: Display time for protocol messages
+
+    Note left of NatsMessage: Calculate and display operations per second
+
+    NatsMessage-->>NatsMessage: Calculate ops/sec for non-utf8 messages
+    NatsMessage-->>NatsMessage: Calculate ops/sec for utf8 messages
+    ProtocolMessage-->>ProtocolMessage: Calculate ops/sec for protocol messages
+
+    Main-->>NatsMessage: Display ops/sec for non-utf8 messages
+    Main-->>NatsMessage: Display ops/sec for utf8 messages
+    Main-->>ProtocolMessage: Display ops/sec for protocol messages

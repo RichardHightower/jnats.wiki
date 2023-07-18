@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram: readLong(io.nats.client.support.JsonValueUtils)
+    participant JsonValue
+    participant JsonValueUtils
+    participant getLong
+    participant read
+    
+    Note right of JsonValueUtils: A note
+    
+    JsonValue->>JsonValueUtils: readLong(jsonValue, key, dflt)
+    JsonValueUtils-->>read: jsonValue\nkey\ndflt
+    read->>JsonValueUtils: v
+    alt v != null
+        JsonValueUtils->>getLong: v
+        getLong-->>JsonValueUtils: Long l
+        alt l != null
+            JsonValueUtils-->>read: l
+        else
+            JsonValueUtils-->>read: null
+        end
+    else
+        JsonValueUtils-->>read: null
+    end
+    read-->>JsonValue: l

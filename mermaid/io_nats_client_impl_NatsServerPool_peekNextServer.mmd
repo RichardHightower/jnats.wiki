@@ -1,0 +1,33 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsServerPool - peekNextServer
+
+    participant NatsServerPool
+
+    Note right of NatsServerPool: Synchronized block
+
+    NatsServerPool ->> NatsServerPool: synchronized (listLock)
+    NatsServerPool -->> NatsServerPool: Lock acquired
+
+    Note right of NatsServerPool: Check entryList size
+
+    NatsServerPool ->> NatsServerPool: entryList.size() > 0
+    NatsServerPool -->> NatsServerPool: true
+
+    Note right of NatsServerPool: Access first entry
+
+    NatsServerPool ->> NatsServerPool: entryList.get(0)
+    NatsServerPool -->> NatsServerPool: entry
+
+    Note right of NatsServerPool: Return NatsUri of entry
+
+    NatsServerPool ->> NatsServerPool: entry.nuri
+    NatsServerPool -->> NatsServerPool: NatsUri
+
+    NatsServerPool -->> NatsServerPool: null
+
+    NatsServerPool -->> NatsServerPool: Lock released
+    NatsServerPool -->> NatsServerPool: End synchronized block
+
+    Note left of NatsServerPool: End of method
+
+    NatsServerPool ->> NatsServerPool: return NatsUri or null

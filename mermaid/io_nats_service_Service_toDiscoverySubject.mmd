@@ -1,0 +1,22 @@
+sequenceDiagram
+    title Sequence Diagram for toDiscoverySubject Method
+
+    participant Service
+    participant DiscoveryName
+    participant ServiceNameSegment
+    participant ServiceIdSegment
+
+    Service->>Service: toDiscoverySubject(discoveryName, optionalServiceNameSegment, optionalServiceIdSegment)
+    alt optionalServiceIdSegment is null or empty
+        Service->>Service: nullOrEmpty(optionalServiceIdSegment)
+        alt optionalServiceNameSegment is null or empty
+            Service->>Service: nullOrEmpty(optionalServiceNameSegment)
+            Service-->>DiscoveryName: return DEFAULT_SERVICE_PREFIX + discoveryName
+        else optionalServiceNameSegment is not null or empty
+            Service->>Service: nullOrEmpty(optionalServiceNameSegment)
+            Service-->>DiscoveryName: return DEFAULT_SERVICE_PREFIX + discoveryName + "." + optionalServiceNameSegment
+        end
+    else optionalServiceIdSegment is not null or empty
+        Service->>Service: nullOrEmpty(optionalServiceIdSegment)
+        Service-->>DiscoveryName: return DEFAULT_SERVICE_PREFIX + discoveryName + "." + optionalServiceNameSegment + "." + optionalServiceIdSegment
+    end

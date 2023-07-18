@@ -1,0 +1,27 @@
+sequenceDiagram
+    title serializeToArray method - io.nats.client.impl.Headers
+    
+    participant Headers
+    participant Map
+    participant List
+    participant String
+    participant byte[]
+    
+    Headers->>Map: Get valuesMap
+    loop For each entry in valuesMap
+        Map->>List: Get values
+        loop For each value in values
+            List->>String: Get entry key
+            String->>byte[]: Get bytes
+            byte[]->>byte[]: System.arraycopy
+            byte[]->>byte[]: System.arraycopy
+            byte[]->>byte[]: System.arraycopy
+            byte[]->>byte[]: System.arraycopy
+            byte[]->>byte[]: System.arraycopy
+        end
+    end
+    byte[]->>byte[]: System.arraycopy
+    byte[]->>byte[]: System.arraycopy
+    byte[]->>byte[]: System.arraycopy
+    
+    Headers-->>Map: Return serializedLength()

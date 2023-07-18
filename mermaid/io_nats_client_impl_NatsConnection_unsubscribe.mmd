@@ -1,0 +1,27 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsConnection
+
+    participant Client
+    participant NatsSubscription
+
+    Note right of Client: check if closed
+    Client->>Client: isClosed?
+    alt Closed
+        Client->>Client: throw IllegalStateException
+    else Not closed
+        Note right of Client: check unsub limit
+        Client->>NatsSubscription: setUnsubLimit(after)
+        Note right of NatsSubscription: check if limit reached
+        NatsSubscription->>NatsSubscription: reachedUnsubLimit?
+        alt Limit reached
+            NatsSubscription->>NatsSubscription: invalidate
+        else Limit not reached
+            Note right of Client: check if connected
+            Client->>Client: isConnected?
+            alt Connected
+                Client->>Client: sendUnsub(sub, after)
+            else Not connected
+                Client->>Client: return (do nothing)
+            end
+        end
+    end

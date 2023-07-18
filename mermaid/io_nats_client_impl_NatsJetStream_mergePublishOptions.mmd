@@ -1,0 +1,24 @@
+sequenceDiagram
+    title mergePublishOptions for class io.nats.client.impl.NatsJetStream
+
+    participant "mergePublishOptions" as method
+    participant "headers" as headers
+    participant "opts" as options
+    participant "merged" as merged
+
+    method->>headers: Initialize merged with headers
+    alt "Check if opts is not null"
+        headers->>method: Copy headers to merged
+        options->>method: Get ExpectedLastSequence
+        method->>method: Merge ExpectedLastSequence with merged
+        options->>method: Get ExpectedLastSubjectSequence
+        method->>method: Merge ExpectedLastSubjectSequence with merged
+        options->>method: Get ExpectedLastMsgId
+        method->>method: Merge ExpectedLastMsgId with merged
+        options->>method: Get ExpectedStream
+        method->>method: Merge ExpectedStream with merged
+        options->>method: Get MessageId
+        method->>method: Merge MessageId with merged
+    end
+
+    method->>merged: Return merged

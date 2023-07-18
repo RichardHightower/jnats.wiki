@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for the method toJson of class io.nats.client.api.ObjectMeta
+
+    participant ObjectMeta
+    participant StringBuilder
+    participant String
+
+    ObjectMeta->StringBuilder: beginJson()
+    Note right of ObjectMeta: sb = StringBuilder instance
+
+    ObjectMeta->>StringBuilder: embedJson(sb)
+
+    ObjectMeta->StringBuilder: endJson(sb)
+    Note right of ObjectMeta: sb = StringBuilder instance
+
+    ObjectMeta->>String: toString()
+
+    Note over ObjectMeta, String: Return JSON string

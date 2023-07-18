@@ -1,0 +1,102 @@
+sequenceDiagram
+    title Class: io.nats.examples.jetstream.NatsJsMirrorSubUseCases
+
+    participant main
+
+    main->>+ExampleArgs: Create ExampleArgs object
+    alt ExampleArgs object is created successfully
+        ExampleArgs-->>main: Return ExampleArgs object
+    else ExampleArgs object creation fails
+        ExampleArgs-->>main: Throw Exception
+    end
+
+    main->>+Nats: Connect to NATS server
+    alt Connection is successful
+        Nats-->>main: Return Connection object
+    else Connection fails
+        Nats-->>main: Throw Exception
+    end
+
+    main->>+Connection: Get JetStreamManagement object
+    alt JetStreamManagement object is obtained successfully
+        Connection-->>main: Return JetStreamManagement object
+    else JetStreamManagement object retrieval fails
+        Connection-->>main: Throw Exception
+    end
+
+    main->>+Connection: Get JetStream object
+    alt JetStream object is obtained successfully
+        Connection-->>main: Return JetStream object
+    else JetStream object retrieval fails
+        Connection-->>main: Throw Exception
+    end
+
+    main->>+JetStreamManagement: Add source stream
+    alt Source stream is added successfully
+        JetStreamManagement-->>main: Return StreamInfo object
+    else Source stream addition fails
+        JetStreamManagement-->>main: Throw Exception
+    end
+
+    main->>+Mirror: Create Mirror object
+    Mirror-->>main: Return Mirror object
+
+    main->>+JetStreamManagement: Add mirror stream
+    alt Mirror stream is added successfully
+        JetStreamManagement-->>main: Return StreamInfo object
+    else Mirror stream addition fails
+        JetStreamManagement-->>main: Throw Exception
+    end
+
+    main->>JetStream: Publish messages
+    alt Messages are published successfully
+        JetStream-->>main: Return number of published messages
+    else Message publication fails
+        JetStream-->>main: Throw Exception
+    end
+
+    main->>JetStream: Subscribe to source stream
+    JetStream-->>main: Return JetStreamSubscription object
+
+    main->>JetStreamSubscription: Get next message
+    alt Message is received
+        JetStreamSubscription-->>main: Return Message object
+    else No message is received
+        JetStreamSubscription-->>main: Return null
+    end
+
+    main->>+JetStreamSubscription: ACK received message
+    JetStreamSubscription-->>main: Message acknowledged
+
+    main->>+JetStream: Subscribe to mirror stream
+    JetStream-->>main: Return JetStreamSubscription object
+
+    main->>JetStreamSubscription: Get next message
+    alt Message is received
+        JetStreamSubscription-->>main: Return Message object
+    else No message is received
+        JetStreamSubscription-->>main: Return null
+    end
+
+    main->>+JetStream: Subscribe to mirror stream with PullSubscribeOptions
+    JetStream-->>main: Return JetStreamSubscription object
+
+    main->>JetStreamSubscription: Fetch messages
+    JetStreamSubscription-->>main: Return list of messages
+
+    main->>Message: ACK pulled message
+    Message-->>main: Message acknowledged
+  
+    main->>main: Print pulled messages from mirror stream
+    main->>main: Exception caught and printed
+  
+    main->>main: Print pulled messages from mirror stream
+    main->>main: Exception caught and printed
+
+    main->>main: Print pulled messages from mirror stream
+
+    alt Message pulled successfully
+        main-->>main: Print pulled message
+    else No message pulled
+        main-->>main: Print No message pulled
+    end

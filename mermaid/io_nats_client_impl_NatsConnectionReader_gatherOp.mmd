@@ -1,0 +1,38 @@
+sequenceDiagram
+    title UML Sequence Diagram for gatherOp method in class io.nats.client.impl.NatsConnectionReader
+    
+    participant this
+    participant maxPos
+    participant b
+    participant opArray
+    participant opPos
+    participant Mode
+    participant OP_MSG
+    participant OP_HMSG
+    participant msgLinePosition
+    participant IOException
+    Note over this: bufferPosition < maxPos
+    this->>maxPos: gatherOp(int maxPos)
+    loop Loop example
+        Note over this: bufferPosition++
+        this->>b: b = this.buffer[this.bufferPosition]
+        Note over this: bufferPosition++
+        alt gotCR
+            Note over b: b == LF
+            alt op.equals(OP_MSG) || op.equals(OP_HMSG)
+                Note over this: this.mode = Mode.GATHER_MSG_HMSG_PROTO
+                this-->opArray: this.opArray[opPos] = (char) b
+                Note over this: this.opArray[opPos] = (char) b
+                Note over this: this.mode = Mode.GATHER_MSG_HMSG_PROTO
+            else
+                Note over this: this.mode = Mode.GATHER_PROTO
+            end
+        else
+            Note over b: b == SP || b == TAB
+            this-->opArray: this.opArray[opPos] = (char) b
+            Note over this: this.opArray[opPos] = (char) b
+            Note over this: this.op = opFor(opArray, opPos)
+            Note over this: this.opPos = 0
+            Note over this: this.mode = Mode.GATHER_PROTO
+        end
+    end

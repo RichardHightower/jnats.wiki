@@ -1,0 +1,46 @@
+sequenceDiagram
+    participant mainClass as io.nats.examples.jetstream.NatsJsPullSubExpiresInUseCases
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant jsm as JetStreamManagement
+    participant js as JetStream
+    participant pullOptions as PullSubscribeOptions
+    participant sub as JetStreamSubscription
+    participant messages as List<Message>
+
+    mainClass->>exArgs: Create ExampleArgs
+    mainClass->>nc: Connect to Nats server
+    mainClass->>jsm: Create JetStreamManagement context
+    mainClass->>jsm: Create stream
+    mainClass->>js: Create JetStream context
+    mainClass->>pullOptions: Build subscription options
+    mainClass->>js: Subscribe to subject with pullOptions
+    Note right of mainClass: Initialize the subscription and pull
+    nc->>sub: Flush outgoing communication
+    Note right of mainClass: Publish some messages
+    js->>sub: Pull expires in
+    sub-->>messages: Read messages acknowledge
+    sub->>sub: Pull expires in
+    js->>sub: Pull expires in
+    Note right of mainClass: Publish more messages
+    sub-->>messages: Read messages acknowledge
+    Note right of mainClass: Read without issuing a pull
+    sub-->>messages: Read messages acknowledge
+    Note right of mainClass: Issue the pull to get the last 4 messages
+    sub->>sub: Pull expires in
+    sub-->>messages: Read messages acknowledge
+    Note right of mainClass: Publish a lot of messages
+    sub-->>messages: Read messages acknowledge
+    sub->>sub: Pull expires in
+    sub-->>messages: Read messages acknowledge
+    Note right of mainClass: Still more messages
+    sub->>sub: Pull expires in
+    sub-->>messages: Read messages acknowledge
+    Note right of mainClass: Still more messages
+    sub->>sub: Pull expires in
+    sub-->>messages: Read messages acknowledge
+    Note right of mainClass: No messages left
+    sub->>sub: Pull expires in
+    sub-->>messages: Read messages acknowledge
+    mainClass->>jsm: Delete stream
+    Note right of mainClass: Exception handling

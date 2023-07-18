@@ -1,0 +1,130 @@
+sequenceDiagram
+    participant conn as NatsConnection
+    participant nuri as NatsUri
+    participant options as Options
+    participant socket as Socket
+    participant ex as Exception
+    participant WebSocket as WebSocket
+    participant in as InputStream
+    participant out as OutputStream
+    
+    conn->>+nuri: getHost()
+    activate nuri
+    nuri->>-conn: host
+    deactivate nuri
+    
+    conn->>+nuri: getPort()
+    activate nuri
+    nuri->>-conn: port
+    deactivate nuri
+
+    conn->>+conn: getOptions()
+    activate conn
+    conn->>-options: options
+    deactivate conn
+    
+    socketNote: Create new Socket
+    alt Proxy is not null
+        options->>+options: getProxy()
+        activate options
+        options->>-socket: proxy
+        deactivate options
+        else Proxy is null
+        socketNote-->socket: No proxy
+    end
+    
+    socket->>+socket: setTcpNoDelay(true)
+    socket->>+socket: setReceiveBufferSize(2 * 1024 * 1024)
+    socket->>+socket: setSendBufferSize(2 * 1024 * 1024)
+    
+    conn->>+nuri: getScheme()
+    activate nuri
+    nuri->>-conn: scheme
+    deactivate nuri
+
+    alt Websocket scheme
+        nuri->>+WebSocket: isWebsocketScheme(scheme)
+        activate WebSocket
+        WebSocket->>-nuri: true
+        deactivate WebSocket
+
+        nuri->>+nuri: getScheme()
+        activate nuri
+        nuri->>-nuri: scheme
+        deactivate nuri
+
+        nuri->>+nuri: SECURE_WEBSOCKET_PROTOCOL.equals(scheme)
+        activate nuri
+        nuri->>-nuri: true
+        deactivate nuri
+
+        alt Secure websocket
+            nuri->>+this: upgradeToSecure()
+            activate this
+            this->>-socket: upgradeToSecure()
+            deactivate this
+        end
+
+        note over WebSocket: Create new WebSocket
+        
+        options->>+options: getHttpRequestInterceptors()
+        activate options
+        options->>-WebSocket: interceptors
+        deactivate options
+
+    end
+
+    socketNote: Get InputStream
+    socket->>+socket: getInputStream()
+    activate socket
+    socket->>-in: in
+    deactivate socket
+
+    socketNote: Get OutputStream
+    socket->>+socket: getOutputStream()
+    activate socket
+    socket->>-out: out
+    deactivate socket
+
+    activate ex
+    try
+        socketNote: Connect to host and port with timeout
+        activate socket
+        socket->>-socket: connect(new InetSocketAddress(host, port), (int) timeout)
+        deactivate socket
+
+        alt Websocket scheme
+            alt Exception occurred while creating WebSocket
+                activate WebSocket
+                WebSocket->>-socket: close()
+                deactivate WebSocket
+                ex->>ex: throw ex
+                activate ex
+            else Successful WebSocket creation
+                note over WebSocket: Set host and HTTP\nrequest interceptors
+            end
+
+        else No Websocket scheme
+
+        end
+    catch e as Exception
+        ex->>-ex: e
+        deactivate ex
+        exNote: Close socket\nand throw exception
+        activate socket
+        socket->>-socket: close()
+        deactivate socket
+        alt e instanceof IOException
+            ex->>ex: throw e
+            activate ex
+        else e is not instance of IOException
+            exNote-->>-socket: ignore
+            ex->>ex: throw new IOException(e)
+            activate ex
+        end
+    end
+
+    exNote: Close socket
+    activate socket
+    socket->>-socket: close()
+    deactivate socket

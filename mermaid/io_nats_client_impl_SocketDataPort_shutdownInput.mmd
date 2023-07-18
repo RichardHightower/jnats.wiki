@@ -1,0 +1,11 @@
+sequenceDiagram
+    title UML Sequence Diagram - shutdownInput
+
+    participant SocketDataPort as io.nats.client.impl.SocketDataPort
+    participant Socket as java.net.Socket
+   
+    SocketDataPort->>Socket: shutdownInput()
+    Socket-->>SocketDataPort: IOException
+    alt isSecure == false
+        SocketDataPort->>Socket: socket.shutdownInput()
+    end

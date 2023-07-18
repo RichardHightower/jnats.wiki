@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for addFieldEvenEmpty method
+    
+    participant JsonUtils as "io.nats.client.support.JsonUtils"
+    
+    JsonUtils->JsonUtils: addFieldEvenEmpty(sb, fname, value)
+    Note right of JsonUtils: Start of method
+    
+    opt Check if value is null
+        JsonUtils->JsonUtils: value == null
+        JsonUtils->JsonUtils: value = ""
+    end
+    
+    JsonUtils->JsonUtils: sb.append(Q)
+    JsonUtils->JsonUtils: jsonEncode(sb, fname)
+    JsonUtils->JsonUtils: sb.append(QCOLONQ)
+    JsonUtils->JsonUtils: jsonEncode(sb, value)
+    JsonUtils->JsonUtils: sb.append(QCOMMA)
+    
+    Note right of JsonUtils: End of method

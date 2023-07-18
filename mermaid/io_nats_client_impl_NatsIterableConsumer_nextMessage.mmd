@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram for nextMessage method
+
+    participant Consumer as C
+    participant NatsIterableConsumer as NIC
+    participant Subscription as S
+    participant JetStreamStatusException as JSE
+    participant JetStreamStatusCheckedException as JCE
+    participant IllegalStateException as ISE
+    participant Message as M
+
+    Note right of NIC: Implements\nio.nats.client.impl.NatsIterableConsumer
+
+    alt Exception: JetStreamStatusException (e)
+        NIC->>S: nextMessage(timeout)
+        S-->>NIC: JetStreamStatusException e
+        NIC->>JCE: throw JetStreamStatusCheckedException(e)
+    else Exception: IllegalStateException (i)
+        NIC->>S: nextMessage(timeout)
+        S-->>NIC: IllegalStateException i
+        NIC->>null: return null
+    else
+        NIC->>S: nextMessage(timeout)
+        S->>M: Message
+        NIC->>M: return Message
+    end

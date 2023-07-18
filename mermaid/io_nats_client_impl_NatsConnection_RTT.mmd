@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for RTT method
+    participant Client
+    participant Server
+    participant Writer
+    participant PongQueue
+    Client->>Server: RTT()
+    Server-->>Client: IOException - Must be connected to do RTT.
+    alt isConnectedOrConnecting() is true
+        Client->>Server: getConnectionTimeout()
+        Server-->>Client: Connection Timeout
+        Client->>Writer: queueInternalMessage(OP_PING_BYTES)
+        Writer->>PongQueue: add(pongFuture)
+        Note right of PongQueue: CompletableFuture<Boolean>
+        Server-->>Client: RTT duration
+    else
+        Server-->>Client: IOException - Must be connected to do RTT.
+    end

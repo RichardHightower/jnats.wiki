@@ -1,0 +1,30 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsConnection
+
+    participant this as NatsConnection
+    participant status as Status
+    participant statusLock
+    participant newStatus as Status
+    participant oldStatus as Status
+    participant statusChanged
+    participant Events
+
+    Note right of this: A note
+
+    this->>status: statusLock.lock()
+    status-->>this: statusLock.unlock()
+
+    alt oldStatus == Status.CLOSED or newStatus == oldStatus
+        this->>this: return
+    else
+        this-->>newStatus: this.status = newStatus
+    end
+
+    newStatus->>Events: processConnectionEvent(Events.DISCONNECTED)
+    oldStatus-->>this: processConnectionEvent(Events.CLOSED)
+
+    alt oldStatus == Status.RECONNECTING and newStatus == Status.CONNECTED
+        this->>Events: processConnectionEvent(Events.RECONNECTED)
+    else
+        newStatus-->>Events: processConnectionEvent(Events.CONNECTED)
+    end

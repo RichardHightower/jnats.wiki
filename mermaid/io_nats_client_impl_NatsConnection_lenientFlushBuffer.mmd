@@ -1,0 +1,14 @@
+sequenceDiagram
+    title UML Sequence Diagram for lenientFlushBuffer method
+
+    participant NatsConnection
+    participant writer
+    
+    NatsConnection->>writer: flushBuffer()
+
+    alt Exception Handling
+        writer-->>NatsConnection: Exception
+        Note right of NatsConnection: Ignore exception
+    else No Exception
+        writer-->>NatsConnection: No Exception
+    end

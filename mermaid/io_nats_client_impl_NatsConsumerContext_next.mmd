@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - io.nats.client.impl.NatsConsumerContext.next()
+    
+    participant ConsumerContext
+    participant NextSub
+    participant streamContext.js
+    participant bindPso
+    
+    ConsumerContext->>NextSub: next(maxWaitMillis)
+    
+    Note over ConsumerContext: maxWaitMillis < MIN_EXPIRES_MILLS?
+    ConsumerContext->>ConsumerContext: throw IllegalArgumentException
+    
+    alt maxWaitMillis >= MIN_EXPIRES_MILLS
+        ConsumerContext->>NextSub: next()
+        NextSub->>streamContext.js: next()
+        streamContext.js->>bindPso: next()
+        bindPso->>NextSub: next()
+        NextSub->>ConsumerContext: return Message
+    end

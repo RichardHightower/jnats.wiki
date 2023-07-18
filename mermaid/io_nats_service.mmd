@@ -1,0 +1,162 @@
+---
+title: Package io.nats.service
+---
+
+classDiagram
+    class Verifier <<Interface>> {
+    }
+
+    class EndpointResponse {
+        -String name
+        -String subject
+        -long numRequests
+        -long numErrors
+        -long processingTime
+        -long averageProcessingTime
+        -String lastError
+        -JsonValue data
+        -ZonedDateTime started
+    }
+
+    class Message {
+    }
+
+    class ServiceMessage <<Interface>> {
+        +NATS_SERVICE_ERROR: String static
+        +NATS_SERVICE_ERROR_CODE: String static
+        -Message message
+    }
+
+    class ServiceMessageHandler <<Interface>> {
+    }
+
+    class ServiceBuilder {
+        +DEFAULT_DRAIN_TIMEOUT: Duration static
+        -Connection conn
+        -String name
+        -String description
+        -String version
+        -Map<String, String> metadata
+        -String apiUrl
+        -Map<String, ServiceEndpoint> serviceEndpoints
+        -Duration drainTimeout
+        -Dispatcher pingDispatcher
+        -Dispatcher infoDispatcher
+        -Dispatcher schemaDispatcher
+        -Dispatcher statsDispatcher
+    }
+
+    class Group {
+        -String name
+        -Group next
+    }
+
+    class ServiceEndpoint {
+        -Group group
+        -Endpoint endpoint
+        -ServiceMessageHandler handler
+        -Dispatcher dispatcher
+        -Supplier<JsonValue> statsDataSupplier
+    }
+
+    class EndpointContext {
+        +QGROUP: String static
+        -Connection conn
+        -ServiceEndpoint se
+        -ServiceMessageHandler handler
+        -boolean recordStats
+        -String qGroup
+        -boolean internalDispatcher
+        -Dispatcher dispatcher
+        -Subscription sub
+        -ZonedDateTime started
+        -String lastError
+        -AtomicLong numRequests
+        -AtomicLong numErrors
+        -AtomicLong processingTime
+    }
+
+    class ServiceResponse {
+        -String type
+        -String name
+        -String id
+        -String version
+        -Map<String, String> metadata
+    }
+
+    class InfoResponse extends ServiceResponse {
+        +TYPE: String static
+        -String description
+        -List<Endpoint> endpoints
+    }
+
+    class Discovery {
+        +DEFAULT_DISCOVERY_MAX_TIME_MILLIS: long static
+        +DEFAULT_DISCOVERY_MAX_RESULTS: int static
+        -Connection conn
+        -long maxTimeMillis
+        -int maxResults
+        -Supplier<String> inboxSupplier
+    }
+
+    class Service {
+        +SRV_PING: String static
+        +SRV_INFO: String static
+        +SRV_STATS: String static
+        +DEFAULT_SERVICE_PREFIX: String static
+        -Connection conn
+        -Duration drainTimeout
+        -Map<String, EndpointContext> serviceContexts
+        -List<EndpointContext> discoveryContexts
+        -List<Dispatcher> dInternals
+        -PingResponse pingResponse
+        -InfoResponse infoResponse
+        -Object startStopLock
+        -CompletableFuture<Boolean> runningIndicator
+        -ZonedDateTime started
+    }
+
+    class Endpoint {
+        -String name
+        -String subject
+        -Map<String, String> metadata
+    }
+
+    class StatsResponse extends ServiceResponse {
+        +TYPE: String static
+        -ZonedDateTime started
+        -List<EndpointResponse> endpointStats
+    }
+
+    class PingResponse extends ServiceResponse {
+        +TYPE: String static
+    }
+
+    Verifier <|.. EndpointResponse
+    EndpointResponse <|.. InfoResponse
+    EndpointResponse <|.. StatsResponse
+    Endpoint <|.. InfoResponse
+    ServiceResponse <|.. InfoResponse
+    ServiceResponse <|.. StatsResponse
+    ServiceMessage <|.. ServiceMessageHandler
+    ServiceBuilder --> ServiceEndpoint
+    ServiceBuilder --> Dispatcher
+    Service --> ServiceEndpoint
+    Service --> Dispatcher
+    Service --> EndpointContext
+    Discovery --> EndpointContext
+    Discovery --> Dispatcher
+    ServiceEndpoint --> Dispatcher
+    ServiceEndpoint --> Endpoint
+    EndpointContext --> Dispatcher
+    EndpointContext --> Subscription
+    EndpointContext --> AtomicLong
+    Group --> Group
+    EndpointContext --> Group
+    ServiceResponse <|-- InfoResponse
+    ServiceResponse <|-- StatsResponse
+    ServiceResponse <|-- PingResponse
+    ServiceEndpoint --> Supplier
+    ServiceEndpoint --> ServiceMessageHandler
+    EndpointContext --> ServiceMessageHandler
+    ServiceMessageHandler <|.. ServiceBuilder

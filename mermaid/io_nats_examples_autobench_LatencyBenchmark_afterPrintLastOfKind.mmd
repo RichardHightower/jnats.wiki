@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant LatencyBenchmark
+    participant StringBuilder
+    participant StandardCharsets
+    participant IOException
+    LatencyBenchmark->>StringBuilder: new StringBuilder()
+    LatencyBenchmark-->>StringBuilder: StringBuilder object
+    LatencyBenchmark->>LatencyBenchmark: if (allMeasurements != null)
+    alt allMeasurements is not null
+        LatencyBenchmark->>LatencyBenchmark: int cols = allPayloadSizes.size()
+        LatencyBenchmark->>LatencyBenchmark: int rows = allMeasurements.get(0).size()
+        LatencyBenchmark->>StringBuilder: StringBuilder.append(",") 
+        LatencyBenchmark->>StringBuilder: StringBuilder.append(allPayloadSizes.get(c))
+        StringBuilder-->>LatencyBenchmark: StringBuilder object with appended value
+        LatencyBenchmark->>StringBuilder: StringBuilder.append("\n")
+        StringBuilder-->>LatencyBenchmark: StringBuilder object with appended newline character
+        LatencyBenchmark->>lcsvOut: lcsvOut.write(sb.toString().getBytes(StandardCharsets.US_ASCII))
+        lcsvOut-->>LatencyBenchmark: written data to lcsvOut
+        LatencyBenchmark->>StringBuilder: StringBuilder.setLength(0)
+        StringBuilder-->>LatencyBenchmark: StringBuilder object with length set to 0
+        LatencyBenchmark->>StringBuilder: StringBuilder.append(",")
+        LatencyBenchmark->>StringBuilder: StringBuilder.append(allMeasurements.get(c).get(r))
+        StringBuilder-->>LatencyBenchmark: StringBuilder object with appended value
+        LatencyBenchmark->>StringBuilder: StringBuilder.append("\n")
+        StringBuilder-->>LatencyBenchmark: StringBuilder object with appended newline character
+        LatencyBenchmark->>lcsvOut: lcsvOut.write(sb.toString().getBytes(StandardCharsets.US_ASCII))
+        lcsvOut-->>LatencyBenchmark: written data to lcsvOut
+    else allMeasurements is null
+        LatencyBenchmark-->>IOException: throw new RuntimeException(e)
+    end

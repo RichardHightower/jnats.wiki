@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram: deleteConsumer
+
+    participant Client as C
+    participant NatsJetStreamManagement as M
+    participant SuccessApiResponse as S
+
+    activate C
+    activate M
+
+    C->>M: deleteConsumer(streamName, consumerName)
+    Note over M: validateNotNull(streamName, "Stream Name")
+    Note over M: validateNotNull(consumerName, "Consumer Name")
+    Note over M: subj = String.format(JSAPI_CONSUMER_DELETE, streamName, consumerName)
+    Note over M: resp = makeRequestResponseRequired(subj, null, jso.getRequestTimeout())
+    C-->>M: return new SuccessApiResponse(resp).throwOnHasError().getSuccess()
+    M->>S: SuccessApiResponse(resp)
+    Note over S: throwOnHasError()
+    S-->>M: response
+    M-->>C: response.getSuccess()
+
+    deactivate M
+    deactivate C

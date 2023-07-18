@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML Sequence Diagram for afterListChanged method in class io.nats.client.impl.NatsServerPool
+
+    participant "NatsServerPool" as NSP
+    participant "entryList" as EL
+    participant "options" as O
+    participant "Collections" as C
+    participant "ThreadLocalRandom" as TLR
+    participant "NatsUri" as NU
+
+    NSP->EL: getSize()
+    alt entryList size > 1 and !options.isNoRandomize()
+        NSP->O: isNoRandomize()
+        alt Condition is false
+            NSP->>EL: Return
+        else Condition is true
+            NSP->>C: shuffle(entryList, ThreadLocalRandom.current())
+        end
+    else entryList size is not more than 1 or options.isNoRandomize() is true
+        NSP->>EL: Return
+    end
+    NSP->>NSP: calculate hasSecureServer
+    NSP->>NSP: find the index of lastConnected
+    NSP->>EL: get(ix)
+    NSP->>NU: isSecure()
+    NSP-->>NSP: hasSecureServer |= nuri.isSecure()
+    NSP->>EL: get(ix)
+    NSP->>NSP: nuri equals lastConnected
+    NSP->>NSP: lastConnectedIx = ix
+    alt lastConnectedIx != -1
+        NSP->>EL: remove(lastConnectedIx)
+        NSP->>EL: add(entryList)
+    else lastConnectedIx is -1
+        NSP->>EL: Return
+    end

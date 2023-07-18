@@ -1,0 +1,78 @@
+sequenceDiagram
+    participant ConnectionReader as io.nats.client.impl.NatsConnectionReader
+    participant Connection as Connection
+    participant IncomingMessageFactory as IncomingMessageFactory
+    participant StandardCharsets as StandardCharsets
+    participant CharBuffer as CharBuffer
+    
+    ConnectionReader->>Connection: parseProtocolMessage()
+    alt Case OP_MSG
+        ConnectionReader->>ConnectionReader: Determine protocolLength and protocolLineLength
+        alt utf8Mode is true
+            ConnectionReader->>ProtocolBuffer: Read remaining bytes using UTF-8 decoding
+            CharBuffer->>ConnectionReader: Get remaining bytes from buff
+            ConnectionReader->>ConnectionReader: Assign protocolLength and protocolLineChars using buff
+        else
+            ConnectionReader->>ConnectionReader: Assign protocolLength and protocolLineLength
+        end
+        ConnectionReader->>ConnectionReader: Reset msgLinePosition
+        ConnectionReader->>ConnectionReader: Grab next message line elements (subject, sid, replyTo, lengthChars)
+        alt Check if replyTo is null
+            ConnectionReader->>ConnectionReader: Assign lengthChars to replyTo
+            ConnectionReader->>ConnectionReader: Assign null to lengthChars
+        else
+            ConnectionReader->>ConnectionReader: Parse incomingLength from lengthChars
+            ConnectionReader->>IncomingMessageFactory: Create new incoming message object with sid, subject, replyTo, protocolLineLength, and utf8Mode
+            ConnectionReader->>ConnectionReader: Set mode to GATHER_DATA
+            ConnectionReader->>ConnectionReader: Create new msgData array with size incomingLength
+            ConnectionReader->>ConnectionReader: Reset msgDataPosition and msgLinePosition
+        end
+    else if Case OP_HMSG
+        ConnectionReader->>ConnectionReader: Determine hProtocolLength and hProtocolLineLength
+        alt utf8Mode is true
+            ConnectionReader->>ProtocolBuffer: Read remaining bytes using UTF-8 decoding
+            CharBuffer->>ConnectionReader: Get remaining bytes from buff
+            ConnectionReader->>ConnectionReader: Assign hProtocolLength and hProtocolLineChars using buff
+        else
+            ConnectionReader->>ConnectionReader: Assign hProtocolLength and hProtocolLineLength
+        end
+        ConnectionReader->>ConnectionReader: Reset msgLinePosition
+        ConnectionReader->>ConnectionReader: Grab next message line elements (hSubject, hSid, replyToOrHdrLen, hdrLenOrTotLen)
+        alt Check if there is more
+            ConnectionReader->>ConnectionReader: Assign replyToOrHdrLen to hReplyTo
+            ConnectionReader->>ConnectionReader: Parse hdrLen from hdrLenOrTotLen
+            ConnectionReader->>ConnectionReader: Parse totLen from next message line element
+        else
+            ConnectionReader->>ConnectionReader: Parse hdrLen from replyToOrHdrLen
+            ConnectionReader->>ConnectionReader: Parse totLen from hdrLenOrTotLen
+        end
+        ConnectionReader->>IncomingMessageFactory: Create new incoming message object with hSid, hSubject, hReplyTo, hProtocolLineLength, and utf8Mode
+        ConnectionReader->>ConnectionReader: Create new msgHeaders array with size hdrLen
+        ConnectionReader->>ConnectionReader: Create new msgData array with size totLen - hdrLen
+        ConnectionReader->>ConnectionReader: Set mode to GATHER_HEADERS
+        ConnectionReader->>ConnectionReader: Reset msgHeadersPosition, msgDataPosition, and msgLinePosition
+    else if Case OP_OK
+        ConnectionReader->>Connection: Process OK
+        ConnectionReader->>ConnectionReader: Reset op and mode
+    else if Case OP_ERR
+        ConnectionReader->>ProtocolBuffer: Read bytes using UTF-8 decoding
+        StandardCharsets->>ProtocolBuffer: Decode bytes to String
+        Connection->>Connection: Process Error
+        ConnectionReader->>ConnectionReader: Reset op and mode
+    else if Case OP_PING
+        ConnectionReader->>Connection: Send Pong
+        ConnectionReader->>ConnectionReader: Reset op and mode
+    else if Case OP_PONG
+        ConnectionReader->>Connection: Handle Pong
+        ConnectionReader->>ConnectionReader: Reset op and mode
+    else if Case OP_INFO
+        ConnectionReader->>ProtocolBuffer: Read bytes using UTF-8 decoding
+        StandardCharsets->>ProtocolBuffer: Decode bytes to String
+        Connection->>Connection: Handle Info
+        ConnectionReader->>ConnectionReader: Reset op and mode
+    else
+        ConnectionReader->>ConnectionReader: Throw IllegalStateException
+    end
+    alt Catch exceptions
+        ConnectionReader->>ConnectionReader: Handle protocol error
+    end

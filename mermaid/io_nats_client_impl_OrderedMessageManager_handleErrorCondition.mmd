@@ -1,0 +1,25 @@
+sequenceDiagram
+    title handleErrorCondition for class io.nats.client.impl.OrderedMessageManager
+    participant "OrderedMessageManager" as OM
+    participant "TargetSid" as TS
+    participant "ConsumerConfiguration" as CC
+    participant "Consumer" as C
+    participant "JS" as JS
+    participant "Exception" as E
+    participant "IllegalStateException" as ISE
+
+    OM->TS: set targetSid to null
+    OM->OM: set expectedExternalConsumerSeq to 1
+    OM->OM: shutdown
+    OM->OM: re-subscribe
+    OM->CC: create new deliverSubject
+    CC->C: re-subscribe with new deliverSubject
+    C->C: set targetSid to sub.getSID()
+    OM->OM: create new consumer
+    OM->JS: create consumer unsubscribe on exception
+    OM->OM: restart
+
+    alt Handles Exception
+        OM->ISE: throw IllegalStateException
+        OM->JS: process exception
+    end

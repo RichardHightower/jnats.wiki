@@ -1,0 +1,59 @@
+sequenceDiagram
+    title UML Sequence Diagram: sendPing method - io.nats.client.impl.NatsConnection
+
+    participant this.options as options
+    participant isConnectedOrConnecting as isConnectedOrConnecting
+    participant retVal as CompletableFuture<Boolean>
+    participant treatAsInternal as treatAsInternal
+    participant this.needPing as needPing
+    participant max as max
+    participant pongQueue as pongQueue
+    participant pongFuture as CompletableFuture<Boolean>
+    participant queueInternalOutgoing as queueInternalOutgoing
+    participant ProtocolMessage as ProtocolMessage
+    participant queueOutgoing as queueOutgoing
+    participant statistics as statistics
+
+    Note left of this.options: Get max pings out
+    this.options-->>max: getMaxPingsOut()
+
+    Note left of isConnectedOrConnecting: Check connection status
+    isConnectedOrConnecting-->>this: isConnectedOrConnecting()
+
+    alt Not connected or connecting
+        Note right of retVal: Create and complete future with FALSE
+        retVal-->>this: complete(Boolean.FALSE)
+    else Connected or connecting
+        alt Not treating as internal and no need for ping
+            Note right of retVal: Create and complete future with TRUE
+            retVal-->>this: complete(Boolean.TRUE)
+            this.needPing-->>this: set(true)
+        else
+            Note right of max: Check if max ping count exceeded
+            max-->>pongQueue: size()
+            pongQueue->>max: Max outgoing Ping count
+
+            alt Max ping count exceeded
+                Note right of this: Handle communication issue
+                this-->>IllegalStateException: handleCommunicationIssue()
+                IllegalStateException-->>null: exception
+            else Max ping count not exceeded
+                Note right of pongQueue: Add pong future to queue
+                pongQueue-->>pongQueue: add(pongFuture)
+
+                Note right of treatAsInternal: Queue appropriate ProtocolMessage
+                treatAsInternal-->>queueInternalOutgoing: queueInternalOutgoing(new ProtocolMessage(PING_PROTO))
+                else
+                treatAsInternal-->>queueOutgoing: queueOutgoing(new ProtocolMessage(PING_PROTO))
+
+                Note right of this.needPing: Set needPing as true
+                this.needPing-->>this: set(true)
+
+                Note right of this.statistics: Increment ping count
+                this.statistics-->>this: incrementPingCount()
+
+                Note right of pongFuture: Return pong future
+                pongFuture-->>retVal: return(pongFuture)
+            end
+        end
+    end

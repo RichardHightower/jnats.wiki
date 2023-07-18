@@ -1,0 +1,52 @@
+sequenceDiagram
+    title Class: io.nats.examples.autobench.NatsAutoBench | Method: main
+    participant main
+    participant A as "args"
+    participant B as "a"
+    participant C as "builder"
+    participant D as "provider"
+    participant E as "Security"
+    participant F as "connectOptions"
+    participant G as "tests"
+    participant H as "test"
+    
+    main->>A: Initialize args
+    main->>B: Invoke readArgs(args)
+    main->>B: Assign result to a
+    main->>B: Print server connection info
+    main->>C: Invoke builder.build()
+    main->>C: Assign result to connectOptions
+    main->>G: Invoke buildTestList(a)
+    main->>G: Assign result to tests
+    main->>main: Print warmup message
+    main->>main: Invoke runWarmup(connectOptions)
+    main-->>main: Print memory usage
+    main-->>main: Print executing tests
+    loop for each test
+        main->>H: Execute test
+        main-->>main: Print progress
+        main->>E: Invoke System.gc()
+        main->>E: Wait for 500ms
+    end
+    main-->>main: Print newline
+    main-->>main: Assign lastTestClass = null
+    loop for each test
+        opt if test is the first of its kind
+            main->>H: Invoke test.beforePrintFirstOfKind()
+        end
+        main->>H: Invoke test.printResult()
+        opt if test is the last of its kind
+            main->>H: Invoke test.afterPrintLastOfKind()
+            main-->>main: Print newline
+        end
+        main-->>main: Assign lastTest = test
+        main-->>main: Assign lastTestClass = test.getClass()
+    end
+    opt if lastTest is not null
+        main->>H: Invoke lastTest.afterPrintLastOfKind()
+    end
+    main-->>main: Print newline
+    main-->>main: Print final memory usage
+    opt if an exception occurs
+        main-->>main: Print exception stack trace
+    end

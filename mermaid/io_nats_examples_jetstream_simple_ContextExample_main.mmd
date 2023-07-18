@@ -1,0 +1,79 @@
+sequenceDiagram
+    title UML Sequence Diagram for method main in class "io.nats.examples.jetstream.simple.ContextExample"
+    participant "ContextExample" as CE
+    participant "Options" as O
+    participant "Connection" as C
+    participant "JetStream" as JS
+    participant "JetStreamManagement" as JSM
+    participant "StreamContext" as SC
+    participant "JetStreamOptions" as JSO
+    participant "ConsumerContext" as CC
+    participant "ConsumerConfiguration" as CCP
+    participant "JetStreamApiException" as JSAE
+    participant "IOException" as IOE
+    participant "InterruptedException" as IE
+
+    Note over CE: Instantiate Options
+    
+    CE->O: Options.builder() \n.setServer(SERVER)\n.build()
+    CE-->O: options
+    
+    Note over CE: Establish Connection
+    
+    CE->C: Nats.connect(options)
+    CE-->C: nc
+    
+    Note over CE: Get JetStream from Connection
+    
+    CE->C: nc.jetStream()
+    CE-->C: js
+    
+    Note over CE: Create or Replace Stream
+    
+    CE->JSM: nc.jetStreamManagement()\n.createOrReplaceStream(\nSTREAM, SUBJECT)
+    
+    Note over CE: Get Stream Context from Connection
+    
+    CE->C: nc.streamContext(STREAM)
+    CE-->C: streamContext1
+    
+    CE->CE: "S1. " + streamContext1.getStreamInfo()
+    
+    CE->C: nc.streamContext(STREAM, JetStreamOptions.builder().build())
+    CE-->C: streamContext2
+    
+    CE->CE: "S2. " + streamContext2.getStreamInfo()
+    
+    CE->JS: js.streamContext(STREAM)
+    CE-->JS: streamContext3
+    
+    CE->CE: "S3. " + streamContext3.getStreamInfo()
+    
+    Note over CE: Create or Update Consumer
+    
+    CE->SC: streamContext.createOrUpdateConsumer(\nConsumerConfiguration.builder().durable(CONSUMER_NAME).build())
+    CE-->SC: consumerContext1
+    
+    CE->CE: "C1. " + consumerContext1.getCachedConsumerInfo()
+    
+    CE->C: nc.consumerContext(STREAM, CONSUMER_NAME)
+    CE-->C: consumerContext2
+    
+    CE->CE: "C2. " + consumerContext2.getCachedConsumerInfo()
+    
+    CE->C: nc.consumerContext(STREAM, CONSUMER_NAME, JetStreamOptions.builder().build())
+    CE-->C: consumerContext3
+    
+    CE->CE: "C3. " + consumerContext3.getCachedConsumerInfo()
+    
+    CE->SC: streamContext.consumerContext(CONSUMER_NAME)
+    CE-->SC: consumerContext4
+    
+    CE->CE: "C4. " + consumerContext4.getCachedConsumerInfo()
+    
+    Note over CE: Exception Handling
+    
+    CE-->JSAE: JetStreamApiException\nIOException\nInterruptedException
+    JSAE-->CE: Catch Block
+    IOE-->CE: Catch Block
+    IE-->CE: Catch Block

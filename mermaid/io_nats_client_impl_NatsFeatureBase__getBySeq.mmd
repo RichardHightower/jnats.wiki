@@ -1,0 +1,29 @@
+sequenceDiagram
+    title UML Sequence Diagram - io.nats.client.impl.NatsFeatureBase::getBySeq
+
+    participant Caller 
+    participant NatsFeatureBase
+
+    Caller->>NatsFeatureBase: _getBySeq(seq)
+
+    alt Message found
+        NatsFeatureBase->>jsm: getMessage(streamName, seq)
+        Note right of NatsFeatureBase: Returns MessageInfo
+        NatsFeatureBase-->>Caller: Returns MessageInfo
+    else No message found
+        NatsFeatureBase->>jsm: getMessage(streamName, seq)
+        Note right of NatsFeatureBase: Throws JetStreamApiException
+        alt API error code is JS_NO_MESSAGE_FOUND_ERR
+            Note over NatsFeatureBase: Returns null
+            NatsFeatureBase-->>Caller: Returns null
+        else
+            Note over NatsFeatureBase: Throws JetStreamApiException
+            NatsFeatureBase-->>Caller: Throws JetStreamApiException
+        end
+    end
+
+    Note right of NatsFeatureBase: Catches JetStreamApiException
+    Caller->>NatsFeatureBase: Throws IOException
+
+    Note over NatsFeatureBase: Throws JetStreamApiException, IOException
+    NatsFeatureBase->>Caller: Throws JetStreamApiException, IOException

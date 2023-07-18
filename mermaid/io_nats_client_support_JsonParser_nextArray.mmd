@@ -1,0 +1,25 @@
+sequenceDiagram
+    title UML Sequence Diagram for nextArray method
+
+    participant io.nats.client.support.JsonParser
+
+    activate JsonParser
+    JsonParser->>+JsonParser: nextArray()
+    alt p != ']'
+        JsonParser->>JsonParser: peekToken()
+        alt p == ','
+            JsonParser->>JsonParser: nextToken()
+            JsonParser->>+JsonParser: nextValue()
+            JsonParser-->>-JsonParser: return nextValue()
+        else
+            JsonParser->>+JsonParser: nextValue()
+            JsonParser-->>-JsonParser: return nextValue()
+        end
+        JsonParser->>JsonParser: peekToken()
+        opt p != ']'
+            JsonParser->>JsonParser: nextToken()
+        end
+    end
+    JsonParser-->>-JsonParser: return list
+
+    deactivate JsonParser

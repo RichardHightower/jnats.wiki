@@ -1,0 +1,30 @@
+sequenceDiagram
+    title upgradeToSecureIfNeeded for class io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant NatsUri
+    participant Options
+    participant ServerInfo
+    participant IOException
+
+    NatsConnection->>+NatsUri: upgradeToSecureIfNeeded(nuri)
+    NatsConnection->>Options: getOptions()
+    Options->>ServerInfo: getInfo()
+    ServerInfo-->>Options: serverInfo
+    Options-->>NatsConnection: clientOptions
+    ServerInfo->>ServerInfo: isOlderThanVersion("2.9.19")
+    ServerInfo-->>NatsConnection: before2_9_19
+    Options->>Options: isTLSRequired()
+    Options-->>NatsConnection: isTLSRequired
+    NatsUri->>NatsUri: isWebsocket()
+    NatsUri-->>NatsConnection: isWebsocket
+
+    alt "We are already communicating over 'https' websocket"
+        NatsConnection->>ServerInfo: isTLSRequired()
+        ServerInfo->>IOException: "SSL connection wanted by client."
+    else "Upgrade required"
+        NatsConnection->>ServerInfo: isTLSRequired()
+        ServerInfo-->>NatsConnection: isTLSRequired
+        NatsConnection->>ServerInfo: upgradeToSecure()
+        ServerInfo-->>NatsConnection: upgradeToSecure
+    end

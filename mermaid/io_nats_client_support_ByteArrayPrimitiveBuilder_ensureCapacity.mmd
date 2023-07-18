@@ -1,0 +1,12 @@
+sequenceDiagram
+    title Class: io.nats.client.support.ByteArrayPrimitiveBuilder
+    
+    participant Builder
+    
+    Builder->Builder: ensureCapacity(bytesNeeded: int)
+    Builder->>Builder: bytesAvailable = buffer.length - position
+    alt bytesAvailable < bytesNeeded
+        Builder->>Builder: newBuffer = new byte[bufferAllocSize(position + bytesNeeded, allocationSize)]
+        Builder->>Builder: System.arraycopy(buffer, 0, newBuffer, 0, position)
+        Builder->>Builder: buffer = newBuffer
+    end

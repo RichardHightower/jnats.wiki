@@ -1,0 +1,17 @@
+sequenceDiagram
+    title Class: io.nats.client.api.MessageGetRequest
+
+    participant Class
+    participant Method
+    participant StringBuilder
+    participant StringBuilder2
+
+    Class->>Method: toJson()
+
+    Method->StringBuilder: beginJson()
+    Method->StringBuilder: addField(sb, SEQ, sequence)
+    Method->StringBuilder: addField(sb, LAST_BY_SUBJECT, lastBySubject)
+    Method->StringBuilder: addField(sb, NEXT_BY_SUBJECT, nextBySubject)
+    StringBuilder->>Method: endJson(sb)
+
+    Method->>Class: return endJson(sb).toString()

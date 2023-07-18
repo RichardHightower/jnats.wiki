@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant User
+    participant NatsUri
+    participant Helper
+
+    User->>NatsUri: parse(inUrl, allowTryPrefixed, prefix)
+    Note over NatsUri: Create Helper object
+    NatsUri->>Helper: Helper()
+    NatsUri->>Helper: set url attribute
+    NatsUri->>Helper: set uri attribute
+    Helper-->>NatsUri: return helper
+    alt URISyntaxException
+        NatsUri->>User: throw URISyntaxException
+        User-->>NatsUri: catch URISyntaxException
+        alt allowTryPrefixed and URI_E_ALLOW_TRY_PREFIXED
+            Note over NatsUri: Create Helper object [4]
+            NatsUri->>Helper: tryPrefixed(helper, prefix)
+            Helper-->>NatsUri: return helper
+            NatsUri->>User: return helper
+        else
+            NatsUri->>User: throw URISyntaxException [5]
+        end
+    end

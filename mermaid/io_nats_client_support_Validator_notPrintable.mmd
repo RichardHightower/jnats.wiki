@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram - Method notPrintable
+
+    participant Validator as io.nats.client.support.Validator
+    participant String as s
+    participant int as x 
+    participant char as c
+    
+    Note right of Validator: Validate if a string is <br/>not printable
+
+    Validator->s: Call notPrintable(s)
+    s->x: Invoke length() method
+    loop for each character in s
+        x->c: Invoke charAt(x) method
+        alt If character c is printable
+            c->>' ' : Go back to loop
+        else If character c is not printable
+            c->>' ': Exit loop and return true
+        end
+    end
+    Validator-->>s: Return false

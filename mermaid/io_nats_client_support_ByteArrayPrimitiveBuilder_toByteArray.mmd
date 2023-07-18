@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML Sequence Diagram - toByteArray()
+    participant ByteArrayPrimitiveBuilder
+    participant System
+    participant Buffer
+    participant bytes
+    
+    ByteArrayPrimitiveBuilder->>Buffer: Copy buffer to bytes
+    Note right of ByteArrayPrimitiveBuilder: buffer = [byte1, byte2, ..., byteN]
+    Note right of bytes: bytes = []
+    Note right of System: position = size of buffer
+    
+    loop for each byte in buffer
+        ByteArrayPrimitiveBuilder->Buffer: Copy byte to bytes
+        Note right of Buffer: bytes = [byte1, byte2, ..., byteN]
+    end
+    
+    ByteArrayPrimitiveBuilder->>System: Return bytes
+    Note right of System: return bytes

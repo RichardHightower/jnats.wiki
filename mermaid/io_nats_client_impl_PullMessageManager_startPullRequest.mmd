@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for startPullRequest method in PullMessageManager
+
+    participant PullMessageManager
+    participant pro
+    participant trackPendingListener
+    
+    PullMessageManager->>PullMessageManager: acquire stateChangeLock
+    PullMessageManager-->>PullMessageManager: change raiseStatusWarnings to provided value
+    PullMessageManager-->>PullMessageManager: change trackPendingListener to provided value
+    PullMessageManager-->>PullMessageManager: add batchSize to pendingMessages
+    PullMessageManager-->>PullMessageManager: add maxBytes to pendingBytes
+    PullMessageManager-->>PullMessageManager: determine trackingBytes based on pendingBytes
+    PullMessageManager-->>PullMessageManager: configure idleHeartbeat based on IdleHeartbeat from pro
+    alt hb is true
+        PullMessageManager-->>PullMessageManager: initialise or reset heartbeat timer
+    else
+        PullMessageManager-->>PullMessageManager: shutdown heartbeat timer
+    end
+    PullMessageManager-->>PullMessageManager: release stateChangeLock

@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram - unsubscribe() method
+
+    participant io.nats.client.impl.NatsWatchSubscription as Subs
+
+    note right of Subs: "Unsubscribe method"
+    activate Subs
+
+    alt dispatcher is not null
+        Subs->>dispatcher: unsubscribe(sub)
+        alt dispatcher has no more SubscriptionHandlers
+            Subs-->>dispatcher.connection: closeDispatcher(dispatcher)
+            Subs-->>dispatcher: null
+        else
+            note right of dispatcher: "Subscription handlers still exist"
+        end
+    else
+        note right of Subs: "No dispatcher found"
+    end
+
+    deactivate Subs

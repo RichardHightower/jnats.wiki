@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - validateNotNegative Method
+
+    participant Validator as io.nats.client.support.Validator
+    participant IllegalArgumentException as java.lang.IllegalArgumentException
+    
+    Validator->>Validator: validateNotNegative(l: long, label: String): long
+    
+    alt l < 0
+        Validator->>IllegalArgumentException: throw exception ("label + cannot be negative")
+        IllegalArgumentException-->>Validator: exception thrown
+    else
+        Validator->>Validator: return l
+    end
+    
+    Validator-->>Validator: return l

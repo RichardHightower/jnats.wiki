@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram for sign() method in class io.nats.client.NKey
+
+    participant NKey
+    participant Signature
+    participant PrivateKey
+    participant MessageDigest
+
+    NKey->>MessageDigest: getInstance(ed25519.getHashAlgorithm())
+    MessageDigest-->>NKey: Instance
+
+    NKey->>PrivateKey: getKeyPair().getPrivate()
+    PrivateKey-->>NKey: sKey
+
+    NKey->>Signature: new EdDSAEngine(MessageDigest)
+    Signature-->>NKey: sgr
+
+    NKey->>sgr: initSign(sKey)
+
+    loop Update input
+        NKey->>sgr: update(input)
+    end
+
+    NKey->>sgr: sign()
+    sgr-->>NKey: Signature
+
+    NKey->>NKey: return Signature

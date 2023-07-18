@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence diagram for maxRate method
+
+    participant SampleGroup
+
+    SampleGroup->>SampleGroup: maxRate()
+    alt Check if samples list is empty
+        SampleGroup->>SampleGroup: isEmpty()
+    else
+        SampleGroup->>SampleGroup: get(0)
+        alt Loop through samples list
+            SampleGroup->>Sample: rate()
+            Sample->>SampleGroup: return rate()
+        else
+            SampleGroup->>Sample: rate()
+        end
+    end
+
+    SampleGroup->>SampleGroup: return max

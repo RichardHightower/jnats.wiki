@@ -1,0 +1,17 @@
+sequenceDiagram
+    title toJson Method Sequence Diagram for io.nats.service.Endpoint
+
+    participant Endpoint
+    participant JsonUtils
+
+    Endpoint->JsonUtils: beginJson()
+    Note right of Endpoint: sb = StringBuilder
+
+    Endpoint->JsonUtils: addField(sb, NAME, name)
+    Endpoint->JsonUtils: addField(sb, SUBJECT, subject)
+    Endpoint->JsonUtils: addField(sb, METADATA, metadata)
+
+    Endpoint->JsonUtils: endJson(sb)
+    Note right of Endpoint: sb.toString()
+
+    Endpoint-->Endpoint: Return JSON string

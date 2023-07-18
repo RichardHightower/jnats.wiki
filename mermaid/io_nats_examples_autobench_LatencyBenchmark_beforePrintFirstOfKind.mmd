@@ -1,0 +1,17 @@
+sequenceDiagram
+    title LatencyBenchmark.beforePrintFirstOfKind() Sequence Diagram
+
+    participant LatencyBenchmark as "io.nats.examples.autobench.LatencyBenchmark"
+    participant System
+
+    LatencyBenchmark->System: Print "Latency                 |           nanos              |            |"
+    LatencyBenchmark->System: Print "| payload     |   count |    min |  median  |      max | std dev ms |"
+    LatencyBenchmark->System: Print "| ----------- | ------- | ------ | -------- | -------- | ---------- |"
+
+    alt lcsv is not null
+        LatencyBenchmark->System: Initialize lcsvOut to new FileOutputStream(lcsv)
+        LatencyBenchmark->System: Initialize allPayloadSizes to new ArrayList()
+        LatencyBenchmark->System: Initialize allMeasurements to new ArrayList()
+    else
+        LatencyBenchmark->System: Do Nothing
+    end

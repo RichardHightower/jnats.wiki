@@ -1,0 +1,28 @@
+sequenceDiagram
+    title UML Sequence Diagram for dataToString method
+
+    participant NatsMessage as N
+    participant String as S
+    participant int as I
+
+    N-->S: Call dataToString()
+
+    alt Check if data is empty
+        S-->I: Check data length
+        I-->>S: Return <no data>
+    else
+        S-->S: Convert byte array to string
+        S-->S: Find index of "io.nats.jetstream.api"
+        alt Check if "io.nats.jetstream.api" is found
+            I-->S: Get index of first occurrence of "
+            S-->>N: Return substring from index to "
+        else
+            S-->S: Check string length
+            alt Check if string length is greater than 27
+                S-->S: Get substring from index 0 to 27
+                S-->>N: Append "..." and return substring
+            else
+                S-->>N: Return string
+            end
+        end
+    end

@@ -1,0 +1,60 @@
+classDiagram
+    class StreamInfo{
+        -ZonedDateTime created
+        -StreamConfiguration config
+        -StreamState state
+        -ClusterInfo clusterInfo
+        -MirrorInfo mirrorInfo
+        -List<SourceInfo> sourceInfos
+    }
+
+    class KeyValueWatcher{
+        
+    }
+
+    class MirrorInfo{
+        
+    }
+
+    class ObjectStoreWatcher{
+        
+    }
+
+    class ServerInfo{
+        -String serverId
+        -String serverName
+        -String version
+        -String go
+        -String host
+        -int port
+        -boolean headersSupported
+        -boolean authRequired
+        -boolean tlsRequired
+        -long maxPayload
+        -List<String> connectURLs
+        -int protocolVersion
+        -byte[] nonce
+        -boolean lameDuckMode
+        -boolean jetStream
+        -int clientId
+        -String clientIp
+        -String cluster
+    }
+
+    class ClusterInfo{
+        -String name
+        -String leader
+        -List<Replica> replicas
+    }
+
+    class ObjectMetaOptions{
+        -ObjectLink link
+        -int chunkSize
+    }
+
+    class External{
+        -String api
+        -String deliver
+    }
+
+   

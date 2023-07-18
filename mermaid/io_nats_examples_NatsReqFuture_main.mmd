@@ -1,0 +1,45 @@
+sequenceDiagram
+    title Class: io.nats.examples.NatsReqFuture
+
+    participant main
+
+    main->ExampleUtils: expectSubjectAndMessage(args, usageString)
+    activate ExampleUtils
+    ExampleUtils->ExampleUtils: createExampleOptions(exArgs.server, false)
+    activate ExampleUtils
+    ExampleUtils-->main: exArgs
+
+    main->Connection: Nats.connect(options)
+    activate Connection
+    Connection-->main: nc
+
+    main-->System: printf("Requesting '%s' on %s,%s server is %s\n", ...)
+    activate System
+
+    main->Connection: nc.request(message)
+    activate Connection
+    Connection-->main: replyFuture
+
+    main->replyFuture: replyFuture.get(timeout)
+    activate replyFuture
+    replyFuture-->main: reply
+
+    main-->System: printf("Received reply '%s' on subject '%s'\n", ...)
+    System->reply: reply.getData(), reply.getSubject()
+    activate reply
+
+    alt reply.hasHeaders()
+        main-->System: printf("Headers:\n")
+        System-->reply: reply.getHeaders()
+        activate reply
+        reply-->System: key, value
+        deactivate reply
+    end
+
+    alt Exception
+        main-->System: System.err.println(e)
+    end
+
+    deactivate ExampleUtils
+    deactivate Connection
+    deactivate System

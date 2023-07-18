@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram - remove method for class io.nats.client.impl.NatsConnection
+
+    participant NatsConnection
+    participant NatsSubscription
+    participant subscribers
+    participant NatsDispatcher
+
+    NatsConnection->>NatsSubscription: remove(sub)
+    NatsSubscription->>sub.getSID(): getSID()
+    sub.getSID()->>subscribers: remove(sid)
+    NatsSubscription->>sub.getNatsDispatcher(): getNatsDispatcher()
+    alt NatsDispatcher is not null
+        sub.getNatsDispatcher()->>sub: remove(sub)
+    end

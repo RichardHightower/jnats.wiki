@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram for appendUnchecked method in class io.nats.client.support.ByteArrayPrimitiveBuilder
+    participant ByteArrayPrimitiveBuilder
+    participant System
+    participant srcArray
+    participant buffer
+    participant len
+    
+    Note over ByteArrayPrimitiveBuilder: Method implementation
+    ByteArrayPrimitiveBuilder->>System: arraycopy(src, srcPos, buffer, position, len)
+    Note over ByteArrayPrimitiveBuilder: Update position
+    ByteArrayPrimitiveBuilder->>ByteArrayPrimitiveBuilder: increment position by len
+    ByteArrayPrimitiveBuilder->>len: return len

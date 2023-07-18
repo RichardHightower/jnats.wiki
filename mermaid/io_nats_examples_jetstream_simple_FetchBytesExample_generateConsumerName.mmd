@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram - generateConsumerName Method
+
+    participant FetchBytesExample as FB
+    participant generateConsumerName as GCN
+
+    FB->GCN: generateConsumerName(maxMessages, maxBytes)
+    alt maxMessages == 0
+        GCN->FB: Return CONSUMER_NAME_PREFIX + "-" + maxBytes + "-bytes-unlimited-messages"
+    else
+        GCN->FB: Return CONSUMER_NAME_PREFIX + "-" + maxBytes + "-bytes-" + maxMessages + "-messages"
+    end

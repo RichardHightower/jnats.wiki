@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant FileAuthHandler
+    participant NKey
+    participant IOException
+    participant IllegalStateException
+    
+    FileAuthHandler->>FileAuthHandler: sign(nonce)
+    activate FileAuthHandler
+    FileAuthHandler->>FileAuthHandler: readKeyChars()
+    activate FileAuthHandler
+    FileAuthHandler->>NKey: fromSeed(keyChars)
+    activate NKey
+    NKey-->>FileAuthHandler: nkey
+    deactivate NKey
+    FileAuthHandler->>NKey: sign(nonce)
+    activate NKey
+    NKey-->>FileAuthHandler: sig
+    deactivate NKey
+    FileAuthHandler->>NKey: clear()
+    activate NKey
+    NKey-->>FileAuthHandler: 
+    deactivate NKey
+    FileAuthHandler-->>FileAuthHandler: return sig
+    deactivate FileAuthHandler
+    alt Exception caught
+        FileAuthHandler->>IOException: new IOException(exp)
+        activate IOException
+        IOException-->>IllegalStateException: throw IllegalStateException
+        deactivate IOException
+    end

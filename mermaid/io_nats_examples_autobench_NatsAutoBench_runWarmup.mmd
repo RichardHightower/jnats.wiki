@@ -1,0 +1,31 @@
+sequenceDiagram
+    title UML Sequence Diagram - runWarmup Method
+
+    participant AutoBenchmark
+    participant Options
+    participant PubSubBenchmark
+    participant System
+
+    AutoBenchmark->PubSubBenchmark: create instance
+    PubSubBenchmark->PubSubBenchmark: initialize with parameters
+
+    loop Loop example
+        PubSubBenchmark->AutoBenchmark: execute with connectOptions
+        activate AutoBenchmark
+        AutoBenchmark->PubSubBenchmark: execute with connectOptions
+
+        alt Check exception
+            PubSubBenchmark->AutoBenchmark: getException()
+            activate AutoBenchmark
+            AutoBenchmark->System: print exception message
+            System->System: exit with -1
+            deactivate AutoBenchmark
+        else No exception
+            PubSubBenchmark->AutoBenchmark: getException()
+            activate AutoBenchmark
+            deactivate AutoBenchmark
+        end
+
+        PubSubBenchmark->System: print message
+        System->System: exit with -1
+    end

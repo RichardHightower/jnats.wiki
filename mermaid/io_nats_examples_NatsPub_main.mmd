@@ -1,0 +1,33 @@
+sequenceDiagram
+    title UML Sequence Diagram for method main in class io.nats.examples.NatsPub
+    
+    participant main as Main
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant hdrNote as Note
+    
+    Main->exArgs: Call expectSubjectAndMessage(args, usageString)
+    opt Headers
+        exArgs->exArgs: Check if args have headers
+        exArgs-->Main: Return true if headers exist
+    end
+    Main->nc: Call connect(createExampleOptions(exArgs.server, false))
+    Note over nc: Create Connection and connect to Nats server
+    Main-->nc: Return Connection object
+    alt Headers exist
+        nc->hdrNote: Create note with headers count
+    end
+    Main->System.out: Print message publishing details
+    Main->nc: Call publish()
+    nc->NatsMessage: Call builder()
+    NatsMessage->NatsMessage: Set subject, headers, and data
+    NatsMessage-->nc: Return built NatsMessage object
+    nc-->Main: Return void
+    Main->nc: Call flush(Duration.ofSeconds(5))
+    
+    Note right of nc: Flush messages to server within 5 seconds
+    
+    nc-->Main: Return void
+    opt Exception handling
+        Main->e: Handle Exception
+    end

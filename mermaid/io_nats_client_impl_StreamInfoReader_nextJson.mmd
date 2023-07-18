@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram - nextJson()
+
+    participant StreamInfoReader
+    participant StringBuilder
+    participant engine
+    participant StreamInfoOptions
+
+    StreamInfoReader -> StringBuilder: beginJson()
+    StreamInfoReader -> engine: nextOffset()
+    StreamInfoReader -> StreamInfoOptions: options != null
+    alt Options not null
+        StreamInfoReader -> StringBuilder: addField("subjectsFilter", options.getSubjectsFilter())
+        StreamInfoReader -> StringBuilder: addField("deletedDetails", options.isDeletedDetails())
+    end
+    StreamInfoReader -> StringBuilder: endJson(sb)
+    StringBuilder -> StreamInfoReader: toString().getBytes()

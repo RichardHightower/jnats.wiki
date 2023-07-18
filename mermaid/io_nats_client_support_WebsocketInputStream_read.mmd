@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for read method in io.nats.client.support.WebsocketInputStream 
+    participant Main
+    participant WebsocketInputStream
+    Main ->> WebsocketInputStream: read()
+    WebsocketInputStream ->> WebsocketInputStream: read(oneByte, 0, 1)
+    Note right of WebsocketInputStream: result = -1
+    WebsocketInputStream -->> Main: result
+    Note right of Main: if result == -1
+    alt result == -1
+        Main -->> Main: return result
+    else
+        Note right of Main: return oneByte[0]
+        Main -->> Main: return oneByte[0]
+    end

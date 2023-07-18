@@ -1,0 +1,24 @@
+sequenceDiagram
+    title UML Sequence Diagram for stdDev method
+
+    participant SampleGroup as SG
+    participant Sample as S
+
+    SG->SG: stdDev()
+    SG->SG: avgRate()
+    SG->SG: samples.size()
+  
+    loop for each Sample in samples
+        SG->S: rate()
+        S->SG: return rate()
+        SG->S: rate()
+        S->SG: return rate()
+        SG->SG: Math.pow()
+        SG->SG: sum += Math.pow()
+    end
+
+    SG->SG: samples.size()
+    SG->SG: sum / samples.size()
+    SG->SG: return double
+    SG->SG: Math.sqrt()
+    SG->SG: return double

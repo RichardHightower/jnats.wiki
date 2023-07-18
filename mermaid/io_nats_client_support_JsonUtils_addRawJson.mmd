@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram for addRawJson method in class io.nats.client.support.JsonUtils
+
+    participant sb as StringBuilder
+    participant fname as String
+    participant json as String
+
+    sb->>json: json != null && json.length() > 0
+    json-->>sb: append(Q)
+    json-->>sb: append(fname)
+    json-->>sb: append(QCOLON)
+    json-->>sb: append(json)
+    json-->>sb: append(COMMA)

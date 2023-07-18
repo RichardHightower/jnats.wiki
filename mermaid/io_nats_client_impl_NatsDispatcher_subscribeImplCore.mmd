@@ -1,0 +1,31 @@
+sequenceDiagram
+    title Class: io.nats.client.impl.NatsDispatcher
+
+    participant A as this
+    participant B as connection
+    participant C as handler
+    participant D as sub
+    participant E as wonTheRace
+
+    A->>A: checkBeforeSubImpl()
+    Note right of A: If valid, continue
+
+    A->>A: handler == null?
+    Note right of A: If true, use default handler
+
+    alt handler == null
+        A->>A: this.subscriptionsUsingDefaultHandler.get(subject)
+        alt sub == null
+            A->>B: connection.createSubscription(subject, queueName, this, null)
+            B->>B: Check if successful
+            Note right of B: If successful, assign to sub
+            Note left of B: If not successful, unsubscribe
+            B->>A: return sub
+        else
+            A->>A: handler provided
+            A->>A: _subscribeImplHandlerProvided(subject, queueName, handler, null)
+        end
+    else
+        A->>A: handler provided
+        A->>A: _subscribeImplHandlerProvided(subject, queueName, handler, null)
+    end

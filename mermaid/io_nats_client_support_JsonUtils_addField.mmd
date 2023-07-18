@@ -1,0 +1,18 @@
+sequenceDiagram
+    title Class: io.nats.client.support.JsonUtils
+    participant Caller
+    participant JsonUtils
+    participant DateTimeUtils
+    participant StringBuilder
+    participant ZonedDateTime
+
+    Caller->>JsonUtils: addField(sb, fname, zonedDateTime)
+    alt zonedDateTime is not null and not equal to DEFAULT_TIME
+        alt Add field to StringBuilder
+            JsonUtils->>StringBuilder: sb.append(Q)
+            JsonUtils->>JsonUtils: jsonEncode(sb, fname)
+            JsonUtils->>StringBuilder: sb.append(QCOLONQ)
+            JsonUtils->>DateTimeUtils: DateTimeUtils.toRfc3339(zonedDateTime)
+            JsonUtils->>StringBuilder: sb.append(QCOMMA)
+        end
+    end

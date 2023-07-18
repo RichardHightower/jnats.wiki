@@ -1,0 +1,80 @@
+sequenceDiagram
+    title io.nats.examples.jetstream.NatsJsPullSubIterateUseCases
+
+    participant main
+
+    Note right of main: A note
+
+    main->>ExampleArgs: builder()
+
+    Note right of main: Create a JetStreamManagement context.
+
+    main->>nc: Nats.connect()
+
+    Note right of main: Use the utility to create a stream stored in memory.
+
+    main->>jsm: nc.jetStreamManagement()
+
+    main->>createStreamExitWhenExists: jsm, exArgs.stream, exArgs.subject
+
+    Note right of main: Create our JetStream context.
+
+    main->>js: nc.jetStream()
+
+    main->>ConsumerConfiguration: ConsumerConfiguration.builder()
+
+    main->>PullSubscribeOptions: PullSubscribeOptions.builder()
+
+    main->>js: publish()
+
+    main-->Message: Message.ack()
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    Note right of main: publish(js, exArgs.subject, "A", 10)
+
+    main-->Message: Message.ack()
+
+    Note right of main: publish(js, exArgs.subject, "B", 20)
+
+    main-->Message: Message.ack()
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    main-->Message: Message.ack()
+
+    Note right of main: publish(js, exArgs.subject, "B", 20)
+
+    main-->Message: Message.ack()
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    main-->Message: Message.ack()
+
+    Note right of main: publish(js, exArgs.subject, "C", 5)
+
+    main-->Message: Message.ack()
+
+    Note right of main: publish(js, exArgs.subject, "D", 15)
+
+    main-->Message: Message.ack()
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    main-->Message: Message.ack()
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    main-->Message: Message.ack()
+
+    Note right of main: publish(js, exArgs.subject, "E", 10)
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    Note right of main: sleep(3000)
+
+    main->>PullSubscribeOptions: sub.iterate()
+
+    main-->Message: Message.ack()
+
+    Note right of main: jsm.deleteStream(exArgs.stream)

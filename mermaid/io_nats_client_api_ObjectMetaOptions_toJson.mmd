@@ -1,0 +1,17 @@
+sequenceDiagram
+    title Sequence Diagram for toJson method
+
+    participant Class
+    participant toString
+    participant StringBuilder
+    participant JsonUtils
+
+    Class->toString: beginJson()
+    toString->StringBuilder: beginJson()
+    toString->JsonUtils: addField(sb, LINK, link)
+    JsonUtils-->toString: sb
+    toString->JsonUtils: addField(sb, MAX_CHUNK_SIZE, chunkSize)
+    JsonUtils-->toString: sb
+    toString-->Class: endJson(sb)
+
+    Class->>toString: return sb.toString()

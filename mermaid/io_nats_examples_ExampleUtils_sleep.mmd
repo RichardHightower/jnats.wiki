@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for sleep method in class io.nats.examples.ExampleUtils
+    
+    participant ExampleUtils
+    
+    Note left of ExampleUtils: sleep(millis)
+    
+    opt millis > 0
+        ExampleUtils->>Thread: sleep(millis)
+        Thread-->>ExampleUtils: 
+    end
+    
+    Note right of ExampleUtils: catch (InterruptedException e)
+    
+    ExampleUtils-->>ExampleUtils: ignore

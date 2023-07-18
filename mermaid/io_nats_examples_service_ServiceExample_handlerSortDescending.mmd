@@ -1,0 +1,24 @@
+sequenceDiagram
+    title Sequence diagram for handlerSortDescending method
+
+    participant nc as Connection
+    participant smsg as ServiceMessage
+    participant ServiceExample as io.nats.examples.service.ServiceExample
+
+    ServiceExample->>nc: handlerSortDescending(nc, smsg, handlerId)
+    nc->>smsg: getData()
+    smsg-->>nc: data
+    nc-->>ServiceExample: data
+    ServiceExample-->>ServiceExample: sort(data)
+    ServiceExample-->>ServiceExample: createDescendingArray(data)
+    ServiceExample-->>ServiceExample: respond(nc, replyBody("sort_descending", descending, handlerId))
+
+    Note over ServiceExample: Method logic
+
+    loop for each element in data
+        ServiceExample->>ServiceExample: reverse element
+    end
+
+    Note over ServiceExample: Update response
+
+    ServiceExample-->>smsg: replyBody("sort_descending", descending, handlerId)

@@ -1,0 +1,29 @@
+sequenceDiagram
+    title UML Sequence Diagram for count408s method
+    participant NatsJsUtils as "io.nats.examples.jetstream.NatsJsUtils"
+    participant List as "List<Message>"
+    participant Message as "Message"
+    participant Result as "int"
+
+    NatsJsUtils->List: messages
+    activate List
+
+    loop For each message
+        List->Message: m
+        activate Message
+
+        alt Check if status message and code is 408
+            Message->Message: isStatusMessage()
+            Message->Message: getStatus().getCode() == 408
+            activate Message
+
+            Message->>Result: count++
+            activate Result
+        end
+        deactivate Message
+    end
+
+    List-->>NatsJsUtils: count
+    deactivate List
+    deactivate Message
+    deactivate Result

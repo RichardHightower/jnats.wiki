@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for exitIfStreamExists method in class io.nats.examples.jetstream.NatsJsUtils
+    participant jsm as JetStreamManagement
+    participant streamManager as StreamManager
+    participant systemOut as System.out
+    Note right of jsm: A note
+    Note right of systemOut: A note
+    jsm->>streamManager: Call streamExists method
+    streamManager-->>jsm: Return stream existence
+    alt Stream exists
+        Note over systemOut: Print error message
+        systemOut->>systemOut: Print error message
+        systemOut->>systemOut: Print steps to resolve issue
+        systemOut->>systemOut: Print system exit
+        systemOut->>jsm: Call System.exit method
+    else Stream does not exist
+        Note over systemOut: No error, continue execution
+    end

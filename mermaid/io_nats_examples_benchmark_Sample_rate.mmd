@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for rate() method in class io.nats.examples.benchmark.Sample
+
+    participant Sample
+    participant rate
+
+    Sample->>rate: Call rate() method
+
+    alt Check if duration is 0
+        rate->>Sample: Call duration() method
+        Note over rate: duration() == 0?
+        alt duration() returns 0
+            Sample->>rate: Return 0
+        else duration() returns non-zero
+            Sample->>rate: Retrieve jobMsgCnt
+            Sample->>rate: Retrieve duration()
+            Sample->>rate: Divide jobMsgCnt by duration() / BILLION
+        end
+    end
+    rate-->>Sample: Return result

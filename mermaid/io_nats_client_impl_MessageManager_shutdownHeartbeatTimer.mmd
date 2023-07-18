@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for shutdownHeartbeatTimer
+
+    participant MessageManager as MM
+    participant Object as obj
+
+    Note over MM: Method invocation
+
+    MM->obj: synchronized(stateChangeLock)
+
+    Note over obj: Check if heartbeatTimer is not null
+
+    obj->MM: heartbeatTimer != null?
+
+    alt heartbeatTimer is not null
+        MM->heartbeatTimer: cancel()
+        MM->obj: heartbeatTimer = null
+    end
+
+    Note over MM: Method execution ends

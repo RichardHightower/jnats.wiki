@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram for filter method in class io.nats.client.impl.MessageQueue
+
+    participant A as MessageQueue
+    participant B as Predicate<NatsMessage>
+    participant C as ArrayList<NatsMessage>
+
+    A->>A: filterLock.lock()
+    alt Check queue state
+        A->>A: isRunning()
+        alt Queue is running
+            A->>A: throw IllegalStateException
+        else Queue is not running
+            A->>C: queue.poll()
+            loop Iterate through the queue
+                A->>B: p.test(cursor)
+                alt Message passes the predicate test
+                    B->>A: true
+                    A->>A: sizeInBytes.addAndGet(-cursor.getSizeInBytes())
+                    A->>A: length.decrementAndGet()
+                else Message fails the predicate test
+                    B->>A: false
+                    A->>C: newQueue.add(cursor)
+                end
+                A->>A: queue.poll()
+            end
+            A->>A: queue.addAll(newQueue)
+        end
+    else Unlock the filterLock
+    end

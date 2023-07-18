@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence Diagram - processItems method
+    
+    participant io.nats.client.impl.StreamListReader
+    participant List<JsonValue>
+    participant StreamInfo
+    
+    Note left of io.nats.client.impl.StreamListReader: processItems(items: List<JsonValue>)
+    
+    io.nats.client.impl.StreamListReader->>List<JsonValue>: items
+    
+    loop For each item in items
+        List<JsonValue>->>StreamInfo: v
+        alt StreamInfo constructor succeeds
+            StreamInfo-->>List<JsonValue>: created
+        else StreamInfo constructor fails
+            List<JsonValue]-->>StreamInfo: not created
+        end
+    end

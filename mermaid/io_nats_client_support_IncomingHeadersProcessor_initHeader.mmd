@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant IncomingHeadersProcessor
+    Note right of IncomingHeadersProcessor: initHeader(byte[], int, Token, boolean)
+    IncomingHeadersProcessor->>Token: createToken(serialized, len, tCrlf, null)
+    loop While peek is of type TokenType.TEXT
+        Token->>Token: isType(TokenType.TEXT)
+        alt If tVal is of type TokenType.SPACE
+            Token-->>Token: skipToken(serialized, len, tVal, null)
+            Token->>Token: isType(TokenType.TEXT)
+        else If tVal is of type TokenType.TEXT
+            IncomingHeadersProcessor->>Token: createToken(serialized, len, tCrlf, TokenType.KEY)
+            Token->>Token: createToken(serialized, len, tKey, null)
+            Token->>Token: isType(TokenType.SPACE)
+            Token->>Token: isType(TokenType.TEXT)
+            alt If tVal is of type TokenType.TEXT
+                IncomingHeadersProcessor->>Token: createToken(serialized, len, tVal, TokenType.CRLF)
+            else
+                IncomingHeadersProcessor->>Token: createToken(serialized, len, tVal, null)
+                IncomingHeadersProcessor->>Token: mustBe(TokenType.CRLF)
+                Token-->>Token: skipToken(serialized, len, tVal, null)
+                Token-->>Token: skipToken(serialized, len, tVal, null)
+            end
+            alt If headers is null
+                IncomingHeadersProcessor->>Headers: Headers()
+            else
+                IncomingHeadersProcessor->>Headers: add(tKey.getValue(), tVal.getValue())
+            end
+            IncomingHeadersProcessor-->>IncomingHeadersProcessor: getNextToken(serialized, len, tCrlf)
+        end
+        IncomingHeadersProcessor-->>Token: createToken(serialized, len, tCrlf, null)
+    end
+    Token->>Token: mustBe(TokenType.CRLF)

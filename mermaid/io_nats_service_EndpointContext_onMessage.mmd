@@ -1,0 +1,26 @@
+sequenceDiagram
+    title UML Sequence Diagram for io.nats.service.EndpointContext.onMessage
+
+    participant msg as Message
+    participant smsg as ServiceMessage
+    participant handler as MessageHandler
+    participant conn as Connection
+
+    msg->smsg: Create ServiceMessage
+    Note right of smsg: A note
+
+    loop Record Stats
+        msg->>numRequests: Increment numRequests
+    end
+
+    msg->>handler: Invoke onMessage with smsg
+
+    alt Success
+        handler-->>conn: Respond to Connection
+    else Failure
+        handler--x smsg: Throw Exception
+        Note right of smsg: A note
+        smsg->>conn: Respond with Error
+    end
+
+    msg-->processingTime: Calculate processingTime

@@ -1,0 +1,85 @@
+sequenceDiagram
+    participant ExampleArgs
+    participant Connection
+    participant JetStreamManagement
+    participant JetStream
+    participant ConsumerConfiguration
+    participant PushSubscribeOptions
+    participant JetStreamSubscription
+    participant Message
+
+    ExampleArgs->ExampleArgs: Call static builder method
+    ExampleArgs->ExampleUtils: Call createExampleOptions method passing server and true
+    ExampleUtils->Nats: Call connect method
+    Note right of Nats: A note
+    Nats-->Connection: Create Connection object
+    Connection-->JetStreamManagement: Create JetStreamManagement object
+    JetStreamManagement-->Connection: Return JetStreamManagement object
+    JetStreamManagement->JetStreamManagement: Call createStreamExitWhenExists method passing jsm, exArgs.stream, and subjectWild
+    JetStreamManagement->JetStream: Create JetStream object
+    JetStream->Message: Call publish method passing js, subjectA, and 1
+    JetStream->Message: Call publish method passing js, subjectB, and 1
+    JetStream->Message: Call publish method passing js, subjectA, and 1
+    JetStream->Message: Call publish method passing js, subjectB, and 1
+    ConsumerConfiguration->ConsumerConfiguration: Call builder method
+    ConsumerConfiguration-->PushSubscribeOptions: Return ConsumerConfiguration object
+    PushSubscribeOptions->PushSubscribeOptions: Call builder method
+    PushSubscribeOptions-->JetStreamSubscription: Return PushSubscribeOptions object
+    JetStream->PushSubscribeOptions: Call subscribe method passing subjectWild, pso
+    JetStreamSubscription-->Connection: Return JetStreamSubscription object
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Note left of Connection: Another note
+    ConsumerConfiguration->ConsumerConfiguration: Call builder method
+    ConsumerConfiguration-->PushSubscribeOptions: Return ConsumerConfiguration object
+    PushSubscribeOptions->PushSubscribeOptions: Call builder method
+    PushSubscribeOptions-->JetStreamSubscription: Return PushSubscribeOptions object
+    JetStream->PushSubscribeOptions: Call subscribe method passing subjectWild, pso
+    JetStreamSubscription-->Connection: Return JetStreamSubscription object
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    ConsumerConfiguration->ConsumerConfiguration: Call builder method
+    ConsumerConfiguration-->PushSubscribeOptions: Return ConsumerConfiguration object
+    PushSubscribeOptions->PushSubscribeOptions: Call builder method
+    PushSubscribeOptions-->JetStreamSubscription: Return PushSubscribeOptions object
+    JetStream->PushSubscribeOptions: Call subscribe method passing subjectWild, pso
+    JetStreamSubscription-->Connection: Return JetStreamSubscription object
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    ConsumerConfiguration->ConsumerConfiguration: Call builder method
+    ConsumerConfiguration-->PushSubscribeOptions: Return ConsumerConfiguration object
+    PushSubscribeOptions->PushSubscribeOptions: Call builder method
+    PushSubscribeOptions-->JetStreamSubscription: Return PushSubscribeOptions object
+    JetStream->PushSubscribeOptions: Call subscribe method passing subjectWild, pso
+    JetStreamSubscription-->Connection: Return JetStreamSubscription object
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    ConsumerConfiguration->ConsumerConfiguration: Call builder method
+    ConsumerConfiguration-->PushSubscribeOptions: Return ConsumerConfiguration object
+    PushSubscribeOptions->PushSubscribeOptions: Call builder method
+    PushSubscribeOptions-->JetStreamSubscription: Return ConsumerConfiguration object
+    JetStream->PushSubscribeOptions: Call subscribe method passing subjectWild, pso
+    JetStreamSubscription-->Connection: Return JetStreamSubscription object
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    Message-->JetStreamSubscription: Call nextMessage method passing Duration.ofSeconds(1)
+    JetStreamSubscription->System.out: Call println method
+    JetStreamManagement->JetStreamManagement: Call deleteStream method passing exArgs.stream
+    Connection->System.out: Call println method
+    Note over System.out: A note

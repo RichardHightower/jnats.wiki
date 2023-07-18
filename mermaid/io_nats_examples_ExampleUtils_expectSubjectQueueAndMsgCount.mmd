@@ -1,0 +1,15 @@
+sequenceDiagram
+    title UML Sequence Diagram for expectSubjectQueueAndMsgCount method
+    
+    participant ExampleUtils
+    participant ExampleArgs
+    participant UsageString
+    
+    ExampleUtils ->> ExampleArgs: expectSubjectQueueAndMsgCount(args, usageString)
+    Note over ExampleArgs: Create ExampleArgs object\nwith provided args and usageString
+    alt containedUnknown or msgCount < 1
+        ExampleArgs -> ExampleUtils: usage(usageString)
+        Note over ExampleUtils: Show usage information
+    else
+        ExampleUtils -->> ExampleArgs: Return ExampleArgs object
+    end

@@ -1,0 +1,30 @@
+sequenceDiagram
+    title UML Sequence Diagram for printResult Method
+    participant AutoBenchmark
+    participant System
+    participant NumberFormat
+    participant getName
+    participant AutoBenchmark.humanBytes
+    participant Exception
+    
+    AutoBenchmark -> AutoBenchmark: printResult()
+    alt runtimeNanos == 0
+        AutoBenchmark --> System: print "no data from test run"
+    else exception != null
+        AutoBenchmark -> Exception: getMessage()
+        alt message == null
+            Exception -> Exception: getClass().getCanonicalName()
+        end
+        AutoBenchmark -> System: print "Exception: Exception"
+    else
+        AutoBenchmark -> NumberFormat: getIntegerInstance()
+        AutoBenchmark -> NumberFormat: getIntegerInstance()
+        AutoBenchmark -> AutoBenchmark: this.messageCount
+        AutoBenchmark -> AutoBenchmark: this.runtimeNanos
+        AutoBenchmark --> System: print "msg/s/s"
+    end
+    AutoBenchmark -> System: print "msg/s"
+    AutoBenchmark -> AutoBenchmark.humanBytes: this.messageCount
+    AutoBenchmark -> AutoBenchmark: this.messageSize
+    AutoBenchmark -> AutoBenchmark: this.runtimeNanos
+    AutoBenchmark --> System: print "msg/s/s"

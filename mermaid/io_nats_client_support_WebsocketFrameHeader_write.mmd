@@ -1,0 +1,48 @@
+sequenceDiagram
+    title UML Sequence Diagram for io.nats.client.support.WebsocketFrameHeader.write() method
+
+    participant Client
+    participant WebsocketFrameHeader
+
+    Client -> WebsocketFrameHeader: write(buffer, offset, length)
+    Note over WebsocketFrameHeader: Check if length < 2
+    alt length < 2
+        WebsocketFrameHeader --> Client: Return 0
+    else
+        Note over WebsocketFrameHeader: Calculate size
+        WebsocketFrameHeader -> WebsocketFrameHeader: size(buffer, offset)
+        Note right of WebsocketFrameHeader: Check if size > length
+        alt size > length
+            WebsocketFrameHeader --> Client: Return 0
+        else
+            Note over WebsocketFrameHeader: Extract byte0, mask, payloadLength
+            WebsocketFrameHeader -> WebsocketFrameHeader: byte0 = buffer[offset++]
+            WebsocketFrameHeader -> WebsocketFrameHeader: mask = 0 != (buffer[offset] & 0x80)
+            WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength = buffer[offset] & 0x7F
+            WebsocketFrameHeader -> WebsocketFrameHeader: offset++
+            Note over WebsocketFrameHeader: Handle variable payloadLength
+            alt payloadLength == 126
+                WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength = 0
+                loop 2 times
+                    WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength <<= 8
+                    WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength |= buffer[offset++] & 0xFF
+                end
+            else if payloadLength == 127
+                WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength = 0
+                loop 8 times
+                    WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength <<= 8
+                    WebsocketFrameHeader -> WebsocketFrameHeader: payloadLength |= buffer[offset++] & 0xFF
+                end
+            end
+            Note over WebsocketFrameHeader: Handle maskingKey if mask is true
+            alt mask is true
+                WebsocketFrameHeader -> WebsocketFrameHeader: maskingKey = 0
+                WebsocketFrameHeader -> WebsocketFrameHeader: maskingKeyOffset = 0
+                loop 4 times
+                    WebsocketFrameHeader -> WebsocketFrameHeader: maskingKey <<= 8
+                    WebsocketFrameHeader -> WebsocketFrameHeader: maskingKey |= buffer[offset++] & 0xFF
+                end
+            end
+            WebsocketFrameHeader --> Client: Return size
+        end
+    end

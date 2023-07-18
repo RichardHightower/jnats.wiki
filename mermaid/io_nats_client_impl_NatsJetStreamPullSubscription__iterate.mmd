@@ -1,0 +1,44 @@
+sequenceDiagram
+    title UML Sequence Diagram for _iterate method
+
+    participant A as "io.nats.client.impl.NatsJetStreamPullSubscription"
+    participant B as "Iterator<Message>"
+
+    Note right of A: A note
+
+    A->>B: Call _iterate method with parameters (batchSize, maxWaitMillis)
+
+    Note over A, B: Buffering
+
+    B->>B: Iterate over buffered list
+    B-->>B: Return message from buffered list
+
+    alt Some messages buffered
+        Note over A, B: Reduce raw pull batch size
+        A->>A: Call _pull method with parameters (batchLeft, maxWaitMillis)
+        A->>B: Return pullSubject
+        Note over A, B: More complicated iterator
+        B->>B: Check if message is not null
+        B->>B: Check if messages are done iterating
+        B->>A: Call _nextUnmanaged method with parameters (timeout, pullSubject)
+        A->>B: Return msg
+        B-->>B: Check if received batchSize
+        B-->>B: Return true if not done
+        B-->>B: Return false if done
+    else No messages buffered
+        Note over A, B: Reduce raw pull batch size
+        A->>A: Call _pull method with parameters (batchLeft, maxWaitMillis)
+        A->>B: Return pullSubject
+        Note over A, B: More complicated iterator
+        B->>B: Check if message is not null
+        B->>B: Check if messages are done iterating
+        B->>A: Call _nextUnmanaged method with parameters (timeout, pullSubject)
+        A->>B: Return msg
+        B-->>B: Check if received batchSize
+        B->>B: Remove message from buffered list
+        B-->>B: Check if received batchSize
+        B-->>B: Return true if not done
+        B-->>B: Return false if done
+    end
+
+    B-->>B: Return next message from iterator

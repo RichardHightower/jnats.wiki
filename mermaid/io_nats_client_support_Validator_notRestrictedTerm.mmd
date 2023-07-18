@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram - notRestrictedTerm
+
+    participant Validator
+    participant s
+    participant x
+    participant c
+
+    Validator->>s: Call notRestrictedTerm(s)
+    s->>x: Get length of s
+    x->>s: Send length of s
+    s->>x: Get character at position x
+    x->>c: Send character
+    alt c < '0'
+        c-->>Validator: Return true
+    else c < ':'
+        c-->>s: Continue loop
+    else c < 'A'
+        c-->>Validator: Return true
+    else c < '['
+        c-->>s: Continue loop
+    else c < 'a'
+        c-->>Validator: Return true
+    else c > 'z'
+        c-->>Validator: Return true
+    end
+    Validator-->>s: Return false

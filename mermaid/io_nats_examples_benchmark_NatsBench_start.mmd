@@ -1,0 +1,57 @@
+sequenceDiagram
+    participant NatsBench
+    participant Utils
+    participant Runtime
+    participant System
+    participant shutdownHook
+    participant API
+    participant Consumer
+    
+    Note right of NatsBench: A note
+    
+    NatsBench->>System: installShutdownHook()
+    Note over NatsBench,System: Install shutdown hook
+    
+    NatsBench->>System: System.out.println()
+    Note over NatsBench,System: Print blank line
+    
+    NatsBench->>System: System.out.printf()
+    Note over NatsBench,System: Print benchmark starting message
+    
+    NatsBench->>System.out: printf("Starting benchmark(s) [msgs=..., msgsize=..., pubs=..., subs=...]")
+    
+    NatsBench->>System.out: printf("Current memory usage is ...") 
+    Note over NatsBench,System.out: Print current memory usage
+    
+    NatsBench->>System.out: printf("Use ctrl-C to cancel.")
+    Note over NatsBench,System.out: Print instruction to cancel
+    
+    NatsBench->>System.out: println()
+    Note over NatsBench,System.out: Print blank line
+    
+    NatsBench->>this: runTest("Pub Only", this.numPubs, 0)
+    Note over NatsBench,this: Run test with number of publishers only
+    
+    NatsBench->>this: runTest("Pub/Sub", this.numPubs, this.numSubs)
+    Note over NatsBench,this: Run test with both publishers and subscribers
+    
+    Note over NatsBench,this: Check number of publishers and subscribers
+    
+    NatsBench->>this: runTest("Pub Only", this.numPubs, 0)
+    Note over NatsBench,this: Run test with number of publishers only
+    
+    Note over NatsBench,this: Check number of publishers only
+    
+    NatsBench->>this: runTest("Sub Only", 0, this.numSubs)
+    Note over NatsBench,this: Run test with number of subscribers only
+    
+    Note over NatsBench,this: Check number of subscribers only
+    
+    NatsBench->>System.out: println()
+    Note over NatsBench,System.out: Print blank line
+    
+    NatsBench->>System.out: printf("Final memory usage is ...")
+    Note over NatsBench,System.out: Print final memory usage
+    
+    NatsBench->>System: Runtime.getRuntime().removeShutdownHook(shutdownHook)
+    Note over NatsBench,System: Remove shutdown hook

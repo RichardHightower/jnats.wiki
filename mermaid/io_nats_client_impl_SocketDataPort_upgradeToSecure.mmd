@@ -1,0 +1,82 @@
+sequenceDiagram
+    title upgradeToSecure Method - io.nats.client.impl.SocketDataPort
+    
+    participant SocketDataPort
+    Note right of SocketDataPort: A note
+    
+    participant connection
+    Note right of connection: A note
+    
+    participant options
+    Note right of options: A note
+    
+    participant context
+    Note right of context: A note
+    
+    participant factory
+    Note right of factory: A note
+    
+    participant timeout
+    Note right of timeout: A note
+    
+    participant sslSocket
+    Note right of sslSocket: A note
+    
+    participant waitForHandshake
+    Note right of waitForHandshake: A note
+    
+    participant evt
+    Note right of evt: A note
+    
+    participant ex
+    Note right of ex: A note
+    
+    participant in
+    Note right of in: A note
+    
+    participant out
+    Note right of out: A note
+    
+    participant isSecure
+    Note right of isSecure: A note
+    
+    SocketDataPort->>connection: getOptions()
+    connection-->>SocketDataPort: options
+    
+    SocketDataPort->>options: getSslContext()
+    options-->>SocketDataPort: context
+    
+    SocketDataPort->>context: getSocketFactory()
+    context-->>SocketDataPort: factory
+    
+    SocketDataPort->>options: getConnectionTimeout()
+    options-->>SocketDataPort: timeout
+    
+    SocketDataPort->>factory: createSocket(socket, host, port, true)
+    factory-->>SocketDataPort: sslSocket
+    
+    SocketDataPort->>sslSocket: setUseClientMode(true)
+    
+    sslSocket-->>waitForHandshake: waitForHandshake.complete(null)
+    sslSocket-->>sslSocket: addHandshakeCompletedListener(evt)
+    
+    SocketDataPort->>sslSocket: startHandshake()
+    
+    alt
+        SocketDataPort->>waitForHandshake: get(timeout.toNanos(), TimeUnit.NANOSECONDS)
+    
+        waitForHandshake->>ex: complete(Exception)
+        alt
+            SocketDataPort->>connection: handleCommunicationIssue(ex)
+        end
+    end
+    
+    SocketDataPort->>sslSocket: socket = sslSocket
+    
+    SocketDataPort->>sslSocket: getInputStream()
+    sslSocket-->>SocketDataPort: in
+    
+    SocketDataPort->>sslSocket: getOutputStream()
+    sslSocket-->>SocketDataPort: out
+    
+    SocketDataPort->>sslSocket: isSecure = true

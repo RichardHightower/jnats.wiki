@@ -1,0 +1,19 @@
+sequenceDiagram
+    title UML sequence diagram for validatePrefixOrDomain method
+
+    participant Validator as io.nats.client.support.Validator
+    participant Caller as Caller
+    participant IllegalArgumentException as IllegalArgumentException
+
+    Caller->>Validator: validatePrefixOrDomain(s, label, required)
+    Validator->>Validator: _validate(s, required, label, () -> {...})
+    alt s starts with DOT
+        Validator-->>IllegalArgumentException: throw IllegalArgumentException
+    else
+        alt notPrintableOrHasWildGt(s)
+            Validator-->>IllegalArgumentException: throw IllegalArgumentException
+        else
+            Validator-->>Validator: return s
+        end
+    end
+    Validator-->>Caller: return s

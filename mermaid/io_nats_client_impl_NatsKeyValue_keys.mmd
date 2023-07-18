@@ -1,0 +1,16 @@
+sequenceDiagram
+    title keys() Method - io.nats.client.impl.NatsKeyValue
+    
+    participant Client
+    participant NatsKeyValue
+    participant BucketAndKey
+    participant m
+    
+    Client->>NatsKeyValue: keys()
+    NatsKeyValue->>BucketAndKey: visitSubject(subject, DeliverPolicy, true, false, m -> { ... })
+    alt op == KeyValueOperation.PUT
+        BucketAndKey->>BucketAndKey: new BucketAndKey(m).key
+        BucketAndKey-->>NatsKeyValue: Return key
+    end
+    
+    NatsKeyValue-->>Client: Return list

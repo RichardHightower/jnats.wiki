@@ -1,0 +1,42 @@
+sequenceDiagram
+    title io.nats.client.impl.NatsConnection - waitFor
+    participant NatsConnection
+    participant Predicate
+
+    Note over NatsConnection: Lock status
+    NatsConnection->>statusLock: lock()
+    NatsConnection-->>statusLock: acquired lock
+    
+    Note over NatsConnection: Wait for condition
+    NatsConnection->>statusChanged: await(currentWaitNanos, TimeUnit.NANOSECONDS)
+    NatsConnection-->>statusChanged: waiting
+    
+    Note over Predicate: Test condition
+    Predicate->>test: test(null)
+    Predicate-->>test: testing
+    
+    Note over NatsConnection: Check wait timeout
+    NatsConnection-->>Predicate: currentWaitNanos > 0?
+    
+    Note over NatsConnection: Update wait time
+    NatsConnection->>currentWaitNanos: currentWaitNanos = currentWaitNanos - (now - start)
+    
+    Note over NatsConnection: Break if timeout
+    NatsConnection-->>NatsConnection: currentWaitNanos <= 0?
+    
+    Note over NatsConnection: Release lock
+    NatsConnection->>statusLock: unlock()
+    NatsConnection-->>statusLock: lock released
+    
+    Note over NatsConnection: Exit loop if timeout
+    NatsConnection-->>NatsConnection: break
+    
+    Note over NatsConnection: Wait indefinitely
+    NatsConnection->>statusChanged: await()
+    NatsConnection-->>statusChanged: waiting
+    
+    NatsConnection->>Predicate: Loop back
+    
+    Note over NatsConnection: Release lock
+    NatsConnection->>statusLock: unlock()
+    NatsConnection-->>statusLock: lock released

@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for printMessage Method
+
+    participant Application
+    participant NatsJsPushSubDeliverSubject
+    participant Message
+
+    Application->>NatsJsPushSubDeliverSubject: printMessage(label, msg)
+    alt Message is null
+        NatsJsPushSubDeliverSubject->>Application: "Message: null"
+    else Message is not null
+        NatsJsPushSubDeliverSubject->>Application: "Message: " + msg
+        NatsJsPushSubDeliverSubject->>Application: "JetStream: " + msg.isJetStream()
+        NatsJsPushSubDeliverSubject->>Application: "Meta: " + msg.metaData()
+    end
+    NatsJsPushSubDeliverSubject->>Application: Empty line

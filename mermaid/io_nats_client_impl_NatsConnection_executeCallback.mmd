@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - executeCallback method
+    participant NatsConnection as NatsConnection
+    participant ErrorListenerCaller as Caller
+    participant CallbackRunner as Runner
+    participant Options as Options
+    participant RejectedExecutionException as Exception
+    
+    Note right of NatsConnection: Check if callbackRunner is shutdown
+    NatsConnection->>CallbackRunner: isShutdown()
+    
+    alt callbackRunner is not shutdown
+        Note right of NatsConnection: Execute callback
+        NatsConnection->>CallbackRunner: execute(callback)
+        CallbackRunner->>Caller: call(NatsConnection, ErrorListener)
+    else
+        Note right of NatsConnection: CallbackRunner is shutdown
+        NatsConnection-->>RejectedExecutionException: RejectedExecutionException
+        Exception-->>NatsConnection: Exception handling
+    end

@@ -1,0 +1,13 @@
+sequenceDiagram
+    title UML Sequence Diagram: processItems Method
+
+    participant StringListReader
+    participant List<JsonValue>
+
+    StringListReader->>List<JsonValue>: processItems(items)
+    loop For each item in items
+        List<JsonValue]-->>StringListReader: v = getNextItem()
+        alt v.string is not null
+            StringListReader->>StringListReader: strings.add(v.string)
+        end
+    end

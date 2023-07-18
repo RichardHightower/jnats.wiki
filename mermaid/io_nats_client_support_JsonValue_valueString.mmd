@@ -1,0 +1,39 @@
+sequenceDiagram
+    title UML Sequence Diagram for valueString method
+
+    participant JsonValue
+    participant StringBuilder
+    participant List
+    participant String
+
+    Note right of JsonValue: A note
+
+    JsonValue->>List: Call valueString method
+
+    Note right of List: A note
+
+    List->>List: Loop over each JsonValue
+
+    List->>JsonValue: Call toJson method
+
+    Note left of JsonValue: A note
+
+    JsonValue->>StringBuilder: Append value to StringBuilder
+
+    StringBuilder->>StringBuilder: Append COMMA
+
+    Note left of StringBuilder: A note
+
+    StringBuilder->>List: Return StringBuilder as String
+
+    List->>List: Continue looping
+
+    List->>List: Loop until all JsonValues are processed
+
+    List-->>JsonValue: Return String
+
+    Note over JsonValue, StringBuilder: A note
+
+    List-->>List: Return List as String
+
+    Note over List, String: A note

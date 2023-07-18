@@ -1,0 +1,23 @@
+sequenceDiagram
+    title UML Sequence Diagram for addOrUpdateStream method
+    participant Client
+    participant NatsJetStreamManagement
+    participant StreamConfiguration
+    participant Message
+    participant JetStreamApiException
+
+    Client -> NatsJetStreamManagement: addOrUpdateStream(config, template)
+    NatsJetStreamManagement -> StreamConfiguration: getName()
+    StreamConfiguration --> NatsJetStreamManagement: streamName
+    NatsJetStreamManagement ->> StreamConfiguration: nullOrEmpty(streamName)
+    alt streamName is null or empty
+        NatsJetStreamManagement -> JetStreamApiException: throw IllegalArgumentException
+    else streamName is valid
+        NatsJetStreamManagement -> StreamConfiguration: format(template, streamName)
+        StreamConfiguration --> NatsJetStreamManagement: subj
+        NatsJetStreamManagement -> StreamConfiguration: toJson()
+        StreamConfiguration ->> NatsJetStreamManagement: configJson
+        NatsJetStreamManagement ->> NatsJetStreamManagement: makeRequestResponseRequired(subj, configJson, requestTimeout)
+        NatsJetStreamManagement ->> NatsJetStreamManagement: createAndCacheStreamInfoThrowOnError(streamName, resp)
+        NatsJetStreamManagement --> Client: StreamInfo
+    end

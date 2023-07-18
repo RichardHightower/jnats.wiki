@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram for reSubscribe method in NatsSubscription class
+
+    participant connection
+    participant this
+    participant dispatcher
+    participant handler
+
+    this->connection: sendUnsub(this, 0)
+    alt dispatcher is null
+        connection->this: remove(this)
+        this->connection: reSubscribe(this, newDeliverSubject, queueName)
+    else
+        dispatcher->handler: getSubscriptionHandlers()
+        handler->dispatcher: remove(this)
+        this->dispatcher: reSubscribe(this, newDeliverSubject, queueName, handler)
+    end
+    this->>this: subject = newDeliverSubject

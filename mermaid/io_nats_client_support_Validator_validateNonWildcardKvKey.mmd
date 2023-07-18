@@ -1,0 +1,21 @@
+sequenceDiagram
+    title Validate Non-Wildcard Kv Key
+
+    participant Validator
+    participant Label
+    participant Required
+    participant IllegalArgumentException
+
+    Validator->>Label: Call _validate method with parameters s, required, label, lambda
+    Note right of Validator: A note
+
+    Validator-->>IllegalArgumentException: Throws IllegalArgumentException if notNonWildcardKvKey(s) returns false
+    Note left of IllegalArgumentException: "label + " must only contain A-Z, a-z, 0-9, `-`, `_`, `/`, `=`, `.` and cannot start with `.` [" + s + "]""
+
+    Validator-->>Label: Return s
+
+    Note right of Validator: Another note
+
+    loop Loop example
+        Validator-->>Required: Call _validate method with parameters s, required, label, lambda
+    end

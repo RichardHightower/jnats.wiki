@@ -1,0 +1,43 @@
+sequenceDiagram
+    title createConsumer() method for class io.nats.client.impl.NatsJetStreamImpl
+
+    participant NatsJetStreamImpl
+    participant ConsumerConfiguration
+    participant JsConsumerCreate290NotAvailable
+    participant ConsumerCreateRequest
+    participant Message
+    participant ConsumerInfo
+    participant JetStreamApiException
+    
+    Note over NatsJetStreamImpl,ConsumerConfiguration: _createConsumer(streamName, config)
+    
+    alt consumerName is not null and consumerCreate290Available is false
+        NatsJetStreamImpl->JsConsumerCreate290NotAvailable: throw JsConsumerCreate290NotAvailable.instance()
+    else consumerName is null or consumerCreate290Available is true
+        Note over NatsJetStreamImpl,ConsumerConfiguration: Assign values to consumerName and durable
+        
+        alt consumerCreate290Available is true
+            Note over NatsJetStreamImpl,ConsumerConfiguration: Assign a generated consumerName if consumerName is null and durable is null
+            alt fs is null or fs equals ">"
+                Note over NatsJetStreamImpl,ConsumerConfiguration: Generate the subject using JSAPI_CONSUMER_CREATE_V290 template
+            else
+                Note over NatsJetStreamImpl,ConsumerConfiguration: Generate the subject using JSAPI_CONSUMER_CREATE_V290_W_FILTER template
+            end
+        else
+            alt durable is null
+                Note over NatsJetStreamImpl,ConsumerConfiguration: Generate the subject using JSAPI_CONSUMER_CREATE template
+            else
+                Note over NatsJetStreamImpl,ConsumerConfiguration: Generate the subject using JSAPI_DURABLE_CREATE template
+            end
+        end
+        
+        Note over NatsJetStreamImpl,ConsumerCreateRequest: Create a ConsumerCreateRequest object
+        Note over NatsJetStreamImpl,Message: Make a request and wait for a response with makeRequestResponseRequired()
+        NatsJetStreamImpl->>Message: makeRequestResponseRequired(subj, ccr.serialize(), conn.getOptions().getConnectionTimeout())
+        Message->>ConsumerInfo: Create a new ConsumerInfo object from the response
+        alt response has error
+            ConsumerInfo->JetStreamApiException: throwOnHasError()
+        end
+    end
+
+    ConsumerInfo-->NatsJetStreamImpl: Return the ConsumerInfo object

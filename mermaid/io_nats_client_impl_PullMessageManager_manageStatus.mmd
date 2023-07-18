@@ -1,0 +1,46 @@
+sequenceDiagram
+    title UML Sequence Diagram for method manageStatus in class io.nats.client.impl.PullMessageManager
+
+    participant msg as Message
+    participant status as Status
+    participant conn as Connection
+    participant el as EventListener
+
+    msg->>status: getStatus()
+    activate status
+    alt status.getCode() equals NOT_FOUND_CODE
+        el-->>conn: pullStatusWarning(c, sub, status)
+        activate el
+        activate conn
+        conn-->>el: pullStatusWarning()
+        deactivate el
+        deactivate conn
+        STATUS_TERMINUS-->msg
+    else status.getCode() equals REQUEST_TIMEOUT_CODE
+        el-->>conn: pullStatusWarning(c, sub, status)
+        activate el
+        activate conn
+        conn-->>el: pullStatusWarning()
+        deactivate el
+        deactivate conn
+        STATUS_TERMINUS-->msg
+    else status.getCode() equals CONFLICT_CODE
+        alt status.getMessage().startsWith("Exceeded Max")
+            el-->>conn: pullStatusWarning(c, sub, status)
+            activate el
+            activate conn
+            conn-->>el: pullStatusWarning()
+            deactivate el
+            deactivate conn
+            STATUS_HANDLED-->msg
+        else status.getMessage().equals(BATCH_COMPLETED) or status.getMessage().equals(MESSAGE_SIZE_EXCEEDS_MAX_BYTES)
+            STATUS_TERMINUS-->msg
+        end
+    end
+    el-->>conn: pullStatusError(c, sub, status)
+    activate el
+    activate conn
+    conn-->>el: pullStatusError()
+    deactivate el
+    deactivate conn
+    STATUS_ERROR-->msg

@@ -1,0 +1,27 @@
+sequenceDiagram
+    title Sequence diagram for consumerContext method
+
+    participant ConsumerImpl as Consumer
+    participant NatsJetStreamImpl as NatsJetStream
+    participant Validator as Validator
+    participant NatsStreamContextImpl as NatsStreamContext
+
+    Consumer-->Validator: validateStreamName(streamName, true)
+    Validator->Validator: validate if streamName is valid
+    Validator->NatsJetStream: getNatsStreamContext(streamName)
+    NatsJetStream-->NatsJetStream: retrieve NatsStreamContext for streamName
+    NatsJetStream->NatsStreamContext: consumerContext(consumerName)
+    NatsStreamContext-->Consumer: return ConsumerContext
+
+    Note right of Consumer: A note
+    Note left of NatsJetStream: Another note
+
+    Note over Validator,NatsJetStream: Loop example
+    loop Loop example
+        Note over Validator,NatsJetStream: Alternative example
+        alt consumerName is valid
+            NatsJetStream->NatsStreamContext: consumerContext(consumerName)
+        else consumerName is not valid
+            Validator-->Consumer: throw JetStreamApiException
+        end
+    end

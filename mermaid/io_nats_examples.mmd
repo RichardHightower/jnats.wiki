@@ -1,0 +1,69 @@
+---
+title: Package io.nats.examples
+---
+classDiagram
+    class NatsReply{
+        +static final String usageString
+    }
+
+    class ExampleArgs{
+        -String title
+        +String server
+        +String subject
+        +String queue
+        +String message
+        +int msgCount
+        +int msgSize
+        -boolean msgCountUnlimitedFlag
+        +int subCount
+        +String stream
+        +String mirror
+        +String consumer
+        +String durable
+        +String deliverSubject
+        +int pullSize
+        +Headers headers
+        +boolean containedUnknown
+        +String bucket
+        +String description
+    }
+
+    class NatsSubDispatch{
+        +static final String usageString
+    }
+
+    class NatsPub{
+        +static final String usageString
+    }
+
+    class ConnectTime{
+    }
+
+    class ExampleUtils{
+        +static final ConnectionListener EXAMPLE_CONNECTION_LISTENER
+        +static final ErrorListener EXAMPLE_ERROR_LISTENER
+    }
+
+    class NatsSub{
+        +static final String usageString
+    }
+
+    class NatsReqFuture{
+        +static final String usageString
+    }
+
+    class ExampleAuthHandler{
+        +implements AuthHandler
+        -NKey nkey
+    }
+
+    class NatsReq{
+        +static final String usageString
+    }
+
+    class ReportNoResponders{
+    }
+
+    class NatsPubMany{
+        +static final String usageString
+    }

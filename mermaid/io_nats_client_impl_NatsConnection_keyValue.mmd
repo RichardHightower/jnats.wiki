@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram for Method keyValue
+
+    participant io.nats.client.impl.NatsConnection
+    participant Validator
+    participant NatsKeyValue
+
+    io.nats.client.impl.NatsConnection->Validator: validateBucketName(bucketName, true)
+    io.nats.client.impl.NatsConnection->io.nats.client.impl.NatsKeyValue: new NatsKeyValue(this, bucketName, options)
+    io.nats.client.impl.NatsConnection->NatsKeyValue: return NatsKeyValue
+
+    Note over io.nats.client.impl.NatsConnection: ensureNotClosing()
+
+    io.nats.client.impl.NatsConnection-->NatsKeyValue: return KeyValue
+
+    Note left of io.nats.client.impl.NatsConnection: Return KeyValue

@@ -1,0 +1,21 @@
+sequenceDiagram
+    title Sequence Diagram: checkKey for Headers
+
+    participant Headers
+    participant Caller
+
+    Caller->>Headers: checkKey(key)
+    alt Key is null or empty
+        Headers-->>Caller: IllegalArgumentException(KEY_CANNOT_BE_EMPTY_OR_NULL)
+    else Key is valid
+        loop Check each character in the key
+            Headers-->>Headers: checkCharacter(c)
+            alt Character is invalid
+                Headers-->>Caller: IllegalArgumentException(KEY_INVALID_CHARACTER + "'" + c + "'")
+            else Character is valid
+                Headers-->>Headers: proceed to next character
+            end
+        end
+    end
+
+    Note over Headers, Caller: Key validation complete

@@ -1,0 +1,43 @@
+sequenceDiagram
+    title main method for class io.nats.examples.jetstream.NatsJsPushSubBasicSync
+    participant main
+    participant exArgs
+    participant nc
+    participant js
+    participant sub
+    participant msg
+    
+    main->exArgs: Create example arguments
+    exArgs->nc: Create example options
+    nc->js: Connect to Nats server
+    main->nc: Exit if stream does not exist
+    nc->js: Create JetStream context
+    main->js: Build subscription options
+    js->sub: Subscribe to subject
+    nc->sub: Flush connection
+    loop Message loop
+        sub->msg: Get next message
+        alt If message is not null
+            main->msg: Print message received
+            alt If message has headers
+                main->msg: Print message headers
+            main->msg: Print message subject and data
+            main->msg: Print message metadata
+            main->msg: Acknowledge message
+            main->sub: Increment count of received messages
+            alt If count is not 0
+                sub->msg: Get next message with timeout
+            else
+                main->msg: Set message to null
+                end
+            end
+        else
+            main->msg: Set message to null
+            end
+    end
+    main->sub: Unsubscribe from subject
+    nc->sub: Flush connection
+    opt If error occurs
+        main->e: Print error stack trace
+    end
+    main-->sub: Print number of received messages

@@ -1,0 +1,26 @@
+sequenceDiagram
+    title jsonDecode for class io.nats.client.support.Encoding
+
+    participant IO as io.nats.client.support.Encoding
+
+    Note over IO: jsonDecode(String s)
+
+    IO->>IO: Initializing variables
+
+    Note over IO: Iterate through each character
+
+    loop for each character
+        IO->>IO: Get current character
+        IO->>IO: Check if current character is escape character
+        alt Character is an escape character
+            IO->>IO: Get next character
+            alt Next character is also an escape character
+                IO->>IO: Replace with corresponding escaped character
+            else Next character is not an escape character
+                IO->>IO: Replace with next character
+            end
+        else Character is not an escape character
+            IO->>IO: Append current character
+        end
+    end
+    IO->>IO: Return decoded string

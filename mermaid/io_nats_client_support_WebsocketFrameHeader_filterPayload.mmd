@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML Sequence Diagram - filterPayload(io.nats.client.support.WebsocketFrameHeader)
+
+    participant Client as io.nats.client.support.WebsocketFrameHeader
+    participant Buffer
+    participant Key
+    participant Offset
+    participant Length
+    participant MaskingKey
+    participant i
+
+    Note over Client: payloadLength = Math.min(length, payloadLength > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) payloadLength)
+    Client->>Length: payloadLength > Integer.MAX_VALUE ?
+    Note right of Length: payloadLength > Integer.MAX_VALUE
+    Length->>Buffer: length
+    Note over Client: payloadLength -= length
+    Client-->>Buffer: payloadLength
+
+    Note over Client: mask ?
+    alt mask is true
+        loop loop over length
+            Client->>i: 0
+            Client->>MaskingKey: maskingKey
+            Note right of MaskingKey: 0xFF & (maskingKey >> (8 * (7 - maskingKeyOffset)))
+            MaskingKey-->>i: 0xFF & (maskingKey >> (8 * (7 - maskingKeyOffset)))
+            Note over Buffer: buffer[offset + i] ^= key
+            Buffer-->>Client: buffer[offset + i] ^= key
+            Note over Client: maskingKeyOffset = (maskingKeyOffset + 1) % 8
+            Client-->>MaskingKey: (maskingKeyOffset + 1) % 8
+        end
+    else mask is false
+        Note right of Buffer: No masking
+    end
+    Client->>Length: length
+    Client-->>Length: Return length

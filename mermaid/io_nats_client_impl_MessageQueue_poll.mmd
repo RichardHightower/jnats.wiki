@@ -1,0 +1,37 @@
+sequenceDiagram
+    title Sequence Diagram for poll method
+
+    participant MessageQueue
+    participant NatsMessage
+    participant TimeUnit
+    participant Duration
+    participant poisonPill
+    participant InterruptedException
+
+    MessageQueue->>Duration: poll(Duration timeout)
+    opt if timeout is null or queue is draining
+        MessageQueue->>poll: msg = queue.poll()
+    else
+        MessageQueue->>timeout: nanos = timeout.toNanos()
+        alt if nanos is not equal to zero
+            MessageQueue->>queue: msg = queue.poll(nanos, TimeUnit.NANOSECONDS)
+        else
+            opt while the queue is running
+                MessageQueue->>queue: msg = queue.poll(100, TimeUnit.DAYS)
+                alt if msg is not null
+                    break
+                end
+            end
+        end
+    end
+    opt if msg is poisonPill
+        MessageQueue-->>null: return null
+    else
+        MessageQueue-->>NatsMessage: return msg
+    end
+
+    Note over MessageQueue: This method polls for a message from the queue with a given timeout.
+    Note over MessageQueue: If the timeout is null or the queue is draining, it tries to immediately poll the message.
+    Note over MessageQueue: If the timeout is not null, it waits for the specified duration to poll the message.
+    Note over MessageQueue: If the timeout is zero, it waits forever until a message is available.
+    Note over MessageQueue: If the message is the poisonPill, it returns null.

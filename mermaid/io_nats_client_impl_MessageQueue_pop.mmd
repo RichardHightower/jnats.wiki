@@ -1,0 +1,20 @@
+sequenceDiagram
+    title Sequence Diagram for pop method in class io.nats.client.impl.MessageQueue
+
+    participant MQ as MessageQueue
+    participant NM as NatsMessage
+
+    MQ->>MQ: isRunning()
+    alt Not Running
+        MQ->>MQ: return null
+    else Running
+        MQ->>MQ: poll(timeout)
+        alt No Message
+            MQ->>MQ: return null
+        else Message Found
+            MQ->>MQ: getSizeInBytes()
+            MQ->>MQ: sizeInBytes.getAndAdd(-msg.getSizeInBytes())
+            MQ->>MQ: length.decrementAndGet()
+            MQ->>NM: return msg
+        end
+    end

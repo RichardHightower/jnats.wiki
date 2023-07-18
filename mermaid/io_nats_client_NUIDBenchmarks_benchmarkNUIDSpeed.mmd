@@ -1,0 +1,16 @@
+sequenceDiagram
+    title Sequence Diagram for benchmarkNUIDSpeed method
+
+    participant io.nats.client.NUIDBenchmarks
+    participant NUID
+    participant System
+
+    NUIDBenchmarks ->> NUID: Create NUID instance
+    NUIDBenchmarks ->> System: Get current time
+    loop for each iteration
+        NUIDBenchmarks ->> NUID: Generate NUID
+        NUID ->> NUIDBenchmarks: Return generated NUID
+    end
+    NUIDBenchmarks ->> System: Get current time
+    NUIDBenchmarks ->> System: Calculate elapsed time
+    NUIDBenchmarks ->> System: Print average generation time

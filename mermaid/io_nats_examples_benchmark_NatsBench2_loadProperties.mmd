@@ -1,0 +1,21 @@
+sequenceDiagram
+    title UML Sequence Diagram - Method: loadProperties
+
+    participant NatsBench2
+    participant FileInputStream
+    participant Properties
+    participant InputStream
+
+    NatsBench2->>FileInputStream: createInputStream(configPath)
+    FileInputStream->>Properties: new Properties()
+    FileInputStream->>InputStream: new FileInputStream(configPath)
+    InputStream->>Properties: load(input)
+    Properties->>NatsBench2: prop
+
+    Note over FileInputStream, Properties: Handling IOException
+
+    alt IOException occurred
+        NatsBench2->>RuntimeException: throw RuntimeException
+    else
+        NatsBench2->>Properties: return prop
+    end

@@ -1,0 +1,17 @@
+sequenceDiagram
+    title UML Sequence Diagram - listsAreEqual Method
+
+    participant Validator
+    participant List<T>
+    participant boolean
+
+    Note right of Validator: import io.nats.client.support.Validator
+
+    Validator->List<T>: l1 == null ?
+    List<T>-->Validator: Return l2 == null
+
+    Validator->List<T>: l2 == null ?
+    List<T>-->Validator: Return nullSecondEqualsEmptyFirst && l1.size() == 0
+
+    Validator->List<T>: Return l1.equals(l2)
+    List<T>-->Validator: Return result

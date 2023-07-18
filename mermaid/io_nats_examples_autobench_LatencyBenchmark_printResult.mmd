@@ -1,0 +1,52 @@
+sequenceDiagram
+    title UML Sequence Diagram for printResult method
+
+    participant LatencyBenchmark
+
+    LatencyBenchmark->>LatencyBenchmark: printResult()
+
+    alt Check if there is an exception
+        LatencyBenchmark->>LatencyBenchmark: getException()
+        LatencyBenchmark-->>LatencyBenchmark: Exception object
+        LatencyBenchmark->>LatencyBenchmark: getMessage()
+        LatencyBenchmark-->>LatencyBenchmark: Exception message
+        LatencyBenchmark->>LatencyBenchmark: getClass()
+        LatencyBenchmark-->>LatencyBenchmark: Exception class
+        LatencyBenchmark->>LatencyBenchmark: getCanonicalName()
+        LatencyBenchmark-->>LatencyBenchmark: Exception class name
+
+        alt Exception message is null
+            LatencyBenchmark->>System.out: printf()
+        else
+            LatencyBenchmark->>System.out: printf()
+        end
+    else
+        alt Check if allMeasurements is not null
+            LatencyBenchmark->>LatencyBenchmark: allMeasurements != null
+            LatencyBenchmark->>LatencyBenchmark: getMessageSize()
+            LatencyBenchmark-->>LatencyBenchmark: Message size
+            LatencyBenchmark->>LatencyBenchmark: add allPayloadSizes
+            LatencyBenchmark->>LatencyBenchmark: add allMeasurements
+        end
+
+        LatencyBenchmark->>LatencyBenchmark: measurements.stream()
+        LatencyBenchmark-->>LatencyBenchmark: Stream object
+        LatencyBenchmark->>LatencyBenchmark: mapToLong()
+        LatencyBenchmark-->>LatencyBenchmark: LongStream object
+        LatencyBenchmark->>LatencyBenchmark: collect()
+        LatencyBenchmark-->>LatencyBenchmark: LongSummaryStatistics object
+
+        LatencyBenchmark->>LatencyBenchmark: getMin()
+        LatencyBenchmark-->>LatencyBenchmark: Min value
+        LatencyBenchmark->>LatencyBenchmark: getMax()
+        LatencyBenchmark-->>LatencyBenchmark: Max value
+        LatencyBenchmark->>LatencyBenchmark: getCount()
+        LatencyBenchmark-->>LatencyBenchmark: Count value
+        LatencyBenchmark->>LatencyBenchmark: getAverage()
+        LatencyBenchmark-->>LatencyBenchmark: Average value
+        LatencyBenchmark->>LatencyBenchmark: calcMedian()
+        LatencyBenchmark-->>LatencyBenchmark: Median value
+        LatencyBenchmark->>LatencyBenchmark: Math.sqrt()
+        LatencyBenchmark-->>LatencyBenchmark: Standard deviation
+        LatencyBenchmark->>System.out: printf()
+    end

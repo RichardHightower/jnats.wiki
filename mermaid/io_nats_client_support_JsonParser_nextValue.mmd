@@ -1,0 +1,21 @@
+sequenceDiagram
+    title Class: io.nats.client.support.JsonParser
+
+    participant Client
+    participant JsonParser
+
+    Note right of JsonParser: A note
+
+    Client->>JsonParser: call nextValue()
+
+    alt c == 0
+        JsonParser-->>Client: throw JsonParseException("Unexpected end of data.")
+    else c == '"'
+        JsonParser-->>Client: return new JsonValue(nextString())
+    else c == '{'
+        JsonParser-->>Client: return new JsonValue(nextObject())
+    else c == '['
+        JsonParser-->>Client: return new JsonValue(nextArray())
+    else
+        JsonParser-->>Client: return nextPrimitiveValue()
+    end

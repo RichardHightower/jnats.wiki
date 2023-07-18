@@ -1,0 +1,20 @@
+sequenceDiagram
+    title Sequence diagram for sleepRandom method
+
+    participant ExampleUtils as "io.nats.examples.ExampleUtils"
+    participant Thread as "java.lang.Thread"
+    participant ThreadLocalRandom as "java.util.concurrent.ThreadLocalRandom"
+
+    Note over ExampleUtils: ExampleUtils.sleepRandom(millis)
+
+    ExampleUtils->>ThreadLocalRandom: nextLong(millis)
+    Note right of ThreadLocalRandom: Generate random number
+
+    alt InterruptedException
+        Thread->>Thread: sleep(randomNumber)
+        Note over Thread: Sleep for random time
+    else
+        Thread-->Thread: InterruptedException
+        Note over Thread: InterruptedException occurred
+        Note over ExampleUtils: Ignore exception
+    end

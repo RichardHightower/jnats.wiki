@@ -1,0 +1,33 @@
+sequenceDiagram
+    title UML Sequence Diagram - handleCommunicationIssue
+
+    participant Reader/Writer Thread
+    participant NatsConnection
+
+    Note right of NatsConnection: A note
+
+    Reader/Writer Thread->>NatsConnection: handleCommunicationIssue(io)
+
+    Note over NatsConnection: Check connection status
+
+    NatsConnection->>NatsConnection: statusLock.lock()
+
+    Note over NatsConnection: If connecting or disconnecting or closed or draining, return
+
+    NatsConnection->>NatsConnection: Check status variables
+
+    Note over NatsConnection: Handle exception
+
+    NatsConnection-->>Reader/Writer Thread: Return
+
+    Note over NatsConnection: Spawn thread
+
+    NatsConnection->>NatsConnection: executor.submit()
+
+    NatsConnection->>NatsConnection: Close socket
+
+    NatsConnection->>NatsConnection: Process exception
+
+    NatsConnection-->>Reader/Writer Thread: Return
+
+    Note right of NatsConnection: Another note

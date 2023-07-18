@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram for streamContext Method
+
+    participant io.nats.client.impl.NatsConnection
+    participant Validator
+    participant NatsStreamContext
+
+    Note over io.nats.client.impl.NatsConnection: Method Invocation
+
+    io.nats.client.impl.NatsConnection->>Validator: validateStreamName(streamName, true)
+    Note over io.nats.client.impl.NatsConnection: Validating Stream Name
+
+    Note over io.nats.client.impl.NatsConnection: Method Invocation
+
+    io.nats.client.impl.NatsConnection->>io.nats.client.impl.NatsStreamContext: new NatsStreamContext(this, options, streamName)
+    Note over io.nats.client.impl.NatsConnection: Creating NatsStreamContext
+
+    Note over io.nats.client.impl.NatsConnection: Method Return
+
+    io.nats.client.impl.NatsConnection-->>NatsStreamContext: Return NatsStreamContext

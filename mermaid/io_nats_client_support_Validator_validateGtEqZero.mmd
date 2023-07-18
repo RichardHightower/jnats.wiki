@@ -1,0 +1,12 @@
+sequenceDiagram
+  title UML Sequence Diagram - validateGtEqZero Method
+
+  participant Validator
+  participant Caller
+
+  Caller ->> Validator: validateGtEqZero(long l, String label)
+  alt l < 0
+    Validator -->> Caller: IllegalArgumentException
+  else
+    Validator -->> Caller: Return l
+  end

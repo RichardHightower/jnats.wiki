@@ -1,0 +1,20 @@
+sequenceDiagram
+    title UML Sequence Diagram - readStringStringMap method
+
+    participant JsonValueUtils as JU
+    participant JsonValueUtils.readObject as RO
+    participant JsonValueUtils.readString as RS
+    participant HashMap as HM
+
+    JU->RO: readStringStringMap(jv, key)
+    RO->RO: Check if o is a MAP and o.map.size() > 0
+    alt o is a MAP with elements
+        RO->HM: Create a new HashMap<String, String>()
+        RO->RO: Iterate through o.map.keySet()
+        RO->RS: readString(o, k)
+        RS->RS: Check if value is not null
+        RS->HM: temp.put(k, value)
+    else o is empty or not a MAP
+        RO->RO: Return null
+    end
+    RO->JU: Return temp (null or populated)

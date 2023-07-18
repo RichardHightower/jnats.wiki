@@ -1,0 +1,18 @@
+sequenceDiagram
+    title UML Sequence Diagram - isDisconnecting() Method
+    
+    participant Connection
+    participant Lock
+    
+    Connection->>Lock: Lock statusLock
+    Lock-->>Connection: Acquire lock
+    
+    alt Is Disconnecting?
+        Connection->>Lock: Read disconnecting
+        Lock-->>Connection: Release lock
+    else
+        Connection->>Lock: Read disconnecting
+        Lock-->>Connection: Release lock
+    end
+    
+    Connection-->>Connection: Return disconnecting value

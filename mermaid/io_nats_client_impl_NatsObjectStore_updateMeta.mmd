@@ -1,0 +1,34 @@
+sequenceDiagram
+    title UML Sequence Diagram for updateMeta method
+
+    participant IO_Nats_Client_Impl_NatsObjectStore as ObjectStore
+    participant Validator
+    participant ObjectMeta
+    participant ObjectInfo
+    participant OsObjectNotFound
+    participant OsObjectIsDeleted
+    participant OsObjectAlreadyExists
+    participant JetStreamApiException
+
+    ObjectStore->>Validator: validateNotNull(objectName, "object name")
+    ObjectStore->>Validator: validateNotNull(meta, "ObjectMeta")
+    ObjectStore->>Validator: validateNotNull(meta.getObjectName(), "ObjectMeta name")
+    ObjectStore->>ObjectStore: getInfo(objectName, true)
+    alt currentInfo == null
+        ObjectStore->>OsObjectNotFound: throw OsObjectNotFound.instance()
+    else currentInfo != null
+        alt currentInfo.isDeleted() == true
+            ObjectStore->>OsObjectIsDeleted: throw OsObjectIsDeleted.instance()
+        else currentInfo.isDeleted() == false
+            alt nameChange == true
+                ObjectStore->>ObjectInfo: getInfo(meta.getObjectName(), false)
+                ObjectStore->>OsObjectAlreadyExists: throw OsObjectAlreadyExists.instance()
+            else nameChange == false
+                ObjectStore->>ObjectInfo: publishMeta(ObjectInfo.builder(currentInfo).objectName(meta.getObjectName()).description(meta.getDescription()).headers(meta.getHeaders()).build())
+                alt nameChange == true
+                    Note over ObjectStore, JetStreamApiException: delete the meta from the old name via purge stream for subject\njsm.purgeStream(streamName, PurgeOptions.subject(rawMetaSubject(objectName)))
+                end
+                ObjectStore->>ObjectInfo: return currentInfo
+            end
+        end
+    end

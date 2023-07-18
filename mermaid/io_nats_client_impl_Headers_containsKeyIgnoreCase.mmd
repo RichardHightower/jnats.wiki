@@ -1,0 +1,21 @@
+sequenceDiagram
+    title Sequence Diagram - containsKeyIgnoreCase Method
+
+    participant Headers as H
+    participant valuesMap as VM
+
+    Note over H: ContainsKeyIgnoreCase
+
+    H->>VM: get all keys
+    alt Found
+        H->>H: ignoreCase compare
+        alt Match
+            H-->>VM: Return true
+        else No match
+            H-->>VM: Continue loop
+        end
+    else Not Found
+        H-->>VM: Return false
+    end
+    
+    Note over H: End of Method

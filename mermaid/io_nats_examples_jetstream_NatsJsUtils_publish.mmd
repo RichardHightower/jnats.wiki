@@ -1,0 +1,40 @@
+sequenceDiagram
+    title UML Sequence Diagram: publish(JetStream js, String subject, String prefix, int count, int msgSize, boolean verbose)
+    participant A as io.nats.examples.jetstream.NatsJsUtils
+    participant B as JetStream
+    participant C as Message
+    participant D as NatsMessage
+    participant E as byte[]
+    participant F as IOException
+    participant G as JetStreamApiException
+    participant H as System
+    participant I as boolean
+    participant J as int
+    participant K as int
+    participant L as int
+    participant M as int
+    participant N as int
+    
+    A->>H: verbose=true
+    H->>A: System.out.print("Publish ->")
+    A->>J: x=1
+    loop Publish Loop
+        J->>N: x<=count
+        alt verbose=true
+            N->>H: verbose=true
+            H->>A: System.out.print("MakeData(" + prefix + ", " + msgSize + ", " + verbose + ", " + x + ")")
+        else verbose=false
+            N->>H: verbose=false
+        end
+        N->>E: makeData(prefix, msgSize, verbose, x)
+        N->>C: subject=subject, data=data
+        C->>D: subject=subject, data=data
+        H->>B: js.publish(msg)
+        N->>J: x++
+    end
+    A->>H: verbose=true
+    H->>A: System.out.println(" <-")
+    opt Error Handling
+    A->>M: verbose=true
+    M->>G: js, EMPTY_SUBJECT, EMPTY_PREFIX, 1, 0, verbose
+    end

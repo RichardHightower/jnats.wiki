@@ -1,0 +1,61 @@
+sequenceDiagram
+    participant A as MainClass
+    participant B as ExampleArgs
+    participant C as Connection
+    participant D as JetStreamManagement
+    participant E as JetStream
+    participant F as ConsumerConfiguration
+    participant G as PullSubscribeOptions
+    participant H as JetStreamSubscription
+    participant I as List<Message>
+    participant J as Message
+    participant K as sleep
+
+    Note over A: Main method execution starts
+    A->>+B: Create ExampleArgs
+    B->>-A: ExampleArgs created
+
+    A->>+C: Connect to Nats server
+    C->>-A: Connection created
+
+    A->>+D: Create JetStreamManagement
+    D->>-A: JetStreamManagement context created
+
+    A->>+D: Create Stream
+    D->>-A: Stream created
+
+    A->>+C: Create JetStream
+    C->>-A: JetStream context created
+
+    A->>+F: Create ConsumerConfiguration
+    F->>-A: ConsumerConfiguration created
+
+    A->>+G: Create PullSubscribeOptions
+    G->>-A: PullSubscribeOptions created
+
+    A->>+E: Subscribe to subject
+    E->>-A: JetStreamSubscription created
+
+    Note over A: Loop for Fetch and Publish messages
+
+    loop Loop example
+        A->>+H: Fetch messages
+        H->>-A: Messages fetched
+        I->>H: Messages to be processed
+        
+        loop Loop for each message
+            H->>+J: Process message
+            J->>-H: Message processed
+        end
+
+        A->>+E: Acknowledge messages
+        E->>-A: Messages acknowledged
+
+        A->>A: Sleep for some time
+        A->>A: Repeat loop until all messages fetched
+    end
+
+    A->>+D: Delete Stream
+    D->>-A: Stream deleted
+
+    Note over A: Main method execution ends

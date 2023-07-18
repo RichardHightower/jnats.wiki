@@ -1,0 +1,39 @@
+sequenceDiagram
+    title UML Sequence Diagram - report() Method
+    
+    participant io.nats.examples.benchmark.Benchmark
+
+    Note right of io.nats.examples.benchmark.Benchmark: Create StringBuilder object 'sb'
+    io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append name and stats to 'sb'
+    
+    alt pubs.hasSamples() = true
+        Note over io.nats.examples.benchmark.Benchmark: Set indent = " "
+        opt subs.hasSamples() = true
+            io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append Pub stats to 'sb'
+            io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Set indent = "  "
+        end
+        
+        alt pubs.getSamples().size() > 1
+            loop for each stat in pubs.getSamples()
+                Note over io.nats.examples.benchmark.Benchmark: Append stat to 'sb'
+                io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append stat.jobMsgCnt to 'sb'
+            end
+            io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append pubs.statistics() to 'sb'
+        end
+    end
+    
+    alt subs.hasSamples() = true
+        Note over io.nats.examples.benchmark.Benchmark: Set indent = " "
+        io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append Sub stats to 'sb'
+        io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Set indent = "  "
+        
+        alt subs.getSamples().size() > 1
+            loop for each stat in subs.getSamples()
+                Note over io.nats.examples.benchmark.Benchmark: Append stat to 'sb'
+                io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append stat.jobMsgCnt to 'sb'
+            end
+            io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Append subs.statistics() to 'sb'
+        end
+    end
+    
+    io.nats.examples.benchmark.Benchmark->>io.nats.examples.benchmark.Benchmark: Return 'sb'

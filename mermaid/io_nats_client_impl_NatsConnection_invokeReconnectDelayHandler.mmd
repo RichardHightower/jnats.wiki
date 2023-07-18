@@ -1,0 +1,73 @@
+sequenceDiagram
+    title UML Sequence Diagram - invokeReconnectDelayHandler
+
+    participant Connection as io.nats.client.impl.NatsConnection
+    participant ReconnectDelayHandler
+    participant Options
+    
+    Note right of Connection: handler = options.getReconnectDelayHandler()
+    
+    activate Connection
+    activate Options
+
+    alt handler is null
+        Connection -->> Options: getReconnectWait()
+        activate Connection
+        activate Options
+        
+        alt dur is not null
+            Connection -->> Options: getReconnectJitterTls() or getReconnectJitter()
+            activate Connection
+            activate Options
+            Options -->> ThreadLocalRandom: nextLong()
+            activate ThreadLocalRandom
+            ThreadLocalRandom -->> Connection: random number
+            deactivate ThreadLocalRandom
+            deactivate Options
+            deactivate Connection
+        end
+    else
+        Connection -->> ReconnectDelayHandler: getWaitTime(totalTries)
+        activate Connection
+        activate ReconnectDelayHandler
+        ReconnectDelayHandler -->> Connection: waitTime
+        deactivate ReconnectDelayHandler
+        deactivate Connection
+    end
+    
+    Connection -->> Connection: new CompletableFuture<>()
+    activate Connection
+    Connection -->> Connection: isDisconnectingOrClosed()
+    activate Connection
+    Connection -->> Connection: isConnected()
+    activate Connection
+    Connection -->> Connection.reconnectWaiter: isDone()
+    activate Connection
+    
+    alt currentWaitNanos > 0 && !isDisconnectingOrClosed() && !isConnected() && !reconnectWaiter.isDone()
+        Connection -->> Connection.reconnectWaiter: get(currentWaitNanos, TimeUnit.NANOSECONDS)
+        activate Connection.reconnectWaiter
+        alt exception caught
+            Connection.reconnectWaiter -->> Connection: complete(Boolean.TRUE)
+            activate Connection
+            deactivate Connection
+        end
+        
+        Connection -->> System: nanoTime()
+        activate Connection
+        Connection -->> Connection: currentWaitNanos = currentWaitNanos - (now - start)
+        activate Connection
+        
+        alt loop condition true
+            Connection --> Connection: loop again
+            activate Connection
+            deactivate Connection
+        end
+        
+        Connection -->> Connection.reconnectWaiter: complete(Boolean.TRUE)
+        activate Connection
+        deactivate Connection.reconnectWaiter
+    end
+    
+    deactivate Connection
+    deactivate Options

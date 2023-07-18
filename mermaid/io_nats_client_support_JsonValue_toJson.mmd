@@ -1,0 +1,50 @@
+sequenceDiagram
+    title Class: io.nats.client.support.JsonValue
+
+    participant toJsonMethod as toJson()
+
+    toJsonMethod ->> toJsonMethod: switch(type)
+    
+    toJsonMethod ->> toJsonMethod: case STRING
+    
+    toJsonMethod -->> toJsonMethod: return valueString(string)
+    
+    toJsonMethod ->> toJsonMethod: case BOOL
+    
+    toJsonMethod -->> toJsonMethod: return valueString(bool)
+    
+    toJsonMethod ->> toJsonMethod: case MAP
+    
+    toJsonMethod -->> toJsonMethod: return valueString(map)
+    
+    toJsonMethod ->> toJsonMethod: case ARRAY
+    
+    toJsonMethod -->> toJsonMethod: return valueString(array)
+    
+    toJsonMethod ->> toJsonMethod: case INTEGER
+    
+    toJsonMethod -->> toJsonMethod: return i.toString()
+    
+    toJsonMethod ->> toJsonMethod: case LONG
+    
+    toJsonMethod -->> toJsonMethod: return l.toString()
+    
+    toJsonMethod ->> toJsonMethod: case DOUBLE
+    
+    toJsonMethod -->> toJsonMethod: return d.toString()
+    
+    toJsonMethod ->> toJsonMethod: case FLOAT
+    
+    toJsonMethod -->> toJsonMethod: return f.toString()
+    
+    toJsonMethod ->> toJsonMethod: case BIG_DECIMAL
+    
+    toJsonMethod -->> toJsonMethod: return bd.toString()
+    
+    toJsonMethod ->> toJsonMethod: case BIG_INTEGER
+    
+    toJsonMethod -->> toJsonMethod: return bi.toString()
+    
+    toJsonMethod ->> toJsonMethod: default
+    
+    toJsonMethod -->> toJsonMethod: return NULL_STR

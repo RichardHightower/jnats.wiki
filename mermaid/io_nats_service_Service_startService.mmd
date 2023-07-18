@@ -1,0 +1,24 @@
+sequenceDiagram
+    title io.nats.service.Service - startService()
+
+    participant Service
+    participant CompletableFuture
+    participant DateTimeUtils
+    participant EndpointContext
+    
+    Service->>startStopLock: Lock
+    alt Check runningIndicator
+        Service->>runningIndicator: Create new CompletableFuture
+        Service->>serviceContexts: Iterate over contexts
+        loop Service Contexts
+            Service->>EndpointContext: Start
+        end
+        Service->>discoveryContexts: Iterate over contexts
+        loop Discovery Contexts
+            Service->>EndpointContext: Start
+        end
+        Service->>DateTimeUtils: Call gmtNow()
+        Service->>runningIndicator: Return CompletableFuture
+    else
+        Service->>runningIndicator: Return existing CompletableFuture
+    end

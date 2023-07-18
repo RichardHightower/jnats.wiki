@@ -1,0 +1,46 @@
+sequenceDiagram
+    title Sequence Diagram - Class: io.nats.examples.jetstream.NatsJsManageStreams
+
+    participant main as main
+    participant exArgs as ExampleArgs
+    participant nc as Connection
+    participant jsm as JetStreamManagement
+    participant stream1 as String
+    participant stream2 as String
+    participant subject1 as String
+    participant subject2 as String
+    participant subject3 as String
+    participant subject4 as String
+    participant streamConfig as StreamConfiguration
+    participant streamInfo as StreamInfo
+    participant purgeResponse as PurgeResponse
+    participant e as JetStreamApiException
+
+    main->exArgs: ExampleArgs.builder()
+    exArgs->main: ExampleArgs object
+    main->nc: Nats.connect()
+    nc->jsm: nc.jetStreamManagement()
+    main->jsm: exitIfStreamExists(jsm, stream1)
+    main->jsm: exitIfStreamExists(jsm, stream2)
+    main->>jsm: jsm.addStream(streamConfig)
+    jsm-->>main: streamInfo
+    main->jsm: streamConfig = StreamConfiguration.builder().addSubjects(subject2).build()
+    main->>jsm: jsm.updateStream(streamConfig)
+    jsm-->>main: streamInfo
+    main->jsm: streamConfig = StreamConfiguration.builder().build()
+    main->>jsm: jsm.addStream(streamConfig)
+    jsm-->>main: streamInfo
+    main->jsm: jsm.getStreamInfo(stream1)
+    jsm-->>main: streamInfo
+    main->jsm: jsm.getStreamNames()
+    jsm-->>main: streamNames
+    main->jsm: jsm.getStreams()
+    jsm-->>main: streamInfos
+    main->jsm: jsm.purgeStream(stream1)
+    jsm-->>main: purgeResponse
+    main->jsm: jsm.deleteStream(stream1)
+    main->jsm: jsm.deleteStream(stream2)
+    main->jsm: jsm.deleteStream(stream1)
+    jsm-->>e: JetStreamApiException
+    e->main: Exception was: 'stream not found [10059]'
+    main->>nc: nc.close()

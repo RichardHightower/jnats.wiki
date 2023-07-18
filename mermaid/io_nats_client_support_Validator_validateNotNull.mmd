@@ -1,0 +1,12 @@
+sequenceDiagram
+    title UML Sequence Diagram for validateNotNull Method
+
+    participant Validator as io.nats.client.support.Validator
+    participant IllegalArgumentException as java.lang.IllegalArgumentException
+
+    Validator->>Validator: validateNotNull(o, fieldName)
+    alt o is null
+        Validator->>IllegalArgumentException: throw new IllegalArgumentException(fieldName + " cannot be null")
+    else
+        Validator-->>Validator: return o
+    end

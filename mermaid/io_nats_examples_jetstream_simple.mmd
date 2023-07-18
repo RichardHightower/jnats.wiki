@@ -1,0 +1,79 @@
+---
+title: Package io.nats.examples.jetstream.simple
+---
+classDiagram
+    class MessageConsumerExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String CONSUMER_NAME
+        -static final String MESSAGE_TEXT
+        -static final int STOP_COUNT
+        -static final int REPORT_EVERY
+        -static final String SERVER
+    }
+
+    class FetchBytesExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String MESSAGE_TEXT
+        -static final String CONSUMER_NAME_PREFIX
+        -static final int MESSAGES
+        -static final int EXPIRES_SECONDS
+        +static String SERVER
+    }
+    
+    class NextExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String CONSUMER_NAME
+        +static String SERVER
+    }
+    
+    class Utils{
+        
+    }
+    
+    class FetchMessagesExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String MESSAGE_TEXT
+        -static final String CONSUMER_NAME_PREFIX
+        -static final int MESSAGES
+        -static final int EXPIRES_SECONDS
+        +static String SERVER
+    }
+    
+    class ContextExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String CONSUMER_NAME
+        +static String SERVER
+    }
+    
+    class IterableConsumerExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String CONSUMER_NAME
+        -static final String MESSAGE_TEXT
+        -static final int STOP_COUNT
+        -static final int REPORT_EVERY
+        -static final int JITTER
+        -static final String SERVER
+    }
+    
+    class QueueExample{
+        -static final String STREAM
+        -static final String SUBJECT
+        -static final String CONSUMER_NAME
+        -static final int MESSAGE_COUNT
+        -static final int CONSUMER_COUNT
+        +static String SERVER
+    }
+    
+    MessageConsumerExample o-- Utils
+    FetchBytesExample o-- Utils
+    NextExample o-- Utils
+    FetchMessagesExample o-- Utils
+    ContextExample o-- Utils
+    IterableConsumerExample o-- Utils
+    QueueExample o-- Utils

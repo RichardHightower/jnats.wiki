@@ -1,0 +1,27 @@
+sequenceDiagram
+    title UML Sequence Diagram for uriDecode method
+
+    participant Encoding as E
+    participant String as S
+    participant URLDecoder as U
+
+    E->>U: uriDecode(source)
+    activate U
+
+    alt source contains "+"
+        U->>S: replace("+", "%2B")
+        activate S
+        S->>U: source.replace("+", "%2B")
+        activate U
+        U->>U: URLDecoder.decode(source.replace("+", "%2B"), "UTF-8")
+        activate U
+        U-->>E: decoded source
+        deactivate U
+    else
+        U->>U: URLDecoder.decode(source, "UTF-8")
+        activate U
+        U-->>E: decoded source
+        deactivate U
+    end
+
+    deactivate U
